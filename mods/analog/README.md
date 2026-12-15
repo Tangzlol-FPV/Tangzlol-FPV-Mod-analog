@@ -287,18 +287,18 @@ The request is taken away when the picture starts, so one request gives one file
 - When the viewer is told to end while a recording runs, the screen and the radio are given back first and the
   file is finished after that; the service kills a viewer that takes 0.9 s, so such a file can be cut short.
 - Tried on one pair of goggles (01.00.1600, 20 MHz, four antennas, no signal): 5 s onto the SD card, 146 MB, no
-  frame left out, every frame in order. Not tried yet: a recording of a signal, one longer than 5 s, and what it
-  costs the picture.
+  frame left out, every frame in order; and 60 s of a good NTSC signal, 1761 MB, no frame left out, 100 % of
+  the fields clear in `radio.log` while it ran. Not tried yet: a weak signal, PAL, and the goggles without a card.
 
 On a PC, [test/iqreplay.c](test/iqreplay.c) plays such a file through the reception code as fast as it goes and prints,
-second by second and in all, the fields, how many were clear, the noise and the lines on time, a hash of every
-field's luma (the same file and settings give the same hash, so a change that alters the picture shows), and what the
-steps cost on that machine. `-d <field> -o out.pgm` writes one field as a picture. It is not `analog_view`: the steps
+second by second and in all, the fields, how many were clear, the noise and the lines on time, hashes of every
+field's luma, chroma and line noise (the same file and settings give the same hashes, so a change that alters the
+picture shows), and what the steps cost on that machine. It plays `IQ8_MRC4`, `PHASE8` and `IQ44` frames. `-d <field> -o out.pgm` writes one field as a picture. It is not `analog_view`: the steps
 from a frame to a field are written again there in one thread, over the viewer's own `iqlp.c`, `offset.c` and
 `fm_cvbs_demod.c`; its times are the PC's and say nothing about the goggles' latency.
 
 ```sh
-cc -O3 -DCVBS_OUT_YUV -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && ./iqreplay file.iqp
+cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && ./iqreplay file.iqp
 ```
 
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the

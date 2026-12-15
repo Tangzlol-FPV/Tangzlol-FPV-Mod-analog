@@ -6,13 +6,18 @@
  * It is NOT analog_view: view.c's threads, pacing, screen and radio are left out, and its steps from a frame to a field
  * (clean, block_done, decode, field_end) are written again here, in one thread and in the same order. The parts under
  * them are the viewer's own files: iqlp.c, offset.c, antenna.h, video.h, fm_cvbs_demod.c. So a change in those shows
- * here; a change in view.c's glue does not, until it is made here too. The times are this machine's, one thread, and
- * say nothing about the goggles' latency.
+ * here; a change in view.c's glue does not, until it is made here too. The times are this machine's, one thread, wall
+ * clock, and say nothing about the goggles' latency; nor does anything here see when within a field a line is ready.
+ * As `analog_view -r` and unlike the live viewer, the offset is measured from the first field on and never learnt again
+ * at a gain step (a recording has no gain for most frames): for a weak signal that is kinder than the goggles are.
  *
- *   cc -O3 -DCVBS_OUT_YUV -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay
+ *   cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay
  *   iqreplay file.iqp [-n seconds] [-l 0|1] [-c 0|1|2] [-b 0|1] [-y 0|1] [-d field -o out.pgm] [-q]
  * -l channel_filter, -c click_filter, -b steady_black, -y sync_flywheel: the settings, at their defaults (1 2 1 1).
  * Only IQP_FMT_IQ8_MRC4, PHASE8 and IQ44 frames; the others end it with a message. */
+#ifndef CVBS_OUT_YUV
+#define CVBS_OUT_YUV
+#endif
 #include "../view/fm_cvbs_demod.c"
 #include "../view/antenna.h"
 #include "../view/iq_pack.h"
@@ -37,22 +42,30 @@ static uint64_t ns(void) {
 }
 
 static struct { unsigned fields, clear, lines; uint64_t jumps, steps; uint32_t on_time, line_ctr; } S, T;    /* a second, all */
-static struct { uint64_t jumps, steps; uint32_t hsync0; } F;       /* the field being drawn */
-static uint64_t g_hash = 1469598103934665603ull;
-static long g_dump = -1; static const char *g_dump_to;
+static struct { uint64_t jumps, steps; uint32_t hsync0; int h; } F;        /* the field being drawn; h as view.c's field_begin takes it */
+#define FNV0 14695981039346656037ull    /* FNV-1a, 64 bits */
+static uint64_t g_luma = FNV0, g_chroma = FNV0, g_lnoise = FNV0, g_hash_ns;
+static unsigned g_coloured;             /* fields that ended with the colour locked */
+static long g_dump = -1; static const char *g_dump_to; static int g_dump_failed;
+static uint64_t fnv(uint64_t h, const uint8_t *p, size_t n) { while (n--) h = (h ^ *p++) * 1099511628211ull; return h; }
 
 static void field_end(void) {
     const unsigned lines = D.hsync_count - F.hsync0;
     const int clear = lines > 200 && F.jumps * 100ull < F.steps * (uint64_t)NOISE_CLEAR;
     S.fields++; S.clear += (unsigned)clear; S.lines += lines; S.jumps += F.jumps; S.steps += F.steps;
-    const int h = D.out_h == 288 ? 288 : 240;
-    for (int y = 0; y < h; y++) for (int x = 0; x < CVBS_OUT_W; x++) g_hash = (g_hash ^ D.out_y[y][x]) * 1099511628211ull;
+    const int h = F.h;
+    const uint64_t t0 = ns();
+    g_coloured += D.color_locked != 0;
+    g_luma = fnv(g_luma, D.out_y[0], (size_t)h * CVBS_OUT_W);
+    for (int p = 0; p < 2; p++) g_chroma = fnv(g_chroma, D.out_c[p][0], (size_t)h * CVBS_OUT_W / 2);
+    g_lnoise = fnv(g_lnoise, D.line_noise, (size_t)h);
     if (g_dump >= 0 && (long)(T.fields + S.fields - 1) == g_dump && g_dump_to) {
         FILE *f = fopen(g_dump_to, "wb");
-        if (f) { fprintf(f, "P5\n%d %d\n255\n", CVBS_OUT_W, h); fwrite(D.out_y, CVBS_OUT_W, (size_t)h, f); fclose(f); }
-        else perror(g_dump_to);
+        if (!f || fprintf(f, "P5\n%d %d\n255\n", CVBS_OUT_W, h) < 0 || fwrite(D.out_y, CVBS_OUT_W, (size_t)h, f) != (size_t)h) { perror(g_dump_to); g_dump_failed = 1; }
+        if (f && fclose(f) != 0) g_dump_failed = 1;
     }
-    F.jumps = F.steps = 0; F.hsync0 = D.hsync_count;
+    g_hash_ns += ns() - t0;             /* the harness's own work, not the decoder's */
+    F.jumps = F.steps = 0; F.hsync0 = D.hsync_count; F.h = D.out_h == 288 ? 288 : 240;
 }
 
 static void second_end(double at, int quiet) {
@@ -66,32 +79,35 @@ static void second_end(double at, int quiet) {
 }
 
 int main(int argc, char **argv) {
-    const char *path = NULL;
+    const char *path = NULL, *usage = "usage: iqreplay file.iqp [-n s] [-l 0|1] [-c 0|1|2] [-b 0|1] [-y 0|1] [-d field -o out.pgm] [-q]\n";
     double limit = 0;
     int lowpass = 1, click = 2, steady = 1, flywheel = 1, quiet = 0;
     for (int i = 1; i < argc; i++) {
         if (argv[i][0] != '-') { path = argv[i]; continue; }
+        if (!argv[i][1] || argv[i][2]) { fprintf(stderr, "unknown option %s\n%s", argv[i], usage); return 2; }
         if (argv[i][1] == 'q') { quiet = 1; continue; }
         if (i + 1 >= argc) { fprintf(stderr, "%s needs a value\n", argv[i]); return 2; }
-        const char *v = argv[++i];
-        switch (argv[i - 1][1]) {
-        case 'n': limit = atof(v); break;
-        case 'l': lowpass = atoi(v); break;
-        case 'c': click = atoi(v); break;
-        case 'b': steady = atoi(v); break;
-        case 'y': flywheel = atoi(v); break;
-        case 'd': g_dump = atol(v); break;
-        case 'o': g_dump_to = v; break;
-        default: fprintf(stderr, "unknown option %s\n", argv[i - 1]); return 2;
-        }
+        const char o = argv[i][1], *v = argv[++i];
+        if (o == 'o') { g_dump_to = v; continue; }
+        char *end;
+        const double x = strtod(v, &end);
+        const int max = o == 'c' ? 2 : 1;
+        if (end == v || *end || x < 0) { fprintf(stderr, "-%c %s: not a number from 0\n", o, v); return 2; }
+        if (o == 'n') { if (x <= 0) { fprintf(stderr, "-n: more than 0 seconds\n"); return 2; } limit = x; }
+        else if (o == 'd') g_dump = (long)x;
+        else if (o != 'l' && o != 'c' && o != 'b' && o != 'y') { fprintf(stderr, "unknown option -%c\n%s", o, usage); return 2; }
+        else if (x != (int)x || x > max) { fprintf(stderr, "-%c %s: 0 to %d\n", o, v, max); return 2; }
+        else *(o == 'l' ? &lowpass : o == 'c' ? &click : o == 'b' ? &steady : &flywheel) = (int)x;
     }
+    if ((g_dump >= 0) != (g_dump_to != NULL)) { fprintf(stderr, "-d and -o go together\n"); return 2; }
     FILE *fp = path ? fopen(path, "rb") : NULL;
-    if (!fp) { if (path) perror(path); else fprintf(stderr, "usage: iqreplay file.iqp [-n s] [-l 0|1] [-c 0|1|2] [-b 0|1] [-y 0|1] [-d field -o out.pgm] [-q]\n"); return 2; }
+    if (!fp) { if (path) perror(path); else fputs(usage, stderr); return 2; }
     static char big[1 << 20];
     setvbuf(fp, big, _IOFBF, sizeof big);
 
     fm_cvbs_init(&D, RATE, 1);
     D.despike = click; D.steady_black = steady; D.flywheel = flywheel;
+    F.h = D.out_h == 288 ? 288 : 240;
     static uint8_t lut[IQP_LUT_SIZE], iq44[256];
     iqp_build_phase_lut(lut);
     iqp_build_iq44_lut(iq44);
@@ -101,11 +117,15 @@ int main(int argc, char **argv) {
     static union { struct iqp_frame_hdr h; uint8_t bytes[IQREC_FRAME]; } r;
     static uint8_t ph[OFFSET_BLOCK];
 
-    uint64_t samples = 0, frames = 0, lost_all = 0, t_phase = 0, t_offset = 0, t_decode = 0, next = RATE;
-    uint32_t lost = 0;
+    uint64_t samples = 0, decoded = 0, frames = 0, lost_all = 0, t_phase = 0, t_offset = 0, t_decode = 0, next = RATE;
+    uint64_t lost = 0;
     int rc = 0;
     while (!limit || (double)samples < limit * RATE) {
-        if (fread(&r.h, sizeof r.h, 1, fp) != 1) break;
+        const size_t got = fread(&r.h, 1, sizeof r.h, fp);
+        if (got != sizeof r.h) {
+            if (got || ferror(fp)) { fprintf(stderr, "frame %" PRIu64 ": cut short\n", frames); rc = 1; }
+            break;
+        }
         const uint32_t body = iqrec_payload(&r.h);
         if (r.h.magic != IQP_MAGIC || !iqrec_known(&r.h) || r.h.n > OFFSET_BLOCK || body + sizeof r.h > sizeof r.bytes) {
             fprintf(stderr, "frame %" PRIu64 ": not a frame\n", frames); rc = 1; break;
@@ -139,7 +159,11 @@ int main(int argc, char **argv) {
         antenna_join(&join, ph, n, ant, !lost);
         uint64_t t2 = ns();
         F.jumps += noise_steps(ph, n); F.steps += (unsigned)n;
-        const int gone = lost ? fm_cvbs_skip(&D, lost) : 0;
+        int gone = 0;
+        for (uint64_t left = lost; left; ) {            /* fm_cvbs_skip takes 32 bits */
+            const uint32_t k = left > 0x40000000u ? 0x40000000u : (uint32_t)left;
+            gone += fm_cvbs_skip(&D, k); left -= k;
+        }
         if (gone > 0) field_end();
         const uint8_t *q = ph;
         for (unsigned left = (unsigned)n, k; left; left -= k, q += k) {
@@ -148,12 +172,13 @@ int main(int argc, char **argv) {
         }
         uint64_t t3 = ns();
         t_phase += t1 - t0; t_offset += t2 - t1; t_decode += t3 - t2;
-        samples += (uint64_t)n + lost;
+        samples += (uint64_t)n + lost; decoded += (uint64_t)n;
         lost = 0;
         while (samples >= next) { second_end((double)next / RATE, quiet); next += RATE; }
     }
     fclose(fp);
     second_end((double)samples / RATE, 1);
+    t_decode -= g_hash_ns < t_decode ? g_hash_ns : t_decode;
     const double secs = (double)samples / RATE, work = (double)(t_phase + t_offset + t_decode) / 1e9;
     printf("frames %" PRIu64 ", samples %" PRIu64 " (%.3f s), lost %" PRIu64 "\n", frames, samples, secs, lost_all);
     printf("settings: channel_filter=%d click_filter=%d steady_black=%d sync_flywheel=%d; standard %s\n", lowpass, click, steady, flywheel,
@@ -161,9 +186,10 @@ int main(int argc, char **argv) {
     printf("fields %u, clear %u (%.2f%%), noise %.3f%%, lines/field %.2f, on_time %.2f%%\n", T.fields, T.clear,
            T.fields ? 100.0 * T.clear / T.fields : 0.0, T.steps ? 100.0 * (double)T.jumps / (double)T.steps : 0.0,
            T.fields ? (double)T.lines / T.fields : 0.0, D.line_ctr ? 100.0 * D.hsync_on_time / D.line_ctr : 0.0);
-    printf("picture hash %016" PRIx64 " (luma of every field as it ended)\n", g_hash);
-    if (samples) printf("this machine, one thread: phase %.2f ns/sample, offset %.2f, decode %.2f; %.3f s of work for %.3f s of signal (%.1f%% of real time)\n",
-                        (double)t_phase / (double)samples, (double)t_offset / (double)samples, (double)t_decode / (double)samples, work, secs,
+    printf("hashes of every field as it ended: luma %016" PRIx64 " chroma %016" PRIx64 " line_noise %016" PRIx64 "; colour locked in %u fields\n",
+           g_luma, g_chroma, g_lnoise, g_coloured);
+    if (decoded) printf("this machine, one thread, wall clock: phase %.2f ns/sample, offset %.2f, decode %.2f; %.3f s of work for %.3f s of signal (%.1f%% of real time)\n",
+                        (double)t_phase / (double)decoded, (double)t_offset / (double)decoded, (double)t_decode / (double)decoded, work, secs,
                         secs > 0 ? 100.0 * work / secs : 0.0);
-    return rc;
+    return rc || g_dump_failed;
 }
