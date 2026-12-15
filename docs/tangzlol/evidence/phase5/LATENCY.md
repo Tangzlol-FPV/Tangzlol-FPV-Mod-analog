@@ -58,4 +58,9 @@ A คือค่าที่ผู้ใช้รู้สึก B คือส
 ## สถานะ
 - A: NOT RUN (ยังไม่ได้ถ่าย)
 - B: โค้ด `bc3c039` + `567dd5b`: Antigravity Phase 5 R7 CONDITIONAL PASS → R8 **PASS** บน `567dd5b`; build ผ่าน (NDK, ไม่มี warning) — NOT RUN บนแว่น
-  (ต้องลง RAM ด้วย `tg dev push` เมื่อ Owner อนุญาต; ยังไม่ได้ push ขึ้น GitHub)
+  (ยังไม่ได้ push ขึ้น GitHub)
+- 2026-12-16 Owner อนุญาต "ลง RAM ได้": `tg dev push analog` (แทนเฉพาะ analog, background/pcdisplay/sounds คงเดิม) →
+  `v0.5.0-dev-749608b-ff4b158b running from RAM and healthy` (`dev_push_ram_749608b.txt`) — CONFIRMED
+- radio.log หลังลง (`radio_20261216_ram_749608b_nosignal.log`, นาฬิกาแว่น 2026-12-11): บรรทัดของรุ่นเดิมไม่มีค่า, บรรทัดของรุ่นใหม่ต่อท้าย
+  `| field 0.4 ms` — รูปแบบใหม่ทำงานบนแว่นและ viewer ไม่ล้ม CONFIRMED; แต่ตอนนั้น**ไม่มีสัญญาณ** (`synced=0%`, signal −90 dB)
+  จอจึงไม่ตามกล้องและไม่มี `panel` → **ค่าตั้งต้น B ยัง NOT RUN** ต้องเปิด VTX ช่อง R8 แล้วอ่านใหม่
