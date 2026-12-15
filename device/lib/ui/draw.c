@@ -63,25 +63,30 @@ void ui_fonts_free(tg_ui *ui) {
 
 typedef struct { uint16_t w, h; int16_t xo, yo; uint16_t adv; uint32_t off; } glyph_t;
 
-static int glyph(const ui_font *f, uint32_t cp, glyph_t *g) {
-    for (int pass = 0; pass < 2; pass++) {
-        for (int i = 0; i < f->count; i++) {
-            const uint8_t *e = f->table + (size_t)i * 20;
-            uint32_t c = e[0] | e[1] << 8 | e[2] << 16 | (uint32_t)e[3] << 24;
-            if (c != cp) continue;
-            g->w = (uint16_t)(e[4] | e[5] << 8);
-            g->h = (uint16_t)(e[6] | e[7] << 8);
-            g->xo = (int16_t)(e[8] | e[9] << 8);
-            g->yo = (int16_t)(e[10] | e[11] << 8);
-            g->adv = (uint16_t)(e[12] | e[13] << 8);
-            g->off = e[16] | e[17] << 8 | e[18] << 16 | (uint32_t)e[19] << 24;
-            size_t size = f->size - (size_t)(f->data - f->blob);
-            if (g->off > size || (size_t)g->w * g->h > size - g->off) return -1;
-            return 0;
-        }
-        cp = '?';
+/* the glyph of exactly cp: 0, -1 if the atlas has none, -2 if its entry lies outside the atlas */
+static int glyph_exact(const ui_font *f, uint32_t cp, glyph_t *g) {
+    for (int i = 0; i < f->count; i++) {
+        const uint8_t *e = f->table + (size_t)i * 20;
+        uint32_t c = e[0] | e[1] << 8 | e[2] << 16 | (uint32_t)e[3] << 24;
+        if (c != cp) continue;
+        g->w = (uint16_t)(e[4] | e[5] << 8);
+        g->h = (uint16_t)(e[6] | e[7] << 8);
+        g->xo = (int16_t)(e[8] | e[9] << 8);
+        g->yo = (int16_t)(e[10] | e[11] << 8);
+        g->adv = (uint16_t)(e[12] | e[13] << 8);
+        g->off = e[16] | e[17] << 8 | e[18] << 16 | (uint32_t)e[19] << 24;
+        size_t size = f->size - (size_t)(f->data - f->blob);
+        if (g->off > size || (size_t)g->w * g->h > size - g->off) return -2;
+        return 0;
     }
     return -1;
+}
+
+/* the glyph of cp, or of '?' if the atlas has none */
+static int glyph(const ui_font *f, uint32_t cp, glyph_t *g) {
+    int r = glyph_exact(f, cp, g);
+    if (r != -1) return r == 0 ? 0 : -1;
+    return glyph_exact(f, '?', g) == 0 ? 0 : -1;
 }
 
 /* next code point of a UTF-8 string (invalid bytes count as '?') */
@@ -97,6 +102,118 @@ static uint32_t utf8_next(const char **s) {
     }
     *s = (const char *)p;
     return c;
+}
+
+/* ---- Thai (Tangzlol-FPV Mod analog) --------------------------------------
+ * The atlases hold Thai and, at private code points, the positional forms of its marks (font/gen_font.py,
+ * THAI_PUA there): a tone mark raised over an upper vowel or the circle of SARA AM, the upper marks moved
+ * left of the ascender of PO PLA, FO DI, FO FAN and LO CHULA, the lower vowels moved under the descender of
+ * DO CHADA and TO PATAK, and YO YING and THO THAN without the part below the baseline over a lower vowel.
+ * thai_next() reads one code point and gives the one to draw; the marks have no advance, so text is still
+ * measured and drawn one code point after another. Zero-width spaces (U+200B, where Thai text may break)
+ * and joiners draw nothing. An atlas without the forms falls back to the plain glyph. */
+#define THAI_PUA_HIGH     0xF500u
+#define THAI_PUA_LEFT     0xF580u
+#define THAI_PUA_HIGHLEFT 0xF600u
+#define THAI_PUA_DROP     0xF680u
+#define THAI_PUA_NOTAIL   0xF700u
+
+static int thai_upper_vowel(uint32_t c) { return c == 0x0E31 || (c >= 0x0E34 && c <= 0x0E37) || c == 0x0E47 || c == 0x0E4D; }
+static int thai_tone(uint32_t c) { return c >= 0x0E48 && c <= 0x0E4C; }
+static int thai_lower_vowel(uint32_t c) { return c >= 0x0E38 && c <= 0x0E3A; }
+static int thai_tall(uint32_t c) { return c == 0x0E1B || c == 0x0E1D || c == 0x0E1F || c == 0x0E2C; }
+
+/* a code point drawn over or under the one before it (never the start of a line or of a cut) */
+static int thai_mark(uint32_t c) { return thai_upper_vowel(c) || thai_tone(c) || thai_lower_vowel(c) || c == 0x0E4E; }
+static int zero_width(uint32_t c) { return c == 0x200B || c == 0x200C || c == 0x200D || c == 0x2060 || c == 0xFEFF; }
+
+typedef struct {
+    uint32_t base;   /* the last spacing code point */
+    int upper;       /* an upper vowel already over it */
+} thai_state;
+
+static uint32_t peek_cp(const char *s) { return *s ? utf8_next(&s) : 0; }
+
+/* the code point to draw for c, read from *s (which then points past it) */
+static uint32_t thai_next(const char **s, thai_state *st) {
+    uint32_t c = utf8_next(s), next = peek_cp(*s);
+    if (thai_upper_vowel(c)) {
+        st->upper = 1;
+        return thai_tall(st->base) ? THAI_PUA_LEFT + (c - 0x0E00) : c;
+    }
+    if (thai_tone(c)) {
+        int high = st->upper || next == 0x0E33;   /* over a vowel, or over the circle of SARA AM that follows */
+        if (thai_tall(st->base)) return (high ? THAI_PUA_HIGHLEFT : THAI_PUA_LEFT) + (c - 0x0E00);
+        return high ? THAI_PUA_HIGH + (c - 0x0E00) : c;
+    }
+    if (thai_lower_vowel(c))
+        return st->base == 0x0E0E || st->base == 0x0E0F ? THAI_PUA_DROP + (c - 0x0E00) : c;
+    if (c == 0x0E4E) return c;
+    st->base = c;
+    st->upper = 0;
+    if ((c == 0x0E0D || c == 0x0E10) && thai_lower_vowel(next)) return THAI_PUA_NOTAIL + (c - 0x0E00);
+    return c;
+}
+
+/* the glyph to draw for the next code point of *s; 1 = none (a zero-width character), -1 = no glyph at all */
+static int shaped_glyph(const ui_font *f, const char **s, thai_state *st, glyph_t *g) {
+    const char *at = *s;
+    uint32_t c = utf8_next(&at);
+    if (zero_width(c)) { *s = at; return 1; }
+    uint32_t d = thai_next(s, st);
+    if (d != c && glyph_exact(f, d, g) == 0) return 0;
+    return glyph(f, c, g);
+}
+
+/* Thai that a forced cut (no space or zero-width space where it can break) keeps with the letter before it:
+ * its marks, and the following vowels SARA A, SARA AA, SARA AM, LAKKHANGYAO and MAIYAMOK */
+static int thai_follows(uint32_t c) { return thai_mark(c) || c == 0x0E30 || c == 0x0E32 || c == 0x0E33 || c == 0x0E45 || c == 0x0E46; }
+/* the leading vowels SARA E to SARA AI MALAI, kept with the letter after them */
+static int thai_leads(uint32_t c) { return c >= 0x0E40 && c <= 0x0E44; }
+
+/* the code point that ends just before text[at] (at > 0, at the start of a code point) */
+static uint32_t cp_before(const char *text, int at) {
+    int i = at - 1;
+    while (i > 0 && ((unsigned char)text[i] & 0xc0) == 0x80) i--;
+    return peek_cp(text + i);
+}
+
+/* a cut may not fall before text[at]: inside a UTF-8 sequence, before a mark or a following vowel, or after
+ * a leading vowel */
+static int joined_before(const char *text, int at) {
+    if (((unsigned char)text[at] & 0xc0) == 0x80) return 1;
+    return thai_follows(peek_cp(text + at)) || thai_leads(cp_before(text, at));
+}
+
+/* the byte offset at or before `at` where text may be cut (0 if nowhere before it) */
+static int cluster_start(const char *text, int at) {
+    while (at > 0 && joined_before(text, at)) at--;
+    return at < 0 ? 0 : at;
+}
+
+/* 3 if text[at] starts a zero-width space (a break of Thai text), else 0 */
+static int zwsp_at(const char *text, int at) {
+    return (unsigned char)text[at] == 0xe2 && (unsigned char)text[at + 1] == 0x80 && (unsigned char)text[at + 2] == 0x8b ? 3 : 0;
+}
+
+/* the end of the cluster that starts at text[at] (its code point and what joined_before keeps with it), at most len */
+static int cluster_end(const char *text, int at, int len) {
+    const char *p = text + at;
+    utf8_next(&p);
+    while ((int)(p - text) < len && joined_before(text, (int)(p - text))) utf8_next(&p);
+    int end = (int)(p - text);
+    return end < len ? end : len;
+}
+
+/* a line may break before text[at]: at a space, or right after a zero-width space */
+static int break_before(const char *text, int at) {
+    return text[at] == ' ' || (at >= 3 && zwsp_at(text, at - 3));
+}
+
+/* past the spaces and zero-width spaces a new line does not start with */
+static int skip_breaks(const char *text, int at, int len) {
+    while (at < len && (text[at] == ' ' || zwsp_at(text, at))) at += text[at] == ' ' ? 1 : 3;
+    return at;
 }
 
 /* ---- pixels ------------------------------------------------------------ */
@@ -203,7 +320,8 @@ int tg_ui_text_width(tg_ui *ui, int font, const char *s) {
     if (font < 0 || font >= TG_FONT_COUNT || !s) return 0;
     int w = 0;
     glyph_t g;
-    while (*s) if (glyph(&ui->font[font], utf8_next(&s), &g) == 0) w += g.adv;
+    thai_state st = { 0, 0 };
+    while (*s) if (shaped_glyph(&ui->font[font], &s, &st, &g) == 0) w += g.adv;
     return w;
 }
 
@@ -212,8 +330,9 @@ int tg_ui_text(tg_ui *ui, int font, int x, int y, const char *s, uint32_t argb) 
     const ui_font *f = &ui->font[font];
     int pen = x;
     glyph_t g;
+    thai_state st = { 0, 0 };
     while (*s) {
-        if (glyph(f, utf8_next(&s), &g) < 0) continue;
+        if (shaped_glyph(f, &s, &st, &g) != 0) continue;
         const uint8_t *a = f->data + g.off;
         for (int gy = 0; gy < g.h; gy++) {
             int py = y + g.yo + gy;
@@ -236,11 +355,12 @@ static int text_fit(tg_ui *ui, int font, int x, int y, const char *s, int max_w,
     if (!s || !*s || max_w <= 0) return 0;
     int ellipsis = tg_ui_text_width(ui, font, "…"), w = 0;
     const char *p = s, *fit = s;
+    thai_state st = { 0, 0 };
     while (*p) {
         glyph_t g;
-        if (glyph(&ui->font[font], utf8_next(&p), &g) == 0) w += g.adv;
+        if (shaped_glyph(&ui->font[font], &p, &st, &g) == 0) w += g.adv;
         if (w > max_w) break;
-        if (w <= max_w - ellipsis) fit = p;
+        if (w <= max_w - ellipsis && (!*p || !joined_before(s, (int)(p - s)))) fit = p;   /* not inside a Thai cluster */
     }
     if (w <= max_w) return tg_ui_text(ui, font, x, y, s, argb);
     if (ellipsis > max_w) return 0;
@@ -248,7 +368,7 @@ static int text_fit(tg_ui *ui, int font, int x, int y, const char *s, int max_w,
     size_t n = (size_t)(fit - s);
     if (n > sizeof buf - sizeof "…") {
         n = sizeof buf - sizeof "…";
-        while (n && ((unsigned char)s[n] & 0xc0) == 0x80) n--;
+        n = (size_t)cluster_start(s, (int)n);
     }
     memcpy(buf, s, n);
     memcpy(buf + n, "…", sizeof "…");
@@ -1020,22 +1140,24 @@ static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out
     int lines = 0;
     const char *p = text;
     while (p && *p && lines < 3) {
-        int take = (int)strlen(p);
+        int total = (int)strlen(p), take = total;
         char buf[160];
+        if (take > 159) take = cluster_start(p, 159);
+        if (take <= 0) take = cluster_end(p, 0, total < 159 ? total : 159);
         for (;;) {
-            if (take > 159) take = 159;
             memcpy(buf, p, (size_t)take);
             buf[take] = 0;
-            char *sp = strrchr(buf, ' ');
             if (tg_ui_text_width(ui, font, buf) <= max_w) break;
-            if (!sp) { if (take > 1) take--; else break; continue; }
-            take = (int)(sp - buf);
-            if (take <= 0) break;
+            /* the last space or zero-width space before the cut, else the cluster before it */
+            int b = take - 1;
+            while (b > 0 && !break_before(p, b)) b--;
+            if (b <= 0) b = cluster_start(p, take - 1);
+            if (b <= 0) { take = cluster_end(p, 0, take); memcpy(buf, p, (size_t)take); buf[take] = 0; break; }
+            take = b;
         }
         memcpy(out[lines], buf, (size_t)take + 1);
         out[lines][take] = 0;
-        p += take;
-        while (*p == ' ') p++;
+        p += skip_breaks(p, take, total);
         lines++;
     }
     *n = lines;
@@ -1096,18 +1218,24 @@ int tg_ui_dialog(tg_ui *ui, const char *title, const char *text, const char *ok,
 static int fit_bytes(tg_ui *ui, int font, const char *text, int len, int max_w) {
     char buf[256];
     int lo = 0, hi = len < 255 ? len : 255;
+    /* a binary search over the places a cut may fall: lo fits, nothing past hi does. A mid inside the cluster
+     * that starts at lo tries that cluster's end, and a cut that does not fit lowers hi to just before it
+     * (lowering it to mid - 1 lost every longer prefix whenever mid fell inside a character after lo) */
     while (lo < hi) {
-        int mid = (lo + hi + 1) / 2, cut = mid;
-        while (cut > lo && ((unsigned char)text[cut] & 0xc0) == 0x80) cut--;
-        memcpy(buf, text, (size_t)cut);
-        buf[cut] = 0;
-        if (cut > lo && tg_ui_text_width(ui, font, buf) <= max_w) lo = cut;
-        else hi = mid - 1;
+        int mid = (lo + hi + 1) / 2, cut = mid < len ? cluster_start(text, mid) : mid;
+        if (cut <= lo) cut = cluster_end(text, lo, len);
+        int fits = cut <= 255;
+        if (fits) {
+            memcpy(buf, text, (size_t)cut);
+            buf[cut] = 0;
+            fits = tg_ui_text_width(ui, font, buf) <= max_w;
+        }
+        if (fits) lo = cut;
+        else if (cut - 1 < hi) hi = cut - 1;
+        else break;   /* the next cut after lo is past hi and does not fit */
     }
     if (lo) return lo;
-    int one = 1;
-    while (one < len && ((unsigned char)text[one] & 0xc0) == 0x80) one++;
-    return one;
+    return cluster_end(text, 0, len);
 }
 
 /* All of text, wrapped at spaces where it can and anywhere where it cannot; start[i] and len[i] are
@@ -1118,13 +1246,12 @@ static int wrap_all(tg_ui *ui, int font, const char *text, int max_w, int *start
         int take = fit_bytes(ui, font, text + at, total - at, max_w);
         if (at + take < total) {
             int sp = take;
-            while (sp > 1 && text[at + sp] != ' ') sp--;
-            if (text[at + sp] == ' ' && sp > 0) take = sp;
+            while (sp > 1 && !break_before(text + at, sp)) sp--;
+            if (sp > 0 && break_before(text + at, sp)) take = sp;
         }
         start[n] = at;
         len[n++] = take;
-        at += take;
-        while (at < total && text[at] == ' ') at++;
+        at = skip_breaks(text, at + take, total);
     }
     return n;
 }
