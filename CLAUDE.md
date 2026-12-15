@@ -11,7 +11,7 @@ Claude Code = Lead Developer · Owner: Tangzlol_FPV (เขียนไทย �
 ## Phase (แต่ละ phase ต้องได้รับอนุมัติ)
 | Phase | สถานะ |
 |---|---|
-| 1 ไทยบน PC (ฟอนต์ + shaping + wrap ใน `device/lib/ui`) | ทำแล้ว commit `079ddcf` — ยังไม่ได้ Codex review |
+| 1 ไทยบน PC (ฟอนต์ + shaping + wrap ใน `device/lib/ui`) | ทำแล้ว commit `079ddcf` — รอ Antigravity review |
 | 2 ระบบแปล + คำแปล core + analog (enum ต้องแยกป้ายแสดงผลจากค่าที่บันทึก) | ยังไม่เริ่ม |
 | 3 ลองบนแว่น (RAM-only `tg dev push` ก่อน) — ต้องมี NDK/adb/Zadig + firmware 01.00.1600 | ยังไม่เริ่ม; ต้องอนุมัติแยก |
 | 4 web ติดตั้งไทยบน `tangzlol-fpv.com` | ยังไม่เริ่ม; ต้องได้ข้อมูล hosting/DNS/สิทธิ์ |
@@ -35,5 +35,6 @@ pnpm typecheck
 
 ## หลักฐานและการ review
 - ทุกผลต้องมีหลักฐาน; ไม่ได้รัน = NOT RUN; Linux/แว่น = NOT RUN จนกว่าจะรันจริง
-- Codex review บน commit ที่จะปล่อย (`codex.cmd exec -s read-only` บนสำเนาที่ทิ้งได้) แก้จนไม่มี BLOCKER/MAJOR; เก็บผลดิบใน `docs/tangzlol/evidence/`
+- **ผู้ตรวจ = Antigravity** (Owner เปลี่ยนกฎ 2026-12-15 แทน Codex ซึ่งโควตาหมด): ตรวจ commit ที่จะปล่อยบนสำเนาที่ทิ้งได้ (`C:\Users\thani\tzmod-review\roundN\repo`) โดยเริ่มผ่าน `%USERPROFILE%\.gemini\antigravity\bin\agentapi.bat new-conversation` (ต้องเปิดแอป Antigravity อยู่) หรือให้ Owner วาง prompt ในแอป; ให้เขียนรายงานลงไฟล์ในโฟลเดอร์ review เท่านั้น ห้ามแก้ repo; แก้จนอยู่ใน**ระดับที่ยอมรับได้** = ไม่มี BLOCKER/MAJOR ค้าง และอธิบายความเสี่ยงที่เหลือ; เก็บผลดิบใน `docs/tangzlol/evidence/`
+- ห้ามรีวิวเองแล้วเรียกว่าเป็นผลของ Antigravity ห้ามแต่งผล; ถ้า Antigravity ใช้ไม่ได้ให้รายงานสาเหตุจริง
 - ห้ามสื่อว่า DJI หรือทีม tinkerglass รับรองงานนี้; คงเครดิต tinkerglass/toolya/natartos/ผู้พัฒนา analog และ NOTICE เดิม
