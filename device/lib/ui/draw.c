@@ -1295,12 +1295,12 @@ static void pane_draw(tg_ui *ui, const tg_ui_screen *s) {
     tg_ui_outline(ui, rail.x, rail.y, rail.w, rail.h, 28, 1, C_LINE);
     int bx = rail.x + 22, by = rail.y + 18;
     /* this fork's name over the platform's it is made from (Tangzlol-FPV Mod analog: NOTICE) */
-    brand_mark(ui, bx, by - 9, 30);
-    tg_ui_text(ui, TG_FONT_STRONG, bx + 56, by - 14, "TinkerGlass", C_TEXT);
+    brand_mark(ui, bx, by + 1, 34);   /* the mark where the platform draws it */
+    tg_ui_text(ui, TG_FONT_STRONG, bx + 64, by - 2, "TinkerGlass", C_TEXT);
     static const char FORK[] = "mod Tangzlol_FPV thai";
     int fw = tg_ui_text_width(ui, TG_FONT_SMALL, FORK);
-    text_fit(ui, TG_FONT_SMALL, fw < rail.w - 20 ? rail.x + (rail.w - fw) / 2 : rail.x + 10, by + 25, FORK, rail.w - 20, C_MUTED);
-    tg_ui_rect(ui, rail.x + 22, rail.y + 80, rail.w - 44, 1, 0, C_LINE);
+    text_fit(ui, TG_FONT_SMALL, fw < rail.w - 20 ? rail.x + (rail.w - fw) / 2 : rail.x + 10, by + 34, FORK, rail.w - 20, C_MUTED);
+    tg_ui_rect(ui, rail.x + 22, rail.y + 86, rail.w - 44, 1, 0, C_LINE);
     for (int i = 0; i < s->ntabs && i < 8; i++) {
         pb t = { rail.x + 12, rail.y + 92 + i * (TAB_H + TAB_GAP), rail.w - 24, TAB_H };
         draw_tab(ui, &s->tabs[i], t, i == s->tab, s->focus == 0, s->dim_rail);
@@ -1414,7 +1414,7 @@ static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out
         if (take > WRAP_LINE - 1) take = cluster_start(p, WRAP_LINE - 1);
         if (take <= 0) take = cluster_end(p, 0, total < WRAP_LINE - 1 ? total : WRAP_LINE - 1);
         /* the buffer ended it, not the text, and not at a break: it breaks like a line too wide */
-        int capped = take < total && !break_before(p, take);
+        int capped = take < total && !break_before(p, take) && !zwsp_at(p, take);
         for (;;) {
             memcpy(buf, p, (size_t)take);
             buf[take] = 0;

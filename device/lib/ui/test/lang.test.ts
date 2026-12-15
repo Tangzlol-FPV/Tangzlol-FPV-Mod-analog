@@ -136,3 +136,13 @@ test("the end of a part and an entry that changes nothing", () => {
   assert.deepEqual(th(`Home  ${DOT}  Mods   `, "Foo  bar › baz", `Foo  bar › baz  ${DOT}  12 s`),
     [`หน้าหลัก  ${DOT}  ม็อด   `, "Foo  bar › baz", `Foo  bar › baz  ${DOT}  12 วินาที`]);
 });
+
+test("the language is TG_UI_LANG's; without it a host build stays English", () => {
+  const first = (lang?: string) => {
+    const env = { ...process.env };
+    delete env.TG_UI_LANG;
+    if (lang !== undefined) env.TG_UI_LANG = lang;
+    return execFileSync(BIN, { input: `fonts ${FONTS}\ntr Home\n`, env }).toString().split(/\r?\n/)[1];
+  };
+  assert.deepEqual([first("th"), first("en"), first(""), first()], ["หน้าหลัก", "Home", "Home", "Home"]);
+});

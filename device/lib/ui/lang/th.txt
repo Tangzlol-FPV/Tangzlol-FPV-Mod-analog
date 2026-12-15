@@ -175,7 +175,7 @@ No lines
 ไม่มีรายการ
 
 Not started
-ไม่ได้เริ่ม
+เริ่มไม่สำเร็จ
 
 Runs after applying
 ทำงานหลังนำไปใช้

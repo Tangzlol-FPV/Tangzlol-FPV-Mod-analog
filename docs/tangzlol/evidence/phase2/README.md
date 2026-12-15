@@ -6,8 +6,8 @@
 
 | ไฟล์ | คืออะไร | ผล |
 |---|---|---|
-| `ui_tests_windows.txt` | `lang.test.ts` + `thai.test.ts` (มี `cc` บน PATH) | 21 passed, 0 failed, 0 skipped |
-| `full_suite_windows.txt` | `pnpm test` ทั้ง repo | 895 tests: 457 pass, 72 fail, 366 skipped |
+| `ui_tests_windows.txt` | `lang.test.ts` + `thai.test.ts` (มี `cc` บน PATH) | 22 passed, 0 failed, 0 skipped |
+| `full_suite_windows.txt` | `pnpm test` ทั้ง repo | 896 tests: 458 pass, 72 fail, 366 skipped |
 | `failing_tangzlol.txt` | ชื่อ test ที่ fail | ชุดเดียวกับ upstream `ccec424` ทุกชื่อ (`../phase1/failing_upstream.txt`) |
 | `th_mod_page.png`, `en_mod_page.png` | หน้า Analog FPV ของ console จากข้อความอังกฤษชุดเดียวกัน: ไทย / อังกฤษ | |
 | `th_channels.png` | รายการช่องอนาล็อก (ข้อความตามที่ `channels.c` สร้าง) | |
@@ -18,7 +18,7 @@
 ข้อจำกัด:
 - ภาพมาจาก `thai_driver.c` (วาดด้วย `tg_ui_pane`/`tg_ui_dialog` จริง แต่ป้อนข้อความเลียนแบบที่โปรแกรมสร้าง) เพราะ `settings.c`/`ui.c` build ได้เฉพาะ Linux — console จริงทั้งตัว = NOT RUN
 - ไม่แปลโดยตั้งใจ: บรรทัด log/alert และรายละเอียดของ log, ค่าที่ผู้ใช้ตั้งเอง (เช่นชื่อเครือข่าย)
-- ยังเป็นอังกฤษ: ข้อความของ mod อื่น (network, screencast, sounds ฯลฯ), ข้อความ log, `help` (แสดงเฉพาะ web), โลโก้ "tinkerglass", ชิป LIVE/ERR/WRN/INF/OK, เมนูและ HUD ที่วาดโดย UI ของ DJI/core.display
+- ยังเป็นอังกฤษ: ข้อความของ mod อื่น (network, screencast, sounds ฯลฯ), `help` (แสดงเฉพาะ web), ชิป LIVE/ERR/WRN/INF/OK, เมนูและ HUD ที่วาดโดย UI ของ DJI/core.display
 - คำแปลยังไม่ได้ให้ Owner ตรวจถ้อยคำ
 
-ผลข้างบนเป็นของ commit หลังแก้ตาม Antigravity Phase 2 รอบ 1 (ดู `../antigravity_phase2/README.md`)
+ผลข้างบนเป็นของ commit หลังแก้ตาม Antigravity Phase 2 รอบ 2 (ดู `../antigravity_phase2/README.md`)

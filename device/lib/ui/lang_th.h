@@ -84,7 +84,7 @@ static const lang_pair LANG_TH[] = {
     { "Not rebooted", "รีบูตไม่สำเร็จ" },
     { "Not saved", "บันทึกไม่สำเร็จ" },
     { "Not sent", "ส่งไม่สำเร็จ" },
-    { "Not started", "ไม่ได้เริ่ม" },
+    { "Not started", "เริ่มไม่สำเร็จ" },
     { "Not stopped", "หยุดไม่สำเร็จ" },
     { "Not turned off", "ปิดไม่สำเร็จ" },
     { "O4 armed", "O4 arm อยู่" },
