@@ -9,9 +9,9 @@
   const mobile = /iPhone|iPad|iPod|Android/.test(ua);
   const tap = mobile ? "tap" : "click";
   const stages: [ConnectStage, string][] = [
-    ["usb", "Unlocking the goggles' USB access"],
-    ["waiting", "Waiting for the goggles to reconnect"],
-    ["reading", "Reading what's on the goggles"],
+    ["usb", "กำลังเปิดการเข้าถึง USB ของแว่น"],
+    ["waiting", "รอแว่นเชื่อมต่อกลับมา"],
+    ["reading", "กำลังอ่านสิ่งที่ติดตั้งอยู่บนแว่น"],
   ];
   const at = $derived(stages.findIndex(([k]) => k === app.stage));
   const connecting = $derived(app.screen === "connecting");
@@ -21,8 +21,8 @@
   <div class="head">
     <span class="badge"><Icon name="goggles" size={30} /></span>
     <div class="stack tight">
-      <span class="eyebrow">Get started</span>
-      <h2>{app.needClick ? "One more click" : connecting ? "Connecting…" : "Connect your goggles"}</h2>
+      <span class="eyebrow">เริ่มต้น</span>
+      <h2>{app.needClick ? "กดอีกหนึ่งครั้ง" : connecting ? "กำลังเชื่อมต่อ…" : "เชื่อมต่อแว่นของคุณ"}</h2>
     </div>
   </div>
 
@@ -30,15 +30,14 @@
     <div class="note info" role="status">
       <Icon name="unlink" />
       <strong>Disconnected</strong>
-      <span>This page let go of the USB connection, nothing else. Nothing on the goggles changed: the mods, start at
-        power-on and every setting are as they were. Other programs (adb, ./tg, eyepiece-pc) can use the connection now.
-        Connect again any time.</span>
+      <span>หน้านี้ปล่อยการเชื่อมต่อ USB แล้วเท่านั้น ไม่มีอะไรบนแว่นเปลี่ยน: mod การเริ่มตอนเปิดเครื่อง และการตั้งค่าทั้งหมดยังเหมือนเดิม
+        โปรแกรมอื่น (adb, ./tg, eyepiece-pc) ใช้การเชื่อมต่อได้แล้ว เชื่อมต่อใหม่ได้ทุกเมื่อ</span>
     </div>
   {/if}
 
   {#if app.needClick}
-    <p>The goggles restarted their USB connection in a new mode. {mobile ? "Tap" : "Click"} below and choose them in the list once more
-      (they may show up under a different name).</p>
+    <p>แว่นเริ่มการเชื่อมต่อ USB ใหม่ในอีกโหมดหนึ่ง กดปุ่มด้านล่างแล้วเลือกแว่นในรายการอีกครั้ง
+      (ชื่อที่แสดงอาจต่างจากเดิม)</p>
   {:else if connecting}
     <ol class="stages" aria-live="polite">
       {#each stages as [key, label], i (key)}
@@ -49,18 +48,18 @@
     </ol>
   {:else}
     <ol class="how">
-      <li>Switch the goggles on and wait for their menu.</li>
-      <li>Plug them into this {mobile ? "phone" : "computer"} with a USB-C cable.</li>
-      <li>{mobile ? "Tap" : "Click"} Connect and choose the goggles in the list.</li>
+      <li>เปิดแว่น แล้วรอจนเมนูขึ้น</li>
+      <li>เสียบแว่นเข้า{mobile ? "โทรศัพท์" : "คอมพิวเตอร์"}เครื่องนี้ด้วยสาย USB-C</li>
+      <li>กด "เชื่อมต่อ" แล้วเลือกแว่นในรายการ</li>
     </ol>
   {/if}
 
   <div class="row">
     {#if app.needClick}
-      <button class="primary big" onclick={app.pickDevice} disabled={!!app.busy}><Icon name="plug" /> Choose the goggles</button>
+      <button class="primary big" onclick={app.pickDevice} disabled={!!app.busy}><Icon name="plug" /> เลือกแว่น</button>
     {:else}
       <button class="primary big" onclick={app.connect} disabled={!!app.busy}>
-        <Icon name="plug" /> {connecting ? "Connecting…" : "Connect"}
+        <Icon name="plug" /> {connecting ? "กำลังเชื่อมต่อ…" : "เชื่อมต่อ"}
       </button>
     {/if}
   </div>
@@ -71,24 +70,24 @@
     <div class="help">
       {#if !mobile && app.claimError === null}
         <details>
-          <summary>Windows: the goggles don't show up in the list</summary>
-          <p class="small">Install the WinUSB driver once: open <a href="https://zadig.akeo.ie">Zadig</a>, Options → List All Devices, choose
-            <b>BULK Interface (Interface 4)</b> (USB ID 2CA3 0020 04), WinUSB, Install or Replace Driver. Only interface 4 is needed.
-            Then replug the goggles and reload this page.</p>
-          <p class="small">Still missing after Connect? Close other programs that use the goggles, e.g. a running <code>adb</code>
-            (<code>adb kill-server</code>): on Windows only one program can use them at a time.</p>
+          <summary>Windows: ไม่เห็นแว่นในรายการ</summary>
+          <p class="small">ลง driver WinUSB หนึ่งครั้ง: เปิด <a href="https://zadig.akeo.ie">Zadig</a> ไปที่ Options → List All Devices เลือก
+            <b>BULK Interface (Interface 4)</b> (USB ID 2CA3 0020 04) เลือก WinUSB แล้วกด Install หรือ Replace Driver ต้องทำเฉพาะ Interface 4 เท่านั้น
+            จากนั้นถอดแล้วเสียบแว่นใหม่ และโหลดหน้านี้ใหม่</p>
+          <p class="small">กดเชื่อมต่อแล้วยังไม่เห็น? ปิดโปรแกรมอื่นที่ใช้แว่นอยู่ เช่น DJI Assistant 2 หรือ <code>adb</code> ที่ค้างอยู่
+            (<code>adb kill-server</code>): บน Windows ใช้แว่นได้ทีละโปรแกรมเท่านั้น</p>
         </details>
         <details>
-          <summary>Linux: permission denied or goggles don't connect</summary>
-          <p class="small">Run these two commands, then replug the goggles:</p>
+          <summary>Linux: permission denied หรือเชื่อมต่อแว่นไม่ได้</summary>
+          <p class="small">รันสองคำสั่งนี้ แล้วถอดและเสียบแว่นใหม่:</p>
           <pre class="cmd">echo 'SUBSYSTEM=="usb", ATTR&#123;idVendor&#125;=="2ca3", MODE="0660", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/51-dji-goggles.rules
 sudo udevadm control --reload</pre>
         </details>
       {/if}
       <details>
-        <summary>What does connecting do?</summary>
-        <p class="small">It turns on the goggles' developer access over USB (ADB), the way DJI's own tools do, and reads what is
-          installed. Nothing on the goggles changes until you {tap} Install. A restart of the goggles turns the access off again.</p>
+        <summary>การเชื่อมต่อทำอะไรกับแว่น?</summary>
+        <p class="small">เปิดการเข้าถึงสำหรับนักพัฒนาผ่าน USB (ADB) ของแว่น แบบเดียวกับที่เครื่องมือของ DJI ทำ แล้วอ่านว่ามีอะไรติดตั้งอยู่
+          ไม่มีอะไรบนแว่นเปลี่ยนจนกว่าคุณจะกดลองหรือติดตั้ง ปิดแล้วเปิดแว่นใหม่ การเข้าถึงนี้จะปิดไปเอง</p>
       </details>
     </div>
   {/if}

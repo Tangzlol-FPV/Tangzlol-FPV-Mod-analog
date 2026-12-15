@@ -215,11 +215,14 @@ export function setProxyEnv(a: Args, env: NodeJS.ProcessEnv) {
 
 register("web", {
   summary: "start the web app with this tree's mods (--build: static site; --pr=<n>: a pull request's CI site, local); the app uses the public mod proxy, or with --local-proxy one the dev server runs",
-  usage: "tg web [--bundle=zip] [--build] [--base=/path] [--experimental] [--pr=<n> [--repo=owner/name]] [--local-proxy [--proxy-port=8787] [--proxy-dir=<dir>] [--proxy-config=<file>]]",
+  usage: "tg web [--bundle=zip] [--build [--with-mods]] [--base=/path] [--experimental] [--pr=<n> [--repo=owner/name]] [--local-proxy [--proxy-port=8787] [--proxy-dir=<dir>] [--proxy-config=<file>]]",
   run: async (a, out) => {
     let env = { ...process.env };
     setProxyEnv(a, env);
     const staticBuild = a.flags.has("build");
+    // Tangzlol-FPV Mod: --with-mods puts this tree's own mods into the static site's bundle (the app then offers
+    // them itself, Install.svelte), instead of a core-only bundle whose mods come from tinkerglass's marketplace
+    const withMods = staticBuild && a.flags.has("with-mods");
     const modsRoot = join(ROOT, "mods-external");
     const ndk = !!findNdk();
     const found = staticBuild || a.flags.has("bundle") || a.flags.has("pr") ? [] : localBuildModDirs(ROOT);
@@ -241,14 +244,14 @@ register("web", {
     if (!zip) {
       if (ndk) {
         out("building the mods…");
-        zip = join(ROOT, (await build(ROOT, { coreOnly: staticBuild, experimental: a.flags.has("experimental"), log: a.json ? undefined : (s) => out(`  ${s}`) })).zip);
+        zip = join(ROOT, (await build(ROOT, { coreOnly: staticBuild && !withMods, experimental: a.flags.has("experimental"), log: a.json ? undefined : (s) => out(`  ${s}`) })).zip);
       } else {
         const sha = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"]).toString().trim();
         out(`no Android NDK: using the CI bundle of ${sha.slice(0, 8)}…`);
         zip = ciBundle(sha);
       }
     }
-    if (staticBuild) {
+    if (staticBuild && !withMods) {
       const bundle = await readBundle(new Uint8Array(readFileSync(zip)), "local");
       if (bundle.meta.mods.some(({ manifest }) => !isCore(manifest.id)))
         throw new Error("static sites require a core-only bundle; build one with ./tg dev build --core-only");

@@ -47,20 +47,20 @@
     <div class="stack unsupported">
       <span class="ico bad"><Icon name="unlink" size={24} /></span>
       {#if ios}
-        <h1>iPhone and iPad can't connect to the goggles</h1>
-        <p class="lead">Apple lets no browser on iOS or iPadOS talk to USB devices (WebUSB), not even Chrome or Edge there.</p>
+        <h1>iPhone และ iPad เชื่อมต่อแว่นไม่ได้</h1>
+        <p class="lead">Apple ไม่ให้เบราว์เซอร์ใดบน iOS หรือ iPadOS คุยกับอุปกรณ์ USB (WebUSB) แม้แต่ Chrome หรือ Edge</p>
       {:else if typeof window !== "undefined" && !window.isSecureContext}
-        <h1>Open this page over https</h1>
-        <p class="lead">Browsers allow USB access only on secure pages (https, or localhost).</p>
+        <h1>เปิดหน้านี้ผ่าน https</h1>
+        <p class="lead">เบราว์เซอร์ให้ใช้ USB ได้เฉพาะหน้าที่ปลอดภัย (https หรือ localhost)</p>
       {:else}
-        <h1>This browser can't talk to USB devices</h1>
-        <p class="lead">tinkerglass connects to the goggles over USB from the page, and that needs WebUSB. Only Chromium-based
-          browsers have it; Firefox and Safari don't.</p>
+        <h1>เบราว์เซอร์นี้คุยกับอุปกรณ์ USB ไม่ได้</h1>
+        <p class="lead">หน้านี้เชื่อมต่อแว่นผ่าน USB จากเบราว์เซอร์โดยตรง ซึ่งต้องใช้ WebUSB มีเฉพาะเบราว์เซอร์ตระกูล Chromium
+          ส่วน Firefox และ Safari ไม่มี</p>
       {/if}
 
-      <h2>Easiest: another browser</h2>
-      <p class="muted">Open this page in <strong>Chrome</strong>, <strong>Edge</strong>, Brave or Opera on a Windows, macOS or Linux
-        computer, or in Chrome on an Android phone, plug in the goggles and click Connect. Nothing needs installing.</p>
+      <h2>ง่ายที่สุด: ใช้เบราว์เซอร์อื่น</h2>
+      <p class="muted">เปิดหน้านี้ใน <strong>Chrome</strong>, <strong>Edge</strong>, Brave หรือ Opera บนคอมพิวเตอร์ Windows, macOS หรือ Linux
+        หรือใน Chrome บนโทรศัพท์ Android เสียบแว่นแล้วกดเชื่อมต่อ ไม่ต้องติดตั้งอะไร</p>
 
       <h2>No such browser? Install with the command line</h2>
       <p class="muted">The same install is available as a command, <code>tg</code>, from the
