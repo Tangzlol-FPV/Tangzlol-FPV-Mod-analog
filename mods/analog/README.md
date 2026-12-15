@@ -257,6 +257,31 @@ npx tsx --test mods/analog/test/*.test.ts      # rows, list, entry, service, pic
 On the goggles `bin/analog_view -f 5843` shows a channel and prints its statistics every 2 s (leave analog first);
 `analog_view load <hook>` and `analog_view stock` restart the radio with the hook or without.
 
+### Recording the radio's frames (Tangzlol-FPV Mod)
+
+For work on the reception on a PC: the frames as the radio sends them, one after another in a file
+([view/iqrec.h](view/iqrec.h)), which `analog_view -r <file>` plays through the same code. Not a setting: it is asked
+for once, by a file.
+
+```sh
+./tg adb shell 'echo 20 > /data/tinkerglass/data/analog/record_iq'      # the next picture records its first 20 s
+./tg adb shell 'echo "20 /mnt/media_rw/emulated" > /data/tinkerglass/data/analog/record_iq'   # into another folder
+```
+
+The request is taken away when the picture starts, so one request gives one file, `iq-<date>-<time>-<MHz>.iqp` (1 to
+600 s). `radio.log` says where it went and, at its end, how long it is and how many frames were left out. By hand:
+`bin/analog_view -f 5843 -t 20 -o <file>`.
+
+- About 31 MB a second with all four antennas and `cp_offload` (123 MB/s without it, 15 MB/s with one antenna). The
+  folder keeps 200 MB free; the file ends when that is reached.
+- The radio's thread only copies a frame into 32 MB of memory; another thread writes the file. A card slower than
+  the radio leaves frames out: their samples are in the next frame's `lost`, so a replay keeps its timing.
+- The file has no gain for frames whose gain the radio did not choose itself, and no settings: `radio.log` has both.
+- Not measured on the goggles yet: what it costs the picture, and how fast the goggles' storage writes.
+
+`analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
+payload's length from the format now.
+
 ## Reception HUD
 
 Antennas with their bars, channel, signal level and goggles battery (`view/hud.c`, drawn by `view/g3_analog_hud.h`).

@@ -22,6 +22,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <sys/resource.h>
+#include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
 #include "antenna.h"
@@ -35,6 +36,7 @@
 #include "gain.h"
 #include "gfsk.h"
 #include "hud.h"
+#include "iqrec.h"
 #include "later.h"
 #include "pace.h"
 #include "picture.h"
@@ -616,8 +618,10 @@ static int replay(FILE *fp, radio_frame_t *r) {
         rewind(fp);
         if (fread(&r->u.h, sizeof r->u.h, 1, fp) != 1) return -1;
     }
-    if (r->u.h.magic != IQP_MAGIC || r->u.h.n + sizeof r->u.h > sizeof r->u.bytes ||
-        fread(r->u.bytes + sizeof r->u.h, 1, r->u.h.n, fp) != r->u.h.n) return -1;
+    /* the bytes after the header: a sample has 1, 2 or 8 of them, and some formats a prelude (iqrec.h) */
+    const uint32_t body = iqrec_payload(&r->u.h);
+    if (r->u.h.magic != IQP_MAGIC || !iqrec_known(&r->u.h) || body + sizeof r->u.h > sizeof r->u.bytes ||
+        fread(r->u.bytes + sizeof r->u.h, 1, body, fp) != body) return -1;
     static uint64_t start, samples;
     if (!start) start = now_us();
     samples += r->u.h.n + r->u.h.lost;
@@ -663,6 +667,7 @@ static void *cleaner(void *arg) {
         pthread_mutex_unlock(&C.mu);
         if (r->u.h.n) __atomic_store_n(&g_heard, heard(r), __ATOMIC_RELAXED);
         clock_frame(r);
+        if (!g_file) iqrec_frame(r->u.bytes, sizeof r->u.bytes);       /* only copies, and only while a recording runs */
         if (!g_file && g_auto) gain_follow(r);
         clean(r);
         if (!g_file) radio_done();
@@ -802,13 +807,73 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     last = t; lost0 = g_lost; jumps0 = g_jumps; steps0 = g_steps; fields0 = V.fields; synced0 = V.synced; r0 = r;
 }
 
+/* ---- a recording of the radio's frames (iqrec.h), for a PC ----
+ * Asked for once, by a file beside the status: "record_iq" holds the seconds and, after a space, the folder (else
+ * this one). It is taken away when it is read, so one request gives one file, at the start of the next picture.
+ * `analog_view -f MHz -o file [-t seconds]` records by hand. */
+#define REC_SECS_MAX  600
+#define REC_KEEP_FREE (200ull << 20)    /* bytes the folder keeps free */
+static char g_rec_path[400];
+
+static void rec_begin(const char *path, unsigned secs) {
+    char dir[400];
+    snprintf(dir, sizeof dir, "%s", path);
+    char *e = strrchr(dir, '/');
+    if (e) *(e == dir ? e + 1 : e) = 0; else snprintf(dir, sizeof dir, ".");
+    struct statvfs v;
+    if (statvfs(dir, &v) != 0) { flight_log("recording: %s: %s", dir, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", dir, strerror(errno)); return; }
+    const uint64_t room = (uint64_t)v.f_bavail * v.f_frsize;
+    if (room <= REC_KEEP_FREE) { flight_log("recording: no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); fprintf(stderr, "recording: no room in %s\n", dir); return; }
+    if (iqrec_start(path, secs, RADIO_RATE, room - REC_KEEP_FREE) < 0) { flight_log("recording: %s: %s", path, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", path, strerror(errno)); return; }
+    snprintf(g_rec_path, sizeof g_rec_path, "%s", path);
+    flight_log("recording: %u s into %s (%llu MB free)", secs, path, (unsigned long long)(room >> 20));
+}
+
+/* The request file, if there is one */
+static void rec_asked(int mhz) {
+    char ask[300], line[300] = "", dir[300] = "";
+    if (!g_status) return;
+    beside_status(ask, sizeof ask, "record_iq");
+    FILE *f = fopen(ask, "r");
+    if (!f) return;
+    if (!fgets(line, sizeof line, f)) line[0] = 0;
+    fclose(f);
+    unlink(ask);
+    line[strcspn(line, "\r\n")] = 0;
+    char *sp = strchr(line, ' ');
+    if (sp) { *sp++ = 0; while (*sp == ' ') sp++; snprintf(dir, sizeof dir, "%s", sp); }
+    const long secs = strtol(line, NULL, 10);
+    if (secs < 1 || secs > REC_SECS_MAX) { flight_log("recording: %ld s asked for, 1 to %d are possible", secs, REC_SECS_MAX); return; }
+    if (!dir[0]) { beside_status(dir, sizeof dir, ""); if (dir[0]) dir[strlen(dir) - 1] = 0; }
+    const time_t t = time(NULL);
+    struct tm tm;
+    localtime_r(&t, &tm);
+    char path[400];
+    snprintf(path, sizeof path, "%s/iq-%04d%02d%02d-%02d%02d%02d-%d.iqp", dir, tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, mhz);
+    rec_begin(path, (unsigned)secs);
+}
+
+/* Its end, said once, when the file is whole. `wait`: the radio's thread has ended, and it is ended now, however long
+ * the card takes; before that it is only looked at (iqrec_stop is not for while frames still come). */
+static void rec_end(int wait) {
+    static int said;
+    iqrec_report_t r;
+    if (wait ? iqrec_stop(&r) < 0 : said || !iqrec_report(&r)) return;
+    if (said) return;
+    said = 1;
+    flight_log("recording: %s: %.1f s, %u frames, %llu MB, %u frames left out%s%s", g_rec_path, (double)r.samples / RADIO_RATE, r.frames,
+               (unsigned long long)(r.bytes >> 20), r.left_out, r.err ? ", ended by: " : "", r.err ? strerror(r.err) : "");
+    fprintf(stderr, "recording: %s: %.1f s, %u frames, %llu bytes, %u frames left out%s%s\n", g_rec_path, (double)r.samples / RADIO_RATE, r.frames,
+            (unsigned long long)r.bytes, r.left_out, r.err ? ", ended by: " : "", r.err ? strerror(r.err) : "");
+}
+
 int main(int argc, char **argv) {
     int mhz = 0, secs = 0, antennas = RADIO_ALL;
     uint32_t flags = RADIO_FLAGS;
     int fixed_flags = 0;
     analog_settings_t set;
     settings_read(TG_PATH_CONFIG "/" SETTINGS_FILE, &set);
-    const char *file = NULL;
+    const char *file = NULL, *rec_out = NULL;
     struct sigaction sa = { .sa_handler = on_signal };
     sigaction(SIGINT, &sa, NULL); sigaction(SIGTERM, &sa, NULL); sigaction(SIGHUP, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
@@ -819,7 +884,7 @@ int main(int argc, char **argv) {
         const int r = scan(argv[2], argc > 3 && !strcmp(argv[3], "common"), &g_exit);
         return r == -2 ? SCAN_DEAF : r < 0;
     }
-    for (int c; (c = getopt(argc, argv, "f:t:r:F:g:a:s:n:w")) != -1;) {
+    for (int c; (c = getopt(argc, argv, "f:t:r:F:g:a:s:n:o:w")) != -1;) {
         if (c == 'f') mhz = atoi(optarg);
         else if (c == 't') secs = atoi(optarg);
         else if (c == 'r') file = optarg;
@@ -828,11 +893,12 @@ int main(int argc, char **argv) {
         else if (c == 'a') antennas = atoi(optarg);
         else if (c == 's') g_status = optarg;
         else if (c == 'n') g_name = optarg;
+        else if (c == 'o') rec_out = optarg;
         else if (c == 'w') g_chase = 0;         /* whole fields only */
         else mhz = 0, optind = argc;
     }
     if (!mhz == !file) {
-        fprintf(stderr, "usage: %s -f MHz [-a antenna: 1, 2, 4, 8; 15 = the best] | -r recording   [-t seconds] [-g gain] [-F stream flags]\n"
+        fprintf(stderr, "usage: %s -f MHz [-a antenna: 1, 2, 4, 8; 15 = the best] | -r recording   [-t seconds] [-g gain] [-F stream flags] [-o file: record the radio's frames]\n"
                         "       %s load <hook> | stock        restart the radio with the hook or without\n"
                         "       %s scan <results> [common]\n"
                         "       %s serve <hook>               what the menu starts (service.c)\n", argv[0], argv[0], argv[0], argv[0]);
@@ -894,6 +960,9 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (!file && rec_out) rec_begin(rec_out, secs > 0 && secs <= REC_SECS_MAX ? (unsigned)secs : REC_SECS_MAX);
+    else if (!file) rec_asked(mhz);
+
     const uint64_t start = now_us();
     uint64_t last = start;
     field_begin();
@@ -934,12 +1003,14 @@ int main(int argc, char **argv) {
             if (!file && !fixed_flags && set.combine == 2 && set.cp_offload != cp_off) { flight_log("CP offload %s: the picture starts again", set.cp_offload ? "on" : "off"); rc = VIEW_RESTART; break; }
         }
         if (g_status) flight_report(mhz, t, start);
+        rec_end(0);
     }
 out:
     if (cleaning) {
         pthread_mutex_lock(&C.mu); C.end = 1; pthread_cond_broadcast(&C.cv); pthread_mutex_unlock(&C.mu);
         pthread_join(cl, NULL);
     }
+    rec_end(1);                 /* the radio's thread has ended: nothing puts frames into it any more */
     if (scaling) {
         pthread_mutex_lock(&P.mu); P.quit = 1; pthread_cond_broadcast(&P.cv); pthread_mutex_unlock(&P.mu);
         pthread_join(th, NULL);
