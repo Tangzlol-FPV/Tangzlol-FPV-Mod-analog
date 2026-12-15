@@ -25,3 +25,11 @@ export const BUNDLE_SHA256: string | null = import.meta.env.VITE_TG_BUNDLE_SHA25
 export const SITE_URL = "https://tinkerglass.org";
 export const REPO_URL = "https://github.com/tinkerglass-org/tinkerglass";
 export const DISCORD_URL = "https://discord.gg/VDQUHDF6An";
+
+/* ---- Tangzlol-FPV Mod: this site is a fork's, not tinkerglass's ---- */
+export const FORK_NAME = "TinkerGlass Mod Tangzlol_FPV";
+export const FORK_SITE_URL = "https://tangzlol-fpv.com";
+/** where this fork's source is published (AGPL: must be set before the site goes public); CI or the build sets it */
+export const FORK_REPO_URL: string = import.meta.env.VITE_TZ_REPO || "";
+/** where testers send feedback; empty until the Owner names one */
+export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";

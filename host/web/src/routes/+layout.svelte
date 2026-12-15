@@ -9,7 +9,7 @@
   import { connection } from "#web/connection.svelte.ts";
   import { firmwareWarning } from "#web/firmware.ts";
   import { COLORS, DARK } from "#web/pwa.ts";
-  import { DISCORD_URL, IS_DEV, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
+  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
   import { updates } from "#web/update.svelte.ts";
   let { children } = $props();
 
@@ -26,13 +26,19 @@
 </script>
 
 <svelte:head>
-  <title>tinkerglass</title>
+  <title>{FORK_NAME}</title>
   <!-- browser and installed-app title bar: the page background (app.css --bg; previews: --warn-soft) -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content={SOURCE === "preview" ? COLORS.warnSoft : COLORS.bg} />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content={SOURCE === "preview" ? DARK.warnSoft : DARK.bg} />
 </svelte:head>
 
 <div class="banners">
+  <div class="fork-note" role="note">
+    <div class="wrap">
+      <strong>รุ่นทดสอบของ Tangzlol_FPV</strong> · ดัดแปลงจาก <a href={SITE_URL}>tinkerglass</a> เพื่อเพิ่มภาษาไทยบนแว่น
+      ไม่ใช่เว็บของ tinkerglass และไม่ได้รับการรับรองจาก tinkerglass หรือ DJI
+    </div>
+  </div>
   {#if SOURCE === "preview"}
     <div class="preview" role="alert">
       <div class="wrap">
@@ -58,7 +64,7 @@
   {#if fwWarn}
     <div class="fw" role="alert" data-testid="fw-warning">
       <details class="wrap fw-in" bind:open={explain}>
-        <summary><Icon name="alert" size={24} /><strong>{fwWarn.title}: mods may not work</strong><span class="why">Why?</span></summary>
+        <summary><Icon name="alert" size={24} /><strong>{fwWarn.title}: mod อาจใช้ไม่ได้</strong><span class="why">ทำไม?</span></summary>
         <span>{fwWarn.body}</span>
       </details>
     </div>
@@ -70,18 +76,18 @@
     <a class="brand" href={resolve("/")}>
       <!-- the two-lens mark of docs/images/mark.svg, in the theme's colours -->
       <svg viewBox="66 132 380 248" width="46" height="30" aria-hidden="true"><defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs><circle cx="190" cy="256" r="104" fill="none" stroke="url(#brand)" stroke-width="40"/><circle cx="190" cy="256" r="38" fill="var(--accent)"/><circle cx="322" cy="256" r="104" fill="none" stroke="url(#brand)" stroke-width="40" opacity="0.45"/></svg>
-      tinkerglass
+      <span class="brand-name">TinkerGlass <small>mod Tangzlol_FPV</small></span>
     </a>
     <!-- the app is the centrepiece: always in the middle, the same on every page; it is lit
          while you are in it, and a green dot on its corner says the mods run (the dot is out of
          the layout flow, so the header never changes size or moves) -->
     <a class="app" href={resolve("/app")} aria-current={here("/app/") || here("/app/install/")}>
-      <Icon name={connection.connected ? "monitor" : "plug"} size={18} /> App
-      {#if running}<span class="dot live" title="The mods are running"></span><span class="sr">(the mods are running)</span>{/if}
+      <Icon name={connection.connected ? "monitor" : "plug"} size={18} /> แอป
+      {#if running}<span class="dot live" title="mod กำลังทำงาน"></span><span class="sr">(mod กำลังทำงาน)</span>{/if}
     </a>
     <nav class="row">
-      <a href={resolve("/mods")} aria-current={here("/mods/")}>Mods</a>
-      <a class="hide-xs" href={resolve("/about")} aria-current={here("/about/")}>About</a>
+      <a href={resolve("/mods")} aria-current={here("/mods/")}>Mod</a>
+      <a class="hide-xs" href={resolve("/about")} aria-current={here("/about/")}>เกี่ยวกับ</a>
     </nav>
   </div>
 </header>
@@ -92,34 +98,37 @@
   <div class="wrap foot">
     <div class="cols">
       <div class="col">
-        <h3>tinkerglass</h3>
+        <h3>{FORK_NAME}</h3>
         <ul>
-          <li><a href={resolve("/app")}>App</a></li>
-          <li><a href={resolve("/mods")}>Mods</a></li>
-          <li><a href={resolve("/about")}>About, credits and licenses</a></li>
+          <li><a href={resolve("/app")}>แอป</a></li>
+          <li><a href={resolve("/mods")}>Mod</a></li>
+          <li><a href={resolve("/about")}>เกี่ยวกับ เครดิต และสัญญาอนุญาต</a></li>
         </ul>
       </div>
       <div class="col">
-        <h3>Source</h3>
+        <h3>ซอร์สโค้ด</h3>
         <ul>
-          <li><a href={REPO_URL}>tinkerglass <span class="muted">· Mods, App, CLI</span></a></li>
-          <li><a href="https://github.com/tinkerglass-org/eyepiece-pc">eyepiece-pc <span class="muted">· The PC side of PC Display</span></a></li>
+          {#if FORK_REPO_URL}<li><a href={FORK_REPO_URL}>ซอร์สของรุ่นนี้ <span class="muted">· fork ของ Tangzlol_FPV</span></a></li>{/if}
+          <li><a href={REPO_URL}>tinkerglass <span class="muted">· ต้นฉบับ: Mod, แอป, CLI</span></a></li>
+          <li><a href="https://github.com/tinkerglass-org/eyepiece-pc">eyepiece-pc <span class="muted">· ฝั่ง PC ของ PC Display</span></a></li>
         </ul>
       </div>
       <div class="col">
-        <h3>Community</h3>
+        <h3>ติดต่อและแจ้งปัญหา</h3>
         <ul>
-          <li><a class="ext" href={DISCORD_URL}><Icon name="discord" size={16} /> Discord <span class="muted">· Chat and help</span></a></li>
-          <li><a class="ext" href="{REPO_URL}/issues"><Icon name="github" size={16} /> Issues <span class="muted">· Report a problem</span></a></li>
+          {#if FORK_FEEDBACK_URL}<li><a class="ext" href={FORK_FEEDBACK_URL}>ส่ง feedback <span class="muted">· ถึง Tangzlol_FPV</span></a></li>{/if}
+          <li><a class="ext" href={FORK_SITE_URL}>tangzlol-fpv.com</a></li>
+          <li class="muted">ปัญหาของรุ่นนี้โปรดแจ้ง Tangzlol_FPV ไม่ใช่ทีม tinkerglass</li>
         </ul>
       </div>
     </div>
     <!-- toolya's attribution must stay in the footer (its AGPL section 7(b) term, see NOTICE) -->
     <p class="fine muted">
       <span>
-        tinkerglass {VERSION} is <a class="plain" href="{REPO_URL}/blob/main/LICENSE">free software</a>, based on
-        toolya - <a class="plain" href="https://toolya.dev">https://toolya.dev</a> and <a class="plain" href="https://github.com/grom-labs/natartos">natartos</a>,
-        not affiliated with, authorized, or endorsed by DJI. No tracking.
+        {FORK_NAME} {VERSION} เป็น<a class="plain" href="{REPO_URL}/blob/main/LICENSE">ซอฟต์แวร์เสรี (AGPL-3.0-or-later)</a>
+        ดัดแปลงจาก <a class="plain" href={SITE_URL}>tinkerglass</a> ซึ่ง based on
+        toolya - <a class="plain" href="https://toolya.dev">https://toolya.dev</a> and <a class="plain" href="https://github.com/grom-labs/natartos">natartos</a>
+        ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับอนุญาต และไม่ได้รับการรับรองจาก DJI หรือ tinkerglass ไม่มีการติดตามผู้ใช้
       </span>
     </p>
   </div>
@@ -130,6 +139,8 @@
 <style>
   /* stay on screen while scrolling, on every page */
   .banners { position: sticky; top: 0; z-index: 10; }
+  .fork-note { background: var(--surface-2); color: var(--ink); font-size: 14px; padding-block: 6px; border-bottom: 1px solid var(--line-strong); }
+  .brand-name small { font-size: 0.6em; font-weight: 500; opacity: 0.75; margin-left: 4px; }
   .preview { background: var(--warn-soft); color: var(--ink); font-size: 15px; padding-block: 8px; border-bottom: 3px solid var(--warn); }
   .preview a { color: inherit; text-decoration: underline; }
   .preview .pv-top { padding-block: 4px; display: flex; gap: 8px; align-items: center; color: var(--ink); }

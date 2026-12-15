@@ -1,42 +1,42 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Icon, { type IconName } from "#web/components/Icon.svelte";
-  import { DISCORD_URL, REPO_URL } from "#web/site.ts";
+  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, REPO_URL, SITE_URL } from "#web/site.ts";
   import firmware from "../../../../contract/firmware.json";
 
   const features: { icon: IconName; title: string; text: string }[] = [
-    { icon: "monitor", title: "PC Display", text: "Use the goggles as a monitor for your computer, with head tracking." },
-    { icon: "image", title: "Your own home screen", text: "Put a picture of your choice, or one of the built-in looks, behind the menu." },
-    { icon: "sparkle", title: "More to come", text: "Each mod adds an entry to the goggles' own menus. Settings live on the goggles." },
+    { icon: "monitor", title: "เมนูภาษาไทยบนแว่น", text: "เมนูของ TinkerGlass บนแว่นแสดงเป็นภาษาไทย เลือกภาษาได้ในหน้าตั้งค่า" },
+    { icon: "image", title: "รับภาพ analog", text: "ดูภาพจาก VTX analog 5.8 GHz บน DJI Goggles 3 ด้วย mod analog ของ tinkerglass (เลือกติดตั้งในหน้า Mod)" },
+    { icon: "sparkle", title: "Mod อื่น ๆ ของ tinkerglass", text: "PC Display, พื้นหลังหน้าจอ และอื่น ๆ แต่ละ mod เพิ่มรายการในเมนูของแว่นเอง" },
   ];
   const safety: { icon: IconName; title: string; text: string }[] = [
-    { icon: "shield", title: "Never touches the system", text: "tinkerglass adds its own files next to DJI's software and changes none of DJI's." },
-    { icon: "refresh", title: "Falls back by itself", text: "If a mod crashes, the goggles return to their normal menu and the app tells you which mod it was." },
-    { icon: "power", title: "You decide what stays", text: "Mods run until you power off. Starting them automatically is a separate switch, and it turns itself off when something looks wrong." },
-    { icon: "trash", title: "Removable in one click", text: "Uninstall puts the goggles back as they were. Your settings can be kept for later." },
+    { icon: "shield", title: "ไม่แตะระบบของ DJI", text: "ไฟล์ของ mod ถูกวางแยกไว้ข้างซอฟต์แวร์ของ DJI ไม่แก้ไฟล์ของ DJI แม้แต่ไฟล์เดียว" },
+    { icon: "refresh", title: "ถอยกลับเองเมื่อมีปัญหา", text: "ถ้า mod ล่ม แว่นจะกลับไปเมนูปกติ และแอปจะบอกว่าเป็น mod ตัวไหน" },
+    { icon: "power", title: "คุณเลือกเองว่าจะให้อยู่ถาวรไหม", text: "ปุ่ม \"ลอง\" รัน mod จนกว่าจะปิดแว่น ปิดแล้วเปิดใหม่ทุกอย่างกลับเป็นเหมือนเดิม การให้เริ่มเองทุกครั้งที่เปิดเครื่องเป็นสวิตช์แยก และจะปิดตัวเองเมื่อพบสิ่งผิดปกติ" },
+    { icon: "trash", title: "ถอนออกได้ในคลิกเดียว", text: "ถอนการติดตั้งแล้วแว่นกลับเป็นเหมือนเดิม เลือกเก็บการตั้งค่าไว้ใช้ภายหลังได้" },
   ];
 </script>
 
 <svelte:head>
-  <title>tinkerglass — mods for DJI Goggles 3</title>
-  <meta name="description" content="Install and manage mods on DJI Goggles 3 from the browser: PC Display, custom backgrounds and more." />
+  <title>{FORK_NAME} — mod ภาษาไทยสำหรับ DJI Goggles 3</title>
+  <meta name="description" content="ติดตั้ง mod บน DJI Goggles 3 จากเบราว์เซอร์ พร้อมเมนูภาษาไทย รุ่นทดสอบของ Tangzlol_FPV ดัดแปลงจาก tinkerglass" />
 </svelte:head>
 
 <section class="hero">
   <div class="wrap hero-in">
     <div class="copy">
-      <span class="eyebrow">For DJI Goggles 3 · firmware {firmware.latest}</span>
-      <h1>Mods for your goggles, <span class="grad-text">installed from the browser.</span></h1>
+      <span class="eyebrow">สำหรับ DJI Goggles 3 · firmware {firmware.latest} · รุ่นทดสอบ</span>
+      <h1>Mod ภาษาไทยสำหรับแว่นของคุณ <span class="grad-text">ติดตั้งจากเบราว์เซอร์</span></h1>
       <p class="lede">
-        Plug the goggles in, click Install, and find new entries in their menu. Nothing to download,
-        no account, and everything can be removed again.
+        เสียบแว่นเข้าคอมพิวเตอร์ กดลองหรือติดตั้ง แล้วจะมีรายการใหม่ในเมนูของแว่น ไม่ต้องดาวน์โหลดโปรแกรม
+        ไม่ต้องสมัครบัญชี และถอนออกได้ทั้งหมด
       </p>
       <div class="row cta">
-        <a class="btn primary big" href={resolve("/app")}><Icon name="plug" /> Open the app</a>
-        <a class="btn big" href={resolve("/mods")}>See the mods</a>
+        <a class="btn primary big" href={resolve("/app")}><Icon name="plug" /> เปิดแอป</a>
+        <a class="btn big" href={resolve("/mods")}>ดู mod ทั้งหมด</a>
       </div>
-      <p class="small muted">Works in Chrome or Edge on a computer, and Chrome on Android. Free and
-        <a href={REPO_URL}>open source</a>.</p>
+      <p class="small muted">ใช้ได้กับ Chrome หรือ Edge บนคอมพิวเตอร์ และ Chrome บน Android ฟรีและเป็น
+        <a href={FORK_REPO_URL || REPO_URL}>โอเพนซอร์ส</a> ขอบคุณทีม <a href={SITE_URL}>tinkerglass</a> เจ้าของงานต้นฉบับ</p>
     </div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 360 260" width="100%">
@@ -65,7 +65,7 @@
 </section>
 
 <section class="wrap block">
-  <h2>What you get</h2>
+  <h2>สิ่งที่ได้</h2>
   <div class="grid three">
     {#each features as f (f.title)}
       <div class="card feature">
@@ -78,16 +78,16 @@
 </section>
 
 <section class="wrap block">
-  <h2>Three steps</h2>
+  <h2>สามขั้นตอน</h2>
   <ol class="steps">
-    <li><span class="n">1</span><div><h3>Connect</h3><p class="muted">Switch the goggles on and plug them in with a USB-C cable.</p></div></li>
-    <li><span class="n">2</span><div><h3>Install</h3><p class="muted">Pick your mods (the good ones are already ticked) and click Install. It takes about a minute.</p></div></li>
-    <li><span class="n">3</span><div><h3>Use</h3><p class="muted">The mods are in the goggles' menu. Want them after every power-on too? One switch.</p></div></li>
+    <li><span class="n">1</span><div><h3>เชื่อมต่อ</h3><p class="muted">เปิดแว่น แล้วเสียบเข้าคอมพิวเตอร์ด้วยสาย USB-C</p></div></li>
+    <li><span class="n">2</span><div><h3>ลองหรือติดตั้ง</h3><p class="muted">เลือก mod ที่ต้องการ แล้วกด "ลอง" (รันจนกว่าจะปิดแว่น) หรือ "ติดตั้ง" ใช้เวลาประมาณหนึ่งนาที</p></div></li>
+    <li><span class="n">3</span><div><h3>ใช้งาน</h3><p class="muted">mod อยู่ในเมนูของแว่น อยากให้มีทุกครั้งที่เปิดเครื่อง เปิดสวิตช์เดียว</p></div></li>
   </ol>
 </section>
 
 <section class="wrap block">
-  <h2>Built to be safe</h2>
+  <h2>ออกแบบให้ปลอดภัย</h2>
   <div class="grid two">
     {#each safety as f (f.title)}
       <div class="safe">
@@ -101,30 +101,29 @@
 <section class="wrap block">
   <div class="card community">
     <div>
-      <h2>Join the community</h2>
-      <p class="muted">Questions, ideas for the next mod, or something you built: talk to the people who make
-        tinkerglass and use it. Found a bug? Open an issue on GitHub.</p>
+      <h2>ช่วยกันทดสอบ</h2>
+      <p class="muted">นี่คือรุ่นทดสอบ ลองแล้วเจออะไรแปลก คำแปลตรงไหนอ่านไม่เข้าใจ หรือภาพ analog มีปัญหา บอก Tangzlol_FPV ได้เลย
+        ปัญหาของรุ่นนี้โปรดอย่าแจ้งไปที่ทีม tinkerglass</p>
     </div>
     <div class="row cta">
-      <a class="btn primary big" href={DISCORD_URL}><Icon name="discord" /> Join the Discord</a>
-      <a class="btn big" href={REPO_URL}><Icon name="github" /> GitHub</a>
+      {#if FORK_FEEDBACK_URL}<a class="btn primary big" href={FORK_FEEDBACK_URL}>ส่ง feedback</a>{/if}
+      <a class="btn big" href={FORK_SITE_URL}>tangzlol-fpv.com</a>
     </div>
   </div>
 </section>
 
 <section class="wrap block">
   <div class="card need">
-    <h3>What you need</h3>
+    <h3>สิ่งที่ต้องมี</h3>
     <ul>
-      <li>DJI Goggles 3 with firmware {firmware.latest} (update with DJI Fly first)</li>
-      <li>Chrome or Edge on a computer, or Chrome on Android, and a USB-C cable. iPhone and iPad can't connect (iOS has no WebUSB).</li>
-      <li>On Windows: the WinUSB driver for the goggles' <b>BULK Interface (Interface 4)</b>, once (<a href="https://zadig.akeo.ie">Zadig</a>)</li>
+      <li>DJI Goggles 3 ที่เป็น firmware {firmware.latest} (อัปเดตด้วย DJI Fly ก่อน)</li>
+      <li>Chrome หรือ Edge บนคอมพิวเตอร์ หรือ Chrome บน Android และสาย USB-C ส่วน iPhone และ iPad เชื่อมต่อไม่ได้ (iOS ไม่มี WebUSB)</li>
+      <li>บน Windows: ลง driver WinUSB ให้ <b>BULK Interface (Interface 4)</b> ของแว่นหนึ่งครั้ง (ใช้ <a href="https://zadig.akeo.ie">Zadig</a>) และอย่าเปิด DJI Assistant 2 ค้างไว้</li>
     </ul>
   </div>
   <p class="small muted fine">
-    Enabling ADB is an unauthorized modification of your own device. It may void your warranty, and
-    DJI's terms may allow them to act on your account. Use it only on goggles you own. The software
-    comes without warranty.
+    การเปิด ADB เป็นการดัดแปลงอุปกรณ์ของคุณเองโดยไม่ได้รับอนุญาตจากผู้ผลิต อาจทำให้ประกันสิ้นสุด และข้อตกลงของ DJI
+    อาจให้สิทธิ์ DJI ดำเนินการกับบัญชีของคุณ ใช้กับแว่นที่คุณเป็นเจ้าของเท่านั้น ซอฟต์แวร์นี้ไม่มีการรับประกันใด ๆ
   </p>
 </section>
 
