@@ -1,0 +1,26 @@
+#!/bin/sh
+# Tangzlol-FPV Mod: builds the site as it is deployed (wrangler.tangzlol.jsonc) into host/web/deploy:
+# the Thai edition under /TinkerGlassModTangzlolFPV and the English one under /TinkerGlassModTangzlolFPV/en,
+# both with the same mod bundle. Run from the repository root in Git Bash, on a clean, pushed commit:
+#   VITE_TZ_REPO=<public source URL> sh host/web/build-tangzlol.sh
+# It deploys nothing.
+set -eu
+BASE=/TinkerGlassModTangzlolFPV
+[ -n "${VITE_TZ_REPO:-}" ] || { echo "VITE_TZ_REPO is not set (AGPL: the site must link its source)"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "the working tree is not clean"; exit 1; }
+WEB=host/web
+OUT=$WEB/deploy
+ZIP=$WEB/deploy-bundle.zip   # a path inside the repository: MSYS_NO_PATHCONV leaves /tmp paths unusable for node
+rm -rf "$OUT"; mkdir -p "$OUT$BASE/en"
+MSYS_NO_PATHCONV=1 ./tg web --build --with-mods --base=$BASE --lang=th --lang-other=$BASE/en
+cp "$WEB/static/bundle/tinkerglass.zip" "$ZIP"
+cp -r "$WEB/build/." "$OUT$BASE/"
+mv "$OUT$BASE/_headers" "$OUT/_headers"
+mv "$OUT$BASE/_redirects" "$OUT/_redirects"
+MSYS_NO_PATHCONV=1 ./tg web --build --with-mods --bundle="$ZIP" --base=$BASE/en --lang=en --lang-other=$BASE
+cp -r "$WEB/build/." "$OUT$BASE/en/"
+cat "$OUT$BASE/en/_redirects" >> "$OUT/_redirects"
+rm "$OUT$BASE/en/_headers" "$OUT$BASE/en/_redirects"   # /TinkerGlassModTangzlolFPV/* in _headers covers /en
+cmp "$OUT$BASE/bundle/tinkerglass.zip" "$OUT$BASE/en/bundle/tinkerglass.zip"
+rm -f "$ZIP"
+echo "both editions in $OUT; deploy: (cd $WEB && wrangler deploy --config wrangler.tangzlol.jsonc)"

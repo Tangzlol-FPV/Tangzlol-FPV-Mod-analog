@@ -9,17 +9,20 @@
   import { connection } from "#web/connection.svelte.ts";
   import { firmwareWarning } from "#web/firmware.ts";
   import { COLORS, DARK } from "#web/pwa.ts";
-  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
+  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_LANG, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
   import { updates } from "#web/update.svelte.ts";
   let { children } = $props();
 
   onMount(() => {
+    document.documentElement.lang = SITE_LANG;
     updates.idle = () => !app.dev && !app.busy;   // nothing connected, nothing running: a switch costs nothing
     void updates.start();
   });
   // phones: the firmware warning stays on screen, its explanation opens on a tap
   let explain = $state(typeof matchMedia === "undefined" || matchMedia("(min-width: 600px)").matches);
   const fwWarn = $derived(firmwareWarning(connection.fw, connection.connected, connection.enforcing));
+  // the same page in the other language's edition (another build under its own path: a full page load)
+  const otherLang = $derived(OTHER_LANG_BASE ? `${OTHER_LANG_BASE}${page.url.pathname.slice(resolve("/").length - 1)}` : "");
   const here = (p: string) => page.url.pathname.endsWith(p) ? "page" : undefined;
   // the app's state is in this bundle anyway (UpdateNotice); the header shows whether the mods run
   const running = $derived(connection.connected && app.running && !app.lost);
@@ -88,6 +91,10 @@
     <nav class="row">
       <a href={resolve("/mods")} aria-current={here("/mods/")}>Mod</a>
       <a class="hide-xs" href={resolve("/about")} aria-current={here("/about/")}>เกี่ยวกับ</a>
+      {#if otherLang}
+        <a class="lang" href={otherLang} rel="external" data-sveltekit-reload lang={SITE_LANG === "th" ? "en" : "th"} hreflang={SITE_LANG === "th" ? "en" : "th"}
+          title={app.dev ? "เปลี่ยนภาษา: หน้าจะโหลดใหม่และต้องกดเชื่อมต่อแว่นอีกครั้ง" : "เปลี่ยนภาษาของเว็บ (เมนูบนแว่นยังเป็นภาษาไทย)"}>{SITE_LANG === "th" ? "English" : "ไทย"}</a>
+      {/if}
     </nav>
   </div>
 </header>

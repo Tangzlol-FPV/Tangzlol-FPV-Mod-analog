@@ -34,5 +34,8 @@ export const FORK_SITE_URL = "https://tangzlol-fpv.com";
  *  for a try and to keep, in place of the marketplace's releases. */
 export const OWN_MODS: boolean = import.meta.env.VITE_TZ_OWN_MODS === "1";
 export const FORK_REPO_URL: string = import.meta.env.VITE_TZ_REPO || "";
+/** this edition's language, and the base path of the edition in the other one ("": there is none) */
+export const SITE_LANG: "th" | "en" = import.meta.env.VITE_TZ_LANG === "en" ? "en" : "th";
+export const OTHER_LANG_BASE: string = import.meta.env.VITE_TZ_LANG_OTHER || "";
 /** where testers send feedback; empty until the Owner names one */
 export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";

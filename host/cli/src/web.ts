@@ -215,7 +215,7 @@ export function setProxyEnv(a: Args, env: NodeJS.ProcessEnv) {
 
 register("web", {
   summary: "start the web app with this tree's mods (--build: static site; --pr=<n>: a pull request's CI site, local); the app uses the public mod proxy, or with --local-proxy one the dev server runs",
-  usage: "tg web [--bundle=zip] [--build [--with-mods]] [--base=/path] [--experimental] [--pr=<n> [--repo=owner/name]] [--local-proxy [--proxy-port=8787] [--proxy-dir=<dir>] [--proxy-config=<file>]]",
+  usage: "tg web [--bundle=zip] [--build [--with-mods]] [--base=/path] [--lang=th|en [--lang-other=/path]] [--experimental] [--pr=<n> [--repo=owner/name]] [--local-proxy [--proxy-port=8787] [--proxy-dir=<dir>] [--proxy-config=<file>]]",
   run: async (a, out) => {
     let env = { ...process.env };
     setProxyEnv(a, env);
@@ -278,6 +278,15 @@ register("web", {
     }
 
     if (typeof a.flags.get("base") === "string") env.TG_BASE = String(a.flags.get("base"));
+    // Tangzlol-FPV Mod: --lang=en builds the English edition (host/web/lang-overlay.ts); --lang-other=/path is the
+    // base path of the other edition, for the language switch in the header
+    delete env.TG_LANG; delete env.TG_LANG_OTHER;
+    if (typeof a.flags.get("lang") === "string") {
+      const lang = String(a.flags.get("lang"));
+      if (lang !== "th" && lang !== "en") throw new Error("usage: tg web --lang=th|en");
+      env.TG_LANG = lang;
+    }
+    if (typeof a.flags.get("lang-other") === "string") env.TG_LANG_OTHER = String(a.flags.get("lang-other"));
     if (typeof a.flags.get("source-pr") === "string") { env.VITE_TG_SOURCE = "preview"; env.VITE_TG_PR = String(a.flags.get("source-pr")); }
     // vite's own entry through this Node (node_modules/.bin/vite is a shell script, vite.cmd on Windows)
     const vite = [join(ROOT, "node_modules/vite/bin/vite.js")];

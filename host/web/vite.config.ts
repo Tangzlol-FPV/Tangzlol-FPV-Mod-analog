@@ -10,6 +10,7 @@ import { defineConfig } from "vite";
 import { buildVersion } from "../cli/src/build.ts";
 import { livePanels } from "../cli/src/panel-dev.ts";
 import { modProxy } from "../cli/src/proxy-dev.ts";
+import { langOverlay } from "./lang-overlay.ts";
 
 const repo = fileURLToPath(new URL("../..", import.meta.url));
 // the mod bundle `tg web` / CI copied in: the app and the service worker accept only this one
@@ -21,6 +22,8 @@ const staticAdapter = adapter({ strict: true, fallback: "fallback.html" });
 
 export default defineConfig({
   plugins: [
+    // Tangzlol-FPV Mod: TG_LANG=en builds the English edition from lang/en.json (lang-overlay.ts)
+    langOverlay(repo, process.env.TG_LANG, new URL("lang/en.json", import.meta.url)),
     modProxy(),
     livePanels(repo, JSON.parse(process.env.TG_LIVE_PANEL_MODS ?? "[]"), process.env.TG_LIVE_BUNDLE_DIR),
     sveltekit({
@@ -50,6 +53,9 @@ export default defineConfig({
     "import.meta.env.VITE_TG_BUNDLE_SHA256": JSON.stringify(bundleSha256),
     // the mod bundle's version rule (buildVersion: -dev-/-pr- suffixes), so the footer matches it
     "import.meta.env.VITE_TG_VERSION": JSON.stringify(buildVersion(repo)),
+    "import.meta.env.VITE_TZ_LANG": JSON.stringify(process.env.TG_LANG === "en" ? "en" : "th"),
+    // the base path of the other edition (TG_LANG_OTHER), for the language switch; empty: no switch
+    "import.meta.env.VITE_TZ_LANG_OTHER": JSON.stringify(process.env.TG_LANG_OTHER ?? ""),
   },
   // host/core, contract/ and mods/*/web live outside host/web
   server: { fs: { allow: [repo] }, port: 5173 },
