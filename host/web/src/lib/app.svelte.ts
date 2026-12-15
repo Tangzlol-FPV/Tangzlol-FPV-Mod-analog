@@ -31,7 +31,7 @@ import { isRunning } from "#core/session.ts";
 import { enableAdb, UsbClaimError } from "#core/usb.ts";
 import { connection } from "./connection.svelte.ts";
 import { timeline, type Timeline } from "./progress.ts";
-import { BUNDLE_PATH, BUNDLE_SHA256, PREVIEW_PR, SOURCE } from "./site.ts";
+import { BUNDLE_PATH, BUNDLE_SHA256, OWN_MODS, PREVIEW_PR, SOURCE } from "./site.ts";
 import { BUSY_LOCK } from "./update.svelte.ts";
 import { WebAdbDevice, grantedAdbDevice, sameUsbDevice } from "./webadb.ts";
 import { downloadBrowserMod, downloadSelectedMod, trustedMod } from "./mod-proxy.ts";
@@ -39,7 +39,7 @@ import { downloadBrowserMod, downloadSelectedMod, trustedMod } from "./mod-proxy
 export type MarketplacePreview = { snapshot: InstalledMods | null; prepared: MarketplacePlan; bootStart: boolean;
   downgrade: Update | null; localBuild: boolean; trustedIds: string[]; bundleRevision?: string };
 export const localMods: { id: string; directory: string }[] =
-  import.meta.env?.DEV ? JSON.parse(import.meta.env.VITE_TG_LOCAL_MODS ?? "[]") : [];
+  import.meta.env?.DEV || OWN_MODS ? JSON.parse(import.meta.env.VITE_TG_LOCAL_MODS ?? "[]") : [];
 export const localModIds = localMods.map(({ id }) => id);
 
 export type Screen = "start" | "connecting" | "install" | "marketplace" | "working" | "overview";
@@ -751,7 +751,10 @@ class App {
         throw new Error("ดูก่อนติดตั้งก่อน: การติดตั้งถาวรจะจบการติดตั้งชั่วคราว");
       if (confirmed?.downgrade && (!this.devMode || !opts.downgrade))
         throw new Error("การลดรุ่นของระบบต้องเปิดโหมดนักพัฒนาและยืนยันการลดรุ่นก่อน");
-      if (confirmed?.localBuild && (!opts.ram || !localModIds.length)) throw new Error("local previews are only valid for temporary installs");
+      // a dev server's local mods change under the page: a try only. A site built with its own mods (OWN_MODS)
+      // has them in the one bundle it was built with (BUNDLE_SHA256), so they may be kept as well
+      if (confirmed?.localBuild && !localModIds.length) throw new Error("local previews are only valid for temporary installs");
+      if (confirmed?.localBuild && !opts.ram && !OWN_MODS) throw new Error("local previews are only valid for temporary installs");
       if (confirmed?.localBuild) await this.checkLocalRevision(confirmed);
       if (confirmed) {
         if (JSON.stringify(snapshot) !== JSON.stringify(confirmed.snapshot))

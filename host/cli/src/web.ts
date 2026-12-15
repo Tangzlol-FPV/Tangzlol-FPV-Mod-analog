@@ -258,6 +258,17 @@ register("web", {
     }
     mkdirSync(join(WEB, "static/bundle"), { recursive: true });
     copyFileSync(zip, join(WEB, "static/bundle/tinkerglass.zip"));
+    if (withMods) {
+      // the site offers the bundle's own mods (as the dev server offers ./mods-external), for a try and to keep,
+      // and not the marketplace's: app.svelte.ts and ModCatalog.svelte read these two
+      const bundle = await readBundle(new Uint8Array(readFileSync(zip)), "local");
+      const own = bundle.meta.mods.filter(({ manifest }) => !isCore(manifest.id));
+      if (!own.length) throw new Error("--with-mods: the bundle has no mods of its own");
+      const bad = own.filter(({ manifest }) => manifest.schema !== 3).map(({ manifest }) => manifest.id);
+      if (bad.length) throw new Error(`--with-mods: not schema 3: ${bad.join(", ")}`);
+      env.VITE_TG_LOCAL_MODS = JSON.stringify(own.map(({ manifest }) => ({ id: manifest.id, directory: "" })));
+      env.VITE_TZ_OWN_MODS = "1";
+    }
 
     if (typeof a.flags.get("base") === "string") env.TG_BASE = String(a.flags.get("base"));
     if (typeof a.flags.get("source-pr") === "string") { env.VITE_TG_SOURCE = "preview"; env.VITE_TG_PR = String(a.flags.get("source-pr")); }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { OWN_MODS } from "#web/site.ts";
   import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
   import { device } from "#core/contract.ts";
@@ -367,7 +368,8 @@
     loading = true;
     error = "";
     try {
-      const result = await listKnownMods();
+      // a site with its own mods offers those alone (the locals), not the marketplace's releases
+      const result = OWN_MODS ? [] : await listKnownMods();
       if (current === loadRevision) mods = result;
     } catch (e) {
       if (current === loadRevision)

@@ -30,6 +30,9 @@ export const DISCORD_URL = "https://discord.gg/VDQUHDF6An";
 export const FORK_NAME = "TinkerGlass Mod Tangzlol_FPV";
 export const FORK_SITE_URL = "https://tangzlol-fpv.com";
 /** where this fork's source is published (AGPL: must be set before the site goes public); CI or the build sets it */
+/** Tangzlol-FPV Mod: this site carries its own mods in its bundle (`tg web --build --with-mods`) and installs those,
+ *  for a try and to keep, in place of the marketplace's releases. */
+export const OWN_MODS: boolean = import.meta.env.VITE_TZ_OWN_MODS === "1";
 export const FORK_REPO_URL: string = import.meta.env.VITE_TZ_REPO || "";
 /** where testers send feedback; empty until the Owner names one */
 export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";

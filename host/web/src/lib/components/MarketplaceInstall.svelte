@@ -4,6 +4,7 @@
   import { resolve } from "$app/paths";
   import { app, localMods, type MarketplacePreview } from "#web/app.svelte.ts";
   import { fitsRamInstall } from "#core/plan.ts";
+  import { OWN_MODS } from "#web/site.ts";
   import type { KnownMod } from "#core/mod/proxy.ts";
   import type { InstalledMods } from "#core/mod/installed.ts";
   import {
@@ -284,7 +285,7 @@
         <h2 id="review-heading">ตรวจดูสิ่งที่จะเปลี่ยน</h2>
         <p class="small muted">ดูให้ชัดว่าจะเกิดอะไรขึ้นบ้าง ก่อนที่จะติดตั้งอะไรลงแว่น</p>
       </div>
-      {#if selectedLocal.length}<p class="small muted">
+      {#if selectedLocal.length && !OWN_MODS}<p class="small muted">
           mod จากโฟลเดอร์ในเครื่องนี้ใช้ได้แค่แบบลอง จนกว่าจะปิดแล้วเปิดแว่นใหม่
         </p>{/if}
       <div class="row">
@@ -344,7 +345,7 @@
         endsTry={!!preview.snapshot?.ram}
       />
       <div class="row">
-        {#if !preview.localBuild}<button
+        {#if !preview.localBuild || OWN_MODS}<button
             class:primary={!preview.downgrade}
             class:danger={!!preview.downgrade}
             onclick={() => apply(false)}
