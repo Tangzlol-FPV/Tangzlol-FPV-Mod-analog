@@ -17,7 +17,7 @@
   const names = $derived(new Map(prepared.plan.mods.map(({ manifest }) => [manifest.id, manifest.name])));
   const labels: Record<LocalPlan["changes"][number]["action"] | MarketplaceChange["action"] | "downgrade", string> = {
     keep: "คงเดิม", add: "เพิ่ม", update: "อัปเดต", "replace-source": "เปลี่ยนแหล่งที่มา", migrate: "ย้ายเข้าคลัง mod",
-    remove: "ลบออก", downgrade: "ถอยรุ่น", "add-local": "เพิ่มจากเครื่องนี้", "replace-with-local": "ใช้ตัวในเครื่องนี้",
+    remove: "ลบออก", downgrade: "ถอยรุ่น", "add-local": "เพิ่มตัวที่มากับเว็บนี้", "replace-with-local": "ใช้ตัวที่มากับเว็บนี้",
   };
   const changed = $derived(prepared.changes.filter((change) => changeAction(change) !== "keep"));
   const kept = $derived(prepared.changes.filter((change) => changeAction(change) === "keep"));
@@ -69,9 +69,9 @@
               <span>{item.value.identity.source} · {item.value.identity.tag}</span>
               <code>sha256:{item.value.identity.sha256}</code>
             {:else if item.value.localSha256}
-              <span>{item.label === "Planned" && localIds.includes(change.id) ? "โฟลเดอร์ในเครื่องนี้" : "ไฟล์ ZIP ในเครื่องนี้"}</span><code>sha256:{item.value.localSha256}</code>
+              <span>{item.label === "Planned" && localIds.includes(change.id) ? "มากับเว็บนี้" : "ไฟล์ ZIP ในเครื่องนี้"}</span><code>sha256:{item.value.localSha256}</code>
             {:else}
-              <span>{item.label === "Current" ? "ติดตั้งแบบเก่าหรือจากเครื่อง ไม่ทราบแหล่งที่มา" : "โฟลเดอร์ในเครื่องนี้"}</span>
+              <span>{item.label === "Current" ? "ติดตั้งแบบเก่าหรือจากเครื่อง ไม่ทราบแหล่งที่มา" : "มากับเว็บนี้"}</span>
             {/if}
           </div>
         {/if}

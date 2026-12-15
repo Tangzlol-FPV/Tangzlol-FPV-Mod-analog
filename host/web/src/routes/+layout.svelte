@@ -126,8 +126,8 @@
     <p class="fine muted">
       <span>
         {FORK_NAME} {VERSION} เป็น<a class="plain" href="{REPO_URL}/blob/main/LICENSE">ซอฟต์แวร์เสรี (AGPL-3.0-or-later)</a>
-        ดัดแปลงจาก <a class="plain" href={SITE_URL}>tinkerglass</a> ซึ่ง based on
-        toolya - <a class="plain" href="https://toolya.dev">https://toolya.dev</a> and <a class="plain" href="https://github.com/grom-labs/natartos">natartos</a>
+        ดัดแปลงจาก <a class="plain" href={SITE_URL}>tinkerglass</a> ซึ่งพัฒนาต่อจาก
+        toolya - <a class="plain" href="https://toolya.dev">https://toolya.dev</a> และ <a class="plain" href="https://github.com/grom-labs/natartos">natartos</a>
         ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับอนุญาต และไม่ได้รับการรับรองจาก DJI หรือ tinkerglass ไม่มีการติดตามผู้ใช้
       </span>
     </p>

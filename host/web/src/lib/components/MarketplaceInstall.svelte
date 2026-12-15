@@ -172,7 +172,7 @@
 <div class="install-page">
   <header class="card intro">
     <div class="heading">
-      <span class="eyebrow">คลัง mod</span>
+      <span class="eyebrow">{OWN_MODS ? "mod ของรุ่นนี้" : "คลัง mod"}</span>
       <h2>{installed.length ? "ติดตั้งหรือลบ mod" : "ติดตั้ง mod"}</h2>
       <p class="muted">
         ติ๊กเลือก mod ที่อยากติดตั้งหรือเก็บไว้ เอาติ๊กออกจาก mod ที่ติดตั้งอยู่เพื่อลบออก แล้วดูรายการที่จะเปลี่ยนก่อนยืนยัน

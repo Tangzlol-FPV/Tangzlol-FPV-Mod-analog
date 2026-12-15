@@ -913,7 +913,7 @@ class App {
       cur = null;
       const c = await Promise.race([
         WebAdbDevice.connect(false, expected),
-        sleep(10_000).then((): never => { throw new Error("no answer within 10 s"); }),
+        sleep(10_000).then((): never => { throw new Error("แว่นไม่ตอบภายใน 10 วินาที"); }),
       ]);
       cur = c;
       this.log("ADB reconnected");

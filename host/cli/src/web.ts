@@ -268,6 +268,8 @@ register("web", {
       if (bad.length) throw new Error(`--with-mods: not schema 3: ${bad.join(", ")}`);
       env.VITE_TG_LOCAL_MODS = JSON.stringify(own.map(({ manifest }) => ({ id: manifest.id, directory: "" })));
       env.VITE_TZ_OWN_MODS = "1";
+      // AGPL sections 6 and 13: a public site must link the source of this very version
+      if (!env.VITE_TZ_REPO) out("warning: VITE_TZ_REPO is not set: this site links no source of its own and must not be made public like this");
     }
 
     if (typeof a.flags.get("base") === "string") env.TG_BASE = String(a.flags.get("base"));

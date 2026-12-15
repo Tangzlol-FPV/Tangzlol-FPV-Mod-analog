@@ -20,7 +20,7 @@ export function bootStartNoteTh() {
     untilOn: {
       title: "ปิดไว้จนกว่าคุณจะเปิดใหม่ที่นี่",
       items: [
-        `เริ่มติดกัน ${device.limits.boot_attempts_max} ครั้งแล้วทำงานไม่ถึง ${device.limits.health_check_s} วินาทีโดยไม่มีปัญหา (ล่ม ค้าง หรือไฟดับ/ปิดแว่นในช่วงนั้น)`,
+        `เริ่มติดกัน ${device.limits.boot_attempts_max} ครั้งแล้วเกิดปัญหาก่อนครบ ${device.limits.health_check_s} วินาที (ล่ม ค้าง หรือไฟดับ/ปิดแว่นในช่วงนั้น)`,
         "DJI อัปเดต firmware ของแว่น",
         "DJI ล้าง cache ของแว่น",
       ],
@@ -32,7 +32,7 @@ export function bootStartNoteTh() {
 export function bootStartPauseTh(s: TgdStatus | null): string | null {
   if (!s?.armed) return null;
   if (s.attempts >= s.attempts_max)
-    return `เริ่มติดกัน ${s.attempts} ครั้งแล้วทำงานไม่ถึง ${device.limits.health_check_s} วินาทีโดยไม่มีปัญหา`;
+    return `เริ่มติดกัน ${s.attempts} ครั้งแล้วเกิดปัญหาก่อนครบ ${device.limits.health_check_s} วินาที`;
   if (s.build.installed && s.build.current !== s.build.installed) return "firmware ของแว่นเปลี่ยนไปจากตอนติดตั้ง";
   if (s.boot_trigger === false) return "ตัวเริ่มตอนเปิดแว่นหายไป (DJI ล้าง cache)";
   return null;

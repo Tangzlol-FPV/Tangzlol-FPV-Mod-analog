@@ -41,7 +41,7 @@ test("version options mark the latest and installed releases and append the loca
   const [newest, installedRelease, old] = [release("2.0.0", "a"), release("1.5.0", "b"), release("1.0.0", "c")];
   const installed = [{ id: "alpha", version: "1.5.0", release: { identity: { source: source.url, tag: "v1.5.0", sha256: "b".repeat(64) } } }] as never;
   assert.deepEqual(versionOptions([newest, installedRelease, old], (release) => isInstalledRelease({ ...newest, ...release }, installed), { manifest: manifest("alpha", "3.0.0") }).map((o) => o.label),
-    ["v2.0.0 (ล่าสุด)", "v1.5.0 (ติดตั้งอยู่)", "v1.0.0", "v3.0.0 (ในเครื่อง)"]);
+    ["v2.0.0 (ล่าสุด)", "v1.5.0 (ติดตั้งอยู่)", "v1.0.0", "v3.0.0 (มากับเว็บนี้)"]);
   assert.deepEqual(versionOptions([newest], () => false).map((o) => o.label), ["v2.0.0 (ล่าสุด)"]);
   const origin: ListedMod = { kind: "remote", mod: newest, local: { id: "alpha", directory: "alpha" } };
   assert.equal(filterMods([origin], "", "local", "all", "name").length, 1);

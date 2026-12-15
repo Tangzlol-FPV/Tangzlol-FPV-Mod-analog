@@ -132,7 +132,7 @@
       {#if !reinstall || preview}<button class="big ghost" onclick={() => go(true)} disabled={blocked}>แค่ลองดู (จนกว่าจะปิดแล้วเปิดแว่นใหม่)</button>{/if}
     </div>
     {/if}
-    <p class="small muted">เลือกแล้ว {selected - hidden} จาก {mods.length} บริการจอภาพและเมนูมาพร้อมทุกการติดตั้ง</p>
+    <p class="small muted">เลือกแล้ว {selected - hidden} จาก {mods.length} mod · บริการจอภาพและเมนูจะติดตั้งให้พร้อมกันเสมอ</p>
   </div>
 
   {#if app.lines.length}

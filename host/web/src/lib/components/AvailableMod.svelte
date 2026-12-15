@@ -51,7 +51,7 @@
     {#if onselect}
       <label class="select">
         <input type="checkbox" checked={selected} onchange={onselect} disabled={disabled || (yanked !== undefined && !selected)}
-          aria-label={`เลือก ${name}${manifest ? "" : ` (${id})`} ${local ? "จากเครื่องนี้" : "จากคลัง mod"}`} />
+          aria-label={`เลือก ${name}${manifest ? "" : ` (${id})`} ${local ? "ที่มากับเว็บนี้" : "จากคลัง mod"}`} />
       </label>
     {/if}
   </div>

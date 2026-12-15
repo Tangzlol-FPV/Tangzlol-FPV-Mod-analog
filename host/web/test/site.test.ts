@@ -71,7 +71,9 @@ test("built site: app, worker and bundle are one pair", { skip }, async () => {
 });
 
 test("built site: bundle contains only core modules", {
-  skip: skip || (process.env.TG_SITE_TEST !== "1" && !process.env.TG_SITE && "site validation not requested"),
+  // a site built with its own mods (tg web --build --with-mods) carries them in its bundle by design
+  skip: skip || (process.env.TG_SITE_MODS === "1" && "site built with its own mods")
+    || (process.env.TG_SITE_TEST !== "1" && !process.env.TG_SITE && "site validation not requested"),
 }, async () => {
   const bundle = await readBundle(read("bundle/tinkerglass.zip"), "local");
   assert.ok(bundle.meta.mods.every(({ manifest }) => isCore(manifest.id)));
@@ -93,6 +95,6 @@ test("built site: installable manifest with existing icons, linked from every pa
     assert.ok(["official", "preview", "dev"].includes(kind), `unknown site kind: ${kind}`);
     if (kind === "dev") assert.match(manifest.name, /development/);
     else if (kind === "preview") assert.match(manifest.name, /preview/);
-    else assert.equal(manifest.name, "tinkerglass");
+    else assert.equal(manifest.name, "TinkerGlass Mod Tangzlol_FPV");
   }
 });

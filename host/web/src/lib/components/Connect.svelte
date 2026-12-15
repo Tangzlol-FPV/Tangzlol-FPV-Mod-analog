@@ -8,7 +8,6 @@
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const mobile = /iPhone|iPad|iPod|Android/.test(ua);
   const windows = /Windows/.test(ua);
-  const tap = mobile ? "tap" : "click";
   const stages: [ConnectStage, string][] = [
     ["usb", "กำลังเปิดการเข้าถึง USB ของแว่น"],
     ["waiting", "รอแว่นเชื่อมต่อกลับมา"],
@@ -31,7 +30,7 @@
     <div class="note info" role="status">
       <Icon name="unlink" />
       <strong>ตัดการเชื่อมต่อแล้ว</strong>
-      <span>หน้านี้ปล่อยการเชื่อมต่อ USB แล้วเท่านั้น ไม่มีอะไรบนแว่นเปลี่ยน: mod การเริ่มตอนเปิดเครื่อง และการตั้งค่าทั้งหมดยังเหมือนเดิม
+      <span>หน้านี้ปล่อยการเชื่อมต่อ USB แล้วเท่านั้น ไม่มีอะไรบนแว่นเปลี่ยน: mod การเริ่มเองตอนเปิดแว่น และการตั้งค่าทั้งหมดยังเหมือนเดิม
         โปรแกรมอื่น (adb, ./tg, eyepiece-pc) ใช้การเชื่อมต่อได้แล้ว เชื่อมต่อใหม่ได้ทุกเมื่อ</span>
     </div>
   {/if}

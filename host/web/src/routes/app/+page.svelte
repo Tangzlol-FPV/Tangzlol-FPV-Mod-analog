@@ -1,6 +1,8 @@
 <script lang="ts">
   import { afterNavigate } from "$app/navigation";
   import { app } from "#web/app.svelte.ts";
+  import { FORK_REPO_URL, REPO_URL } from "#web/site.ts";
+  const cliRepo = FORK_REPO_URL || REPO_URL;
   import ErrorNote from "#web/components/ErrorNote.svelte";
   import Connect from "#web/components/Connect.svelte";
   import FirmwareDialog from "#web/components/FirmwareDialog.svelte";
@@ -64,11 +66,12 @@
 
       <h2>ไม่มีเบราว์เซอร์แบบนั้น? ติดตั้งด้วย command line</h2>
       <p class="muted">การติดตั้งแบบเดียวกันทำได้ด้วยคำสั่ง <code>tg</code> จาก
-        <a href="https://github.com/tinkerglass-org/tinkerglass">source repository</a> ต้องมี
+        <a href={cliRepo}>source repository</a> ต้องมี
         <a href="https://nodejs.org">Node.js</a> 24 ขึ้นไป, <a href="https://pnpm.io">pnpm</a>, git และ
         <code>adb</code> ของ Android บนคอมพิวเตอร์:</p>
-      <pre class="cmd">git clone https://github.com/tinkerglass-org/tinkerglass
-cd tinkerglass
+      {#if !FORK_REPO_URL}<p class="small muted">คำสั่งด้านล่างติดตั้ง tinkerglass ต้นฉบับ (ภาษาอังกฤษ ไม่มี mod ของรุ่นนี้) เพราะ source ของรุ่นนี้ยังไม่ได้เผยแพร่</p>{/if}
+      <pre class="cmd">git clone {cliRepo}
+cd {cliRepo.split("/").pop()}
 pnpm install
 ./tg doctor     # checks this computer's tools and the goggles
 ./tg adb        # turns on ADB over USB (the goggles on, plugged in)
@@ -76,7 +79,7 @@ pnpm install
       <p class="small muted">บน Windows ใช้ <code>.\tg</code> แทน <code>./tg</code> คำสั่ง <code>tg status</code> แสดงสิ่งที่
         ติดตั้งอยู่ และ <code>tg logs -f</code> แสดง log ของแว่นต่อเนื่อง CLI ใช้ติดตั้ง อัปเดต และลบ tinkerglass
         เริ่มและหยุด mod และตั้งค่าตัวเลือกของ mod (<code>tg config</code>) ส่วนแอปในเบราว์เซอร์ยังเป็นวิธีที่สะดวกกว่า
-        ในการจัดการและตั้งค่า mod รายละเอียด: <a href="https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/dev.md">docs/dev.md</a></p>
+        ในการจัดการและตั้งค่า mod รายละเอียด: <a href="{cliRepo}/blob/main/docs/dev.md">docs/dev.md</a></p>
     </div>
   {:else if app.screen === "start" || app.screen === "connecting"}
     <Connect />

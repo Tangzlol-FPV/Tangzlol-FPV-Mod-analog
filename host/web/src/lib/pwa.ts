@@ -46,8 +46,8 @@ export interface WebManifest {
 export function webManifest(site: SiteKind): WebManifest {
   const pr = site.pr ? ` #${site.pr}` : "";
   return {
-    name: site.preview ? site.dev ? "tinkerglass development (unstable)" : `tinkerglass preview${pr} (unchecked code)` : "tinkerglass",
-    short_name: site.preview ? site.dev ? "tg dev" : `tg preview${pr}` : "tinkerglass",
+    name: site.preview ? site.dev ? "tinkerglass development (unstable)" : `tinkerglass preview${pr} (unchecked code)` : "TinkerGlass Mod Tangzlol_FPV",
+    short_name: site.preview ? site.dev ? "tg dev" : `tg preview${pr}` : "TG Tangzlol",
     description: "ติดตั้งและจัดการ mod บน DJI Goggles 3 ผ่าน USB",
     start_url: "app/",
     scope: "./",

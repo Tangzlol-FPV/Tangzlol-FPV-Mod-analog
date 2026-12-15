@@ -26,7 +26,7 @@ export function versionOptions(
     const variant = releases.filter((other) => other.tag === mod.tag).length > 1 ? ` · ${mod.sha256}` : "";
     return { value: modVariantKey(mod), label: `v${mod.version}${notes.length ? ` (${notes.join(", ")})` : ""}${variant}` };
   });
-  if (local) options.push({ value: LOCAL_VERSION, label: local.manifest ? `v${local.manifest.version} (ในเครื่อง)` : "โค้ดในเครื่อง" });
+  if (local) options.push({ value: LOCAL_VERSION, label: local.manifest ? `v${local.manifest.version} (มากับเว็บนี้)` : "โค้ดในเครื่อง" });
   return options;
 }
 

@@ -410,7 +410,7 @@
     placeholder="ทุกแหล่ง"
     bind:selected={origin}
     options={[
-      { value: "local", label: "ในเครื่อง" },
+      { value: "local", label: "มากับเว็บนี้" },
       { value: "remote", label: "ออนไลน์" },
       { value: "installed", label: "ติดตั้งแล้ว" },
       { value: "updates", label: "มีรุ่นใหม่" },

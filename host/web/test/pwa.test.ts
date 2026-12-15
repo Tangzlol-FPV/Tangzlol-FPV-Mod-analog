@@ -29,7 +29,7 @@ test("the manifest is installable and follows the base path", () => {
     assert.equal(scope.pathname, `${base}/`);
     for (const i of icons) assert.ok(i.url.pathname.startsWith(`${base}/icons/`), i.url.pathname);
   }
-  assert.equal(webManifest({ preview: false }).name, "tinkerglass");
+  assert.equal(webManifest({ preview: false }).name, "TinkerGlass Mod Tangzlol_FPV");
 });
 
 test("a preview's manifest can't be taken for the real app", () => {
