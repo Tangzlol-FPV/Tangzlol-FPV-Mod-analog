@@ -39,3 +39,10 @@
   - ตรวจด้วย curl: `/`, `/app/`, `/about/`, `/mods/`, `/mod/local/analog`, bundle, manifest, service worker = 200; header `Permissions-Policy: usb=(self)` ค่าเดียว;
     bundle บนเว็บ sha256 ตรงกับที่ build; เว็บหลัก `/th` = 200 เหมือนเดิม
   - ขั้นตอนใน "ลำดับ" ข้อ 3 จึงต้องจัดโฟลเดอร์ `deploy/` ก่อนรัน `wrangler deploy`
+- 2026-12-16: Owner สั่ง push และ deploy รุ่น `119f150` (แก้ตาม Antigravity Phase 4 รอบ 4). route เป็น 2 รายการ (path ตรง และ `/*`)
+  - ตรวจด้วย curl: หน้าเดิมทั้งหมด = 200; header ความปลอดภัยครบ 5 ตัว (`usb=(self)`); bundle sha256 ตรงกับที่ build;
+    `/TinkerGlassModTangzlolFPV_nonexistent` กลับไปที่เว็บหลักแล้ว; เว็บหลัก `/th` = 200
+  - Chrome จริง: รุ่น `0.5.0-dev-119f150`, WebUSB อนุญาต, ไม่มี error ใน console
+  - **ยังค้าง (รอบ 4 MAJOR-2)**: Cloudflare ยังใส่สคริปต์ `static.cloudflareinsights.com` ตอนเปิดหน้าใน browser (ไม่เห็นด้วย curl)
+    ขัดกับข้อความ "ไม่มีการติดตามผู้ใช้" — รอ Owner เลือก: ปิด Web Analytics สำหรับ path นี้ หรือแก้ข้อความ
+  - ยังไม่ได้ทดสอบติดตั้งจากเว็บจริงบนแว่น; `119f150` ยังไม่ได้ส่ง Antigravity ตรวจซ้ำ
