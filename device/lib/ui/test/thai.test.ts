@@ -32,7 +32,7 @@ const one = (cmd: string) => run(cmd)[0];
 const lines = (s: string) => s.split("|");
 const hex = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).join(" ");
 
-const ZWSP = "​";
+const ZWSP = "\u200b";
 // keep in step with draw.c (THAI_PUA_*) and font/gen_font.py (THAI_PUA)
 const HIGH = 0xf500, LEFT = 0xf580, HIGHLEFT = 0xf600, DROP = 0xf680, NOTAIL = 0xf700;
 const pua = (base: number, c: string) => (base + c.codePointAt(0)! - 0x0e00).toString(16);
@@ -138,4 +138,13 @@ test("a cluster longer than a line buffer is cut between code points, and nothin
 test("an ellipsis cut fits its box", () => {
   for (const [font, w] of [[0, 120], [1, 200], [2, 90], [3, 260]])
     assert.ok(+one(`fit ${font} ${w} ตัวกรองช่องสัญญาณที่ยาวมากเกินกล่อง`) <= w);
+});
+
+test("a dialog line longer than its buffer breaks at a word, and not before one that ends at the buffer's end", () => {
+  // 383 bytes fit the buffer: 10 letters, a space, 372 letters; then a space and more
+  const text = `${"a".repeat(10)} ${"b".repeat(372)} ccc`;
+  assert.deepEqual(lines(one(`wrap3 0 100000 ${text}`)), [`${"a".repeat(10)} ${"b".repeat(372)}`, "ccc"]);
+  // the word runs past the buffer: the line ends before it
+  const past = `${"a".repeat(10)} ${"b".repeat(380)} ccc`;
+  assert.deepEqual(lines(one(`wrap3 0 100000 ${past}`)), ["a".repeat(10), "b".repeat(380), "ccc"]);
 });

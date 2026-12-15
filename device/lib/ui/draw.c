@@ -161,7 +161,7 @@ static int tr_holes(const char *s, char *buf, size_t n, int depth) {
             o += vn;
         }
         buf[o] = 0;
-        return 1;
+        if (strcmp(buf, s)) return 1;   /* an entry that changed nothing ("%s  %s › %s" of texts without Thai) */
     }
     return 0;
 }
@@ -192,7 +192,7 @@ static const char *tr(const char *s, char *buf, size_t n) {
         in[pn] = 0;
         const char *part = tr_part(in, out, sizeof out, 1);
         changed |= part != in;
-        const char *next = dot ? dot + 3 : end;
+        const char *next = dot ? dot + 3 : end + strlen(end);   /* the last part's own trailing spaces stay */
         while (dot && *next == ' ') next++;
         size_t tn = strlen(part), sn = (size_t)(next - end);
         if (o + tn + sn >= n) return s;
@@ -213,6 +213,14 @@ static const char *tr_keep(const char *s) {
     const char *t = tr(s, buf, sizeof g_tr_arena - g_tr_used);
     if (t == buf) g_tr_used += strlen(buf) + 1;
     return t;
+}
+
+/* A reading's value is often the user's own text (a network's name, a device's): only the words the console
+ * itself puts there are translated. */
+static const char *tr_reading(const char *s) {
+    static const char *const OURS[] = { "not set", "set", "the default", "a PC or phone", "a device" };
+    for (size_t i = 0; s && i < sizeof OURS / sizeof OURS[0]; i++) if (!strcmp(s, OURS[i])) return tr_keep(s);
+    return s;
 }
 
 /* a screen call starts: 1 if its texts are to be translated (it is not inside another) */
@@ -1220,9 +1228,14 @@ void tg_ui_pane(tg_ui *ui, const tg_ui_screen *s) {
         if (s->n > 0 && s->items && (items = malloc((size_t)s->n * sizeof *items))) {
             for (int i = 0; i < s->n; i++) {
                 items[i] = s->items[i];
+                int kind = items[i].kind;
+                /* not a log's or an alert's line (a program's words, to be read as written), not a value the
+                 * drawing reads as a number (a switch's "1", the bar's count), and of a reading only our words */
+                if (kind == TG_ITEM_LOG || kind == TG_ITEM_ALERT) continue;
                 items[i].label = tr_keep(items[i].label);
                 items[i].detail = tr_keep(items[i].detail);
-                items[i].value = tr_keep(items[i].value);
+                if (kind == TG_ITEM_ROW) items[i].value = tr_reading(items[i].value);
+                else if (kind != TG_ITEM_TOGGLE && kind != TG_ITEM_BAR) items[i].value = tr_keep(items[i].value);
                 items[i].tag = tr_keep(items[i].tag);
             }
             t.items = items;
@@ -1235,8 +1248,10 @@ void tg_ui_pane(tg_ui *ui, const tg_ui_screen *s) {
             }
             t.tabs = tabs;
         }
-        if (s->live && s->nlive > 0 && s->nlive <= 2) {
-            for (int i = 0; i < s->nlive; i++) {
+        t.hint = tr_keep(s->hint);
+        if (s->live && s->nlive > 0) {
+            t.nlive = s->nlive > 2 ? 2 : s->nlive;   /* as many as are drawn */
+            for (int i = 0; i < t.nlive; i++) {
                 live[i] = s->live[i];
                 live[i].label = tr_keep(live[i].label);
                 live[i].value = tr_keep(live[i].value);
@@ -1346,8 +1361,7 @@ static void pane_draw(tg_ui *ui, const tg_ui_screen *s) {
         char m[32], thai[64];
         snprintf(m, sizeof m, "···  %d more", more);
         const char *shown = tr(m, thai, sizeof thai);
-        if (shown != m) snprintf(m, sizeof m, "%s", shown);
-        tg_ui_text(ui, TG_FONT_SMALL, px + (pw - tg_ui_text_width(ui, TG_FONT_SMALL, m)) / 2, end + 6, m, C_ACCENT);
+        tg_ui_text(ui, TG_FONT_SMALL, px + (pw - tg_ui_text_width(ui, TG_FONT_SMALL, shown)) / 2, end + 6, shown, C_ACCENT);
     }
     if (first > 0) tg_ui_text(ui, TG_FONT_SMALL, px + pw / 2, top - 28, "···", C_MUTED);
     for (int i = n, py = pin_y; i < rows; i++) {
@@ -1399,7 +1413,8 @@ static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out
         char buf[WRAP_LINE];
         if (take > WRAP_LINE - 1) take = cluster_start(p, WRAP_LINE - 1);
         if (take <= 0) take = cluster_end(p, 0, total < WRAP_LINE - 1 ? total : WRAP_LINE - 1);
-        int capped = take < total;   /* the buffer ended it, not the text: it breaks like a line too wide */
+        /* the buffer ended it, not the text, and not at a break: it breaks like a line too wide */
+        int capped = take < total && !break_before(p, take);
         for (;;) {
             memcpy(buf, p, (size_t)take);
             buf[take] = 0;
@@ -1426,7 +1441,7 @@ static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out
 static int dialog_run(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger);
 
 int tg_ui_dialog(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger) {
-    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); ok = tr_keep(ok); alt = tr_keep(alt); }
+    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); ok = tr_keep(ok); alt = tr_keep(alt ? alt : "Cancel"); }
     int r = dialog_run(ui, title, text, ok, alt, danger);
     g_tr_depth--;
     return r;
@@ -1455,8 +1470,7 @@ static int dialog_run(tg_ui *ui, const char *title, const char *text, const char
         }
         int bw = (w - 3 * 28) / 2, by = y + h - 40 - 84, bh = 84;
         int bxx[2] = { x + 28, x + 28 + bw + 28 };
-        char thai[64];
-        const char *labels[2] = { ok, alt ? alt : tr("Cancel", thai, sizeof thai) };
+        const char *labels[2] = { ok, alt ? alt : "Cancel" };
         for (int i = 0; i < 2; i++) {
             int sel = i == focus;
             uint32_t fill = i == 0 ? (danger ? C_DANGER : C_ACCENT) : 0;
@@ -1539,7 +1553,7 @@ static void detail_text(const char *title, const char *text, const int *start, c
 static int detail_run(tg_ui *ui, const char *title, const char *text, int level);
 
 int tg_ui_detail(tg_ui *ui, const char *title, const char *text, int level) {
-    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); }
+    if (tr_enter()) title = tr_keep(title);   /* the text is a log line or the like: as written */
     int r = detail_run(ui, title, text, level);
     g_tr_depth--;
     return r;

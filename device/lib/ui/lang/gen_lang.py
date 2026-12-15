@@ -30,7 +30,7 @@ def entries(text: str):
         if len(HOLE.findall(en)) > 4:
             raise SystemExit(f"th.txt: more than four holes: {en!r}")
         seen.add(en)
-        out.append((en, th.replace("|", "​")))
+        out.append((en, th.replace("|", "\u200b")))
     return out
 
 

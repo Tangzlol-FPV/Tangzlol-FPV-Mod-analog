@@ -13,6 +13,8 @@
  *   lang th|en                     the language of what follows (en: as written)
  *   tr <text>                      the text as the toolkit shows it
  *   missing <font> <text>          how many of the text's characters the font has no glyph for
+ *   state mixed|channels|dialog|detail|dropdown|message
+ *                                  that screen's texts as the toolkit gives them to ui.c, joined by "|"
  *   pane <file>                    a mod's page of the console, saved as PPM
  *   channels <file>                the analog channel list, saved as PPM
  *   dialog <file>                  a dialog over the mod's page, saved as PPM
@@ -51,16 +53,46 @@ void ui_log(tg_ui *ui, char level, const char *fmt, ...) {
 }
 int tg_ui_present(tg_ui *ui) { return g_snap ? write_ppm(ui, g_snap) : 0; }
 int tg_ui_key(tg_ui *ui, int timeout_ms) { (void)ui; (void)timeout_ms; return TG_UI_BACK; }
-void ui_state_pane(tg_ui *ui, const tg_ui_screen *s) { (void)ui; (void)s; }
-void ui_state_message(tg_ui *ui, const char *title, const char *text) { (void)ui; (void)title; (void)text; }
+/* what the last screen call showed, as the toolkit gives it to ui.c: fields joined by "|" */
+static char g_state[16384];
+static void state_add(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void state_add(const char *fmt, ...) {
+    size_t n = strlen(g_state);
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(g_state + n, sizeof g_state - n, fmt, ap);
+    va_end(ap);
+}
+#define STR(s) ((s) ? (s) : "-")
+void ui_state_pane(tg_ui *ui, const tg_ui_screen *s) {
+    (void)ui;
+    g_state[0] = 0;
+    state_add("%s|%s|%s|%s", STR(s->head.title), STR(s->head.note), STR(s->head.status), STR(s->hint));
+    for (int i = 0; i < s->ntabs; i++) state_add("|tab %s=%s", STR(s->tabs[i].label), STR(s->tabs[i].value));
+    for (int i = 0; i < s->nlive; i++) state_add("|live %s=%s", STR(s->live[i].label), STR(s->live[i].value));
+    for (int i = 0; i < s->n; i++)
+        state_add("|%s;%s;%s;%s", STR(s->items[i].label), STR(s->items[i].detail), STR(s->items[i].value), STR(s->items[i].tag));
+}
+void ui_state_message(tg_ui *ui, const char *title, const char *text) {
+    (void)ui;
+    g_state[0] = 0;
+    state_add("%s|%s", STR(title), STR(text));
+}
 void ui_state_dropdown(tg_ui *ui, const char *title, const char *const *options, int n, int current, int sel) {
-    (void)ui; (void)title; (void)options; (void)n; (void)current; (void)sel;
+    (void)ui; (void)current; (void)sel;
+    g_state[0] = 0;
+    state_add("%s", STR(title));
+    for (int i = 0; i < n; i++) state_add("|%s", STR(options[i]));
 }
 void ui_state_dialog(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger, int focus) {
-    (void)ui; (void)title; (void)text; (void)ok; (void)alt; (void)danger; (void)focus;
+    (void)ui; (void)danger; (void)focus;
+    g_state[0] = 0;
+    state_add("%s|%s|%s|%s", STR(title), STR(text), STR(ok), STR(alt));
 }
 void ui_state_detail(tg_ui *ui, const char *title, const char *text, int first, int lines) {
-    (void)ui; (void)title; (void)text; (void)first; (void)lines;
+    (void)ui; (void)first; (void)lines;
+    g_state[0] = 0;
+    state_add("%s|%s", STR(title), STR(text));
 }
 void ui_state_modal_end(tg_ui *ui) { (void)ui; }
 
@@ -110,6 +142,30 @@ static void channels(tg_ui *ui) {
         .tabs = &tab, .ntabs = 1, .tab = 0, .focus = 1,
         .head = { .title = "Analog channels", .note = "On air: OK again", .status = "2 with video  \xc2\xb7  3 found" },
         .live = live, .nlive = 2, .items = items, .n = 6, .sel = 2, .hint = "BACK  close",
+    };
+    tg_ui_pane(ui, &s);
+}
+
+/* a Home-like screen with every kind of text: a user's own words, log lines, values the drawing reads */
+static void mixed(tg_ui *ui) {
+    static const tg_ui_tab tabs[] = { { "Home", TG_ICON_HOME, 0, NULL }, { "Logs", TG_ICON_LOGS, 0, "3" } };
+    static const tg_ui_item items[] = {
+        { .label = "STATUS", .kind = TG_ITEM_HEADER },
+        { .label = "Analog", .value = "Off", .detail = "In Select Aircraft, pick ANALOG", .kind = TG_ITEM_HERO },
+        { .label = "Network name", .value = "Home", .kind = TG_ITEM_ROW },
+        { .label = "Password", .value = "not set", .kind = TG_ITEM_ROW, .tag = "live" },
+        { .label = "192.168.1.7", .value = "a PC or phone", .kind = TG_ITEM_ROW, .tag = "watching" },
+        { .label = "Channel filter", .value = "1", .kind = TG_ITEM_TOGGLE, .tag = "edited" },
+        { .label = "Antennas", .value = "All four", .kind = TG_ITEM_CHOICE },
+        { .label = "analog  \xc2\xb7  No video", .value = "12 s", .kind = TG_ITEM_ALERT },
+        { .label = "Failed", .value = "Range", .kind = TG_ITEM_LOG },
+        { .label = "Apply changes", .value = "2", .kind = TG_ITEM_BAR },
+    };
+    static const tg_ui_line live[] = { { "Analog", "Starting", TG_UI_DOT_AMBER }, { "Mode", "O4", 0 }, { "Channel", "Off", 0 } };
+    tg_ui_screen s = {
+        .tabs = tabs, .ntabs = 2, .tab = 0, .focus = 1,
+        .head = { .title = "Home", .note = "Not applied", .note_failed = 1, .status = "Up 5m" },
+        .live = live, .nlive = 3, .items = items, .n = 10, .sel = 5, .hint = "BACK  categories",
     };
     tg_ui_pane(ui, &s);
 }
@@ -174,6 +230,25 @@ int main(void) {
                          "Stop", NULL, 0);
             g_snap = NULL;
             printf("ok\n");
+        } else if (!strcmp(line, "state mixed")) {
+            mixed(&ui);
+            printf("%s\n", g_state);
+        } else if (!strcmp(line, "state channels")) {
+            channels(&ui);
+            printf("%s\n", g_state);
+        } else if (!strcmp(line, "state dialog")) {
+            tg_ui_dialog(&ui, "Reboot the goggles?", "The mods start again after the reboot.", "Reboot now", NULL, 1);
+            printf("%s\n", g_state);
+        } else if (!strcmp(line, "state detail")) {
+            tg_ui_detail(&ui, "Error", "Range", 2);
+            printf("%s\n", g_state);
+        } else if (!strcmp(line, "state dropdown")) {
+            static const char *const levels[] = { "All levels", "Warnings + errors", "Errors" };
+            tg_ui_dropdown(&ui, "Level", levels, 3, 0);
+            printf("%s\n", g_state);
+        } else if (!strcmp(line, "state message")) {
+            tg_ui_message(&ui, "Applying\xe2\x80\xa6", NULL);
+            printf("%s|depth %d\n", g_state, g_tr_depth);
         } else if (!strncmp(line, "lang ", 5)) {
             g_lang = !strcmp(line + 5, "th");
             printf("ok\n");

@@ -22,7 +22,7 @@ before(() => {
 });
 after(() => rmSync(TMP, { recursive: true, force: true }));
 
-const ZWSP = "​", DOT = "·";
+const ZWSP = "\u200b", DOT = "·";
 /** the driver's answers to the commands, with the fonts loaded and `lang` chosen */
 const run = (lang: "th" | "en", ...cmds: string[]) => {
   const out = execFileSync(BIN, { input: [`fonts ${FONTS}`, `lang ${lang}`, ...cmds].join("\n") + "\n", maxBuffer: 1 << 26 })
@@ -34,7 +34,7 @@ const th = (...texts: string[]) => run("th", ...texts.map((t) => `tr ${t}`));
 
 /** th.txt's entries: [English, Thai with its breaks as zero-width spaces] */
 const entries = (): [string, string][] =>
-  readFileSync(join(UI, "lang/th.txt"), "utf8").split("\n").filter((l) => !l.startsWith("#")).join("\n").split("\n\n")
+  readFileSync(join(UI, "lang/th.txt"), "utf8").replaceAll("\r", "").split("\n").filter((l) => !l.startsWith("#")).join("\n").split("\n\n")
     .map((b) => b.split("\n").filter((l) => l.trim())).filter((p) => p.length)
     .map((p) => { assert.equal(p.length, 2, `an entry is two lines: ${JSON.stringify(p)}`); return [p[0], p[1].replaceAll("|", ZWSP)]; });
 const HOLE = /%[ds]/;
@@ -94,8 +94,45 @@ test("a long Thai text in a dialog breaks at its marked places only", () => {
     for (const [i, line] of got.entries()) {
       assert.equal(t.indexOf(line, at), at, `"${line}" is not the text from ${at}: a break was dropped or moved`);
       at += line.length;
-      if (i + 1 < got.length) assert.ok(/[ ​]$/.test(line) || /^[ ​]/.test(t.slice(at)), `"${line}" ends inside a word`);
+      if (i + 1 < got.length) assert.ok(/[ \u200b]$/.test(line) || /^[ \u200b]/.test(t.slice(at)), `"${line}" ends inside a word`);
       while (t[at] === " ") at++;   // the spaces a line break takes
     }
   }
+});
+
+test("a screen's own words are translated; a user's, a log's and the values the drawing reads are not", () => {
+  const [mixed] = run("th", "state mixed");
+  assert.deepEqual(mixed.split("|"), [
+    "หน้าหลัก", "นำไปใช้ไม่สำเร็จ", "เปิดมา 5 นาที", "BACK  หมวด",
+    "tab หน้าหลัก=-", "tab บันทึก=3",
+    "live อนาล็อก=กำลังเริ่ม", "live โหมด=O4",             // the two lines the rail draws, not the third
+    "สถานะ;-;-;-",
+    `อนาล็อก;ใน Select Aircraft ${ZWSP}ให้${ZWSP}เลือก ANALOG;ปิด;-`,
+    "Network name;-;Home;-",                               // a network called Home stays Home
+    "Password;-;ยังไม่ได้ตั้ง;มีผลทันที",
+    "192.168.1.7;-;คอมพิวเตอร์หรือโทรศัพท์;กำลังดู",
+    "ตัวกรองช่องสัญญาณ;-;1;แก้แล้ว",                          // the switch's value is read by the drawing
+    "เสาอากาศ;-;รวมทั้งสี่ต้น;-",
+    `analog  ${DOT}  No video;-;12 s;-`,                   // an alert and a log line: as written
+    "Failed;-;Range;-",
+    "ใช้การเปลี่ยนแปลง;-;2;-",
+  ]);
+  // with Thai not chosen the screen is the caller's own, three live lines and all
+  const [plain] = run("en", "state mixed");
+  assert.ok(plain.startsWith("Home|Not applied|Up 5m|BACK  categories|tab Home=-|tab Logs=3|live Analog=Starting|live Mode=O4|live Channel=Off|STATUS;"));
+});
+
+test("dialogs, lists, messages and the log's detail", () => {
+  assert.deepEqual(run("th", "state dialog", "state dropdown", "state detail", "state message"), [
+    `รีบูตแว่นหรือไม่?|ม็อด${ZWSP}จะ${ZWSP}เริ่ม${ZWSP}ทำงาน${ZWSP}อีกครั้ง${ZWSP}หลัง${ZWSP}รีบูต|รีบูตเลย|ยกเลิก`,
+    "ระดับ|ทุกระดับ|คำเตือน + ข้อผิดพลาด|ข้อผิดพลาด",
+    "ข้อผิดพลาด|Range",                                      // the title, not the log line under it
+    "กำลังนำไปใช้…|-|depth 0",
+  ]);
+  assert.deepEqual(run("en", "state dialog", "state detail"), ["Reboot the goggles?|The mods start again after the reboot.|Reboot now|-", "Error|Range"]);
+});
+
+test("the end of a part and an entry that changes nothing", () => {
+  assert.deepEqual(th(`Home  ${DOT}  Mods   `, "Foo  bar › baz", `Foo  bar › baz  ${DOT}  12 s`),
+    [`หน้าหลัก  ${DOT}  ม็อด   `, "Foo  bar › baz", `Foo  bar › baz  ${DOT}  12 วินาที`]);
 });

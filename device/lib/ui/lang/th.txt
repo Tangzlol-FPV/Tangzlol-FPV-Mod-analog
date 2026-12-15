@@ -5,6 +5,10 @@
 #   %d  a number, %s any text (itself looked up); the Thai has the same ones in the same order
 #   |   in the Thai: a place where a line may break (a zero-width space); Thai has no spaces between words
 # A text is looked up whole, then against the entries with %d or %s, then part by part between " · ".
+# An entry applies wherever its English is drawn, in any mod: "Range" here is the quick bar's "out of range",
+# "Video" the channel list's "has a picture". A mod that means something else by the same word needs its own
+# wording in English first. Not translated at all: log and alert lines, a log line's detail, and a reading's
+# value other than the console's own words (draw.c, tr_reading).
 # What has no entry stays English. Key names in hints (OK, BACK, UP, DOWN, LEFT, RIGHT) stay as they are.
 
 # ---- console: rail, Home, Mods, Logs, System (device/core/settings)
@@ -177,13 +181,13 @@ Runs after applying
 ทำงานหลังนำไปใช้
 
 Not applied
-ไม่ได้นำไปใช้
+นำไปใช้ไม่สำเร็จ
 
 Applied
 นำไปใช้แล้ว
 
 Not saved
-ไม่ได้บันทึก
+บันทึกไม่สำเร็จ
 
 Log
 บันทึก
@@ -204,19 +208,19 @@ Info
 ข้อมูล
 
 Not powered off
-ไม่ได้ปิดเครื่อง
+ปิดเครื่องไม่สำเร็จ
 
 Not rebooted
-ไม่ได้รีบูต
+รีบูตไม่สำเร็จ
 
 Off at power-on, not stopped
-ปิดตอนเปิดเครื่อง แต่ยังไม่หยุด
+ปิดเมื่อเปิดเครื่องครั้งหน้า แต่ยังไม่หยุด
 
 Not turned off
-ไม่ได้ปิด
+ปิดไม่สำเร็จ
 
 Not stopped
-ไม่ได้หยุด
+หยุดไม่สำเร็จ
 
 Rebooting…
 กำลังรีบูต…
@@ -238,6 +242,22 @@ The switch that keeps tinkerglass off at power-on could not be set.
 
 not set
 ยังไม่ได้ตั้ง
+
+set
+ตั้งแล้ว
+
+the default
+ค่าเริ่มต้น
+
+# the chips beside a setting's name, and a viewer's
+live
+มีผลทันที
+
+edited
+แก้แล้ว
+
+watching
+กำลังดู
 
 %s  %s › %s
 %s  %s › %s
@@ -510,7 +530,7 @@ no video
 ไม่มีภาพ
 
 on air
-ออกอากาศ
+กำลังรับภาพ
 
 last
 ล่าสุด
@@ -528,7 +548,7 @@ Refused: O4 armed
 ปฏิเสธ: O4 arm อยู่
 
 On air: OK again
-ออกอากาศอยู่: กด OK อีกครั้ง
+กำลังรับภาพ: กด OK อีกครั้ง
 
 Not sent
 ส่งไม่สำเร็จ
@@ -556,6 +576,16 @@ Search done
 
 Paused
 หยุดชั่วคราว
+
+# the short forms on the rail's LIVE lines
+Starting
+กำลังเริ่ม
+
+Stopping
+กำลังหยุด
+
+Pick
+เลือก
 
 SEARCH
 ค้นหา
