@@ -20,6 +20,7 @@ __pycache__/
 # web build inputs/outputs
 host/web/static/bundle/
 host/web/build/
+host/web/deploy/
 host/web/.svelte-kit/
 
 # python

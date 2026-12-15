@@ -30,3 +30,11 @@
 ## ข้อจำกัดที่รู้และต้องบอกผู้ทดสอบ
 - Windows: หลังติดตั้ง ถ้าขั้นถัดไปขึ้นว่า ADB ไม่ตอบ หรือหน้าเว็บบอกว่า mod หยุดทั้งที่ยังทำงาน → ถอดสายแล้วเสียบใหม่ (Antigravity Phase 4 รอบ 3, MAJOR-1)
 - ยังไม่ได้ทดสอบบนแว่น: ติดตั้งครั้งแรกบนแว่นเปล่า, เพิ่ม/ลบ mod, เริ่มเองตอนเปิดแว่น, ถอนการติดตั้ง, หน้ารายละเอียด mod
+
+## บันทึกการ deploy
+- 2026-12-15: Owner สั่ง deploy. Worker `tinkerglass-mod-tangzlol-fpv`, route `tangzlol-fpv.com/TinkerGlassModTangzlolFPV*`,
+  เว็บ build จาก `88add06` (source สาธารณะ: https://github.com/hyiplistchecker-gif/Tangzlol-FPV-Mod-analog, branch `tangzlol/main`)
+  - ครั้งแรกใช้ `assets.base_path`: Worker ตอบแต่ทุกไฟล์ได้ 404 → เปลี่ยนเป็นจัดโฟลเดอร์ `deploy/` ตาม path (ดูหัวไฟล์ `wrangler.tangzlol.jsonc`) แล้ว deploy ซ้ำ
+  - ตรวจด้วย curl: `/`, `/app/`, `/about/`, `/mods/`, `/mod/local/analog`, bundle, manifest, service worker = 200; header `Permissions-Policy: usb=(self)` ค่าเดียว;
+    bundle บนเว็บ sha256 ตรงกับที่ build; เว็บหลัก `/th` = 200 เหมือนเดิม
+  - ขั้นตอนใน "ลำดับ" ข้อ 3 จึงต้องจัดโฟลเดอร์ `deploy/` ก่อนรัน `wrangler deploy`
