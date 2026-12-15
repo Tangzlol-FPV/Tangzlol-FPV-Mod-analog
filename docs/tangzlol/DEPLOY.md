@@ -4,7 +4,10 @@
 
 ## สิ่งที่ตรวจแล้ว (2026-12-15, อ่านอย่างเดียว)
 - `tangzlol-fpv.com` ใช้ nameserver ของ Cloudflare; เว็บหลักส่ง `Permissions-Policy: ... usb=()` และตัด `/` ท้าย path (308)
-- บัญชี Cloudflare ที่เครื่องนี้เข้าถึงได้ (Worker `pea-banbueng-dashboard`) **ไม่มีโดเมนนี้** — โดเมนอยู่อีกบัญชี (Owner แจ้ง)
+- โดเมนอยู่ในบัญชี Cloudflare อีกบัญชีของ Owner (ดูผ่าน Chrome ของ Owner, อ่านอย่างเดียว): เว็บหลักคือ Worker `tangzlol-fpv`
+  ผูก custom domain `tangzlol-fpv.com` และ `www.tangzlol-fpv.com`; มี Worker อื่นอีก 2 ตัว (`tangzlol-fpv-sim`, `molyn-go`)
+  — header `usb=()` จึงน่าจะมาจาก Worker ของเว็บหลักเอง (INFERRED; ยังไม่ได้ดู Transform Rules ของโดเมน)
+- บัญชี Cloudflare ที่ connector ของ Claude เข้าถึงได้เป็นอีกบัญชี (มีแค่ `pea-banbueng-dashboard`) ใช้ deploy งานนี้ไม่ได้
 - `gh` ล็อกอินอยู่; repo นี้ยังไม่มี remote ของเราเอง (`upstream` push = DISABLED)
 - `wrangler` ยังไม่ได้ติดตั้ง (ต้องขอ Owner)
 
