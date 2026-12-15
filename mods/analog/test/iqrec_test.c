@@ -231,7 +231,7 @@ int main(int argc, char **argv)
 
     /* ---- a request's line ---- */
     {
-        char l[100], *d;
+        char l[100], *d = l;
 #define ASK(text) (snprintf(l, sizeof l, "%s", text), iqrec_request(l, &d))
         CHECK(ASK("20\n") == 20 && !d[0], "seconds alone");
         CHECK(ASK("  20 /mnt/a b \t\r\n") == 20 && !strcmp(d, "/mnt/a b"), "blanks before, a folder with a blank, blanks after: '%s'", d);

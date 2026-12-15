@@ -138,8 +138,10 @@ static inline int iqrec_start_ring(const char *path, unsigned secs, unsigned rat
     memset(&g_iqrec, 0, sizeof g_iqrec);
     if (!(g_iqrec.ring = malloc(ring))) return -1;
     /* every page is there before the radio's thread writes into it: a page that is missing then would be fetched in
-     * that thread, and with little memory left that can take long */
-    memset(g_iqrec.ring, 0, ring);
+     * that thread, and with little memory left that can take long. Not a memset of zeros: with the malloc before it a
+     * compiler makes that a calloc, which touches nothing. */
+    for (uint32_t i = 0; i < ring; i += 4096) ((volatile uint8_t *)g_iqrec.ring)[i] = 0;
+    ((volatile uint8_t *)g_iqrec.ring)[ring - 1] = 0;
     g_iqrec.size = ring;
     g_iqrec.fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_BINARY, 0644);
     if (g_iqrec.fd < 0) { const int e = errno; free(g_iqrec.ring); g_iqrec.ring = NULL; errno = e; return -1; }
@@ -171,7 +173,7 @@ static inline void iqrec_frame(const uint8_t *frame, uint32_t have)
     memcpy(&h, frame, sizeof h);
     if (h.magic != IQP_MAGIC) return;
     const uint32_t len = (uint32_t)sizeof h + iqrec_payload(&h);
-    const uint32_t stands = (uint32_t)h.n + h.lost;
+    const uint64_t stands = (uint64_t)h.n + h.lost;
     const uint64_t rd = __atomic_load_n(&g_iqrec.rd, __ATOMIC_ACQUIRE);
     const int whole = iqrec_known(&h) && len <= have && len <= IQREC_FRAME;
     if (whole && g_iqrec.queued + len > g_iqrec.limit) {

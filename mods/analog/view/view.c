@@ -816,19 +816,31 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
 #define REC_KEEP_FREE (200ull << 20)    /* bytes the folder keeps free */
 static char g_rec_path[400];
 
+/* A line about a recording's start, while main is not yet first in line: to stderr, and into radio.log, for which it
+ * waits a little if the line before is still being written (the picture's own first lines are, just then) */
+static void rec_say(const char *f, ...) {
+    char t[480];
+    va_list a;
+    va_start(a, f);
+    vsnprintf(t, sizeof t, f, a);
+    va_end(a);
+    fprintf(stderr, "recording: %s\n", t);
+    for (int i = 0; g_status && i < 200 && !flight_log("recording: %s", t); i++) usleep(1000);
+}
+
 static void rec_begin(const char *path, unsigned secs) {
     char dir[400];
-    if (strlen(path) >= sizeof dir) { flight_log("recording: the path is too long"); fprintf(stderr, "recording: the path is too long\n"); return; }
+    if (strlen(path) >= sizeof dir) { rec_say("the path is too long"); return; }
     snprintf(dir, sizeof dir, "%s", path);
     char *e = strrchr(dir, '/');
     if (e) *(e == dir ? e + 1 : e) = 0; else snprintf(dir, sizeof dir, ".");
     struct statvfs v;
-    if (statvfs(dir, &v) != 0) { flight_log("recording: %s: %s", dir, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", dir, strerror(errno)); return; }
+    if (statvfs(dir, &v) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
     const uint64_t room = (uint64_t)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize);
-    if (room <= REC_KEEP_FREE) { flight_log("recording: no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); fprintf(stderr, "recording: no room in %s\n", dir); return; }
-    if (iqrec_start(path, secs, RADIO_RATE, room - REC_KEEP_FREE) < 0) { flight_log("recording: %s: %s", path, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", path, strerror(errno)); return; }
+    if (room <= REC_KEEP_FREE) { rec_say("no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); return; }
+    if (iqrec_start(path, secs, RADIO_RATE, room - REC_KEEP_FREE) < 0) { rec_say("%s: %s", path, strerror(errno)); return; }
     snprintf(g_rec_path, sizeof g_rec_path, "%s", path);
-    flight_log("recording: %u s into %s (%llu MB free)", secs, path, (unsigned long long)(room >> 20));
+    rec_say("%u s into %s (%llu MB free)", secs, path, (unsigned long long)(room >> 20));
 }
 
 /* The request file, if there is one */
@@ -842,7 +854,7 @@ static void rec_asked(int mhz) {
     fclose(f);
     unlink(ask);
     const long secs = iqrec_request(line, &dir);
-    if (secs < 1 || secs > REC_SECS_MAX) { flight_log("recording: the request is not 1 to %d seconds", REC_SECS_MAX); return; }
+    if (secs < 1 || secs > REC_SECS_MAX) { rec_say("the request is not 1 to %d seconds", REC_SECS_MAX); return; }
     if (!dir[0]) {
         beside_status(here, sizeof here, "");
         const size_t n = strlen(here);
