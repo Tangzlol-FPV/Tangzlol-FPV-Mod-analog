@@ -57,4 +57,5 @@ A คือค่าที่ผู้ใช้รู้สึก B คือส
 
 ## สถานะ
 - A: NOT RUN (ยังไม่ได้ถ่าย)
-- B: โค้ดพร้อม build ผ่าน (NDK, ไม่มี warning) — NOT RUN บนแว่น
+- B: โค้ด `bc3c039` + `567dd5b`: Antigravity Phase 5 R7 CONDITIONAL PASS → R8 **PASS** บน `567dd5b`; build ผ่าน (NDK, ไม่มี warning) — NOT RUN บนแว่น
+  (ต้องลง RAM ด้วย `tg dev push` เมื่อ Owner อนุญาต; ยังไม่ได้ push ขึ้น GitHub)
