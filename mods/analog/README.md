@@ -79,7 +79,9 @@ camera ([view/pace.h](view/pace.h)), the mean and largest time from a row being 
 then how far ahead of the panel the rows are written, the share of rows that came too late for their refresh, and
 `whole fields` once the panel has given up following; without it, `field` is from a field's end to its buffer going to
 the display. Neither counts the radio's constant delay before the samples reach the viewer, the camera, nor the panel's
-own light: they are a part of camera-to-eye, to be measured beside it, not instead of it.
+own light: they are a part of camera-to-eye, to be measured beside it, not instead of it. `field` leaves out the field's
+own 16.7 or 20 ms and the wait for the panel, so it is not comparable with `panel`; read `panel` together with `ahead`,
+which moves by a ms or more between pictures by itself.
 
 ### Gain
 

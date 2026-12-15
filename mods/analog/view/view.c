@@ -748,7 +748,7 @@ static void beside_status(char *out, size_t n, const char *name) {
  * the radio's numbers, and every break of the stream as it happens. Wall time, so that it lines up with the flight.
  * Written by later.h's thread; a line that comes while the one before is still being written is dropped. */
 static int flight_log(const char *f, ...) {
-    char path[300], line[768];
+    char path[300], line[512];          /* later.h's own text[512]: no longer than that */
     if (!g_status) return 0;
     beside_status(path, sizeof path, "radio.log");
     const time_t t = time(NULL);
@@ -803,16 +803,17 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
      * reach us (not known here) and without the camera's and the panel's own (glass). When the panel does not follow,
      * `field` is from a field's end to its buffer being handed to the display instead (not to the light). */
     char lat[128] = "";
-    pthread_mutex_lock(&G.mu);
-    if (G.n) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s", G.sum / G.n / 1e3, G.max / 1e3,
-                      G.p.ahead / 1e3, 100.0 * G.tears / G.n, G.p.off ? ", whole fields" : "");
+    pthread_mutex_lock(&G.mu);          /* copied under the lock (the pacer takes it every refresh), written out after */
+    const unsigned gn = G.n, tears = G.tears; const double gsum = G.sum, gmax = G.max, ahead = G.p.ahead; const int off = G.p.off;
     G.n = G.tears = 0; G.sum = G.max = 0;
     pthread_mutex_unlock(&G.mu);
+    if (gn) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s", gsum / gn / 1e3, gmax / 1e3,
+                     ahead / 1e3, 100.0 * tears / gn, off ? ", whole fields" : "");
     static unsigned shown0; static uint64_t lat0;
     const unsigned shown = __atomic_load_n(&g_out.shown, __ATOMIC_RELAXED);
     const uint64_t lat_sum = __atomic_load_n(&g_out.lat_sum, __ATOMIC_RELAXED);
     if (!lat[0] && shown != shown0 && lat_sum != lat0)
-        snprintf(lat, sizeof lat, " | field %.1f ms", (double)(lat_sum - lat0) / 1e3 / (shown - shown0));
+        snprintf(lat, sizeof lat, " | field %.1f ms%s", (double)(lat_sum - lat0) / 1e3 / (shown - shown0), off ? ", whole fields" : "");
     shown0 = shown; lat0 = lat_sum;
     if (at > 0) snprintf(share, sizeof share, " | antennas %.0f/%.0f/%.0f/%.0f %%", ap[0] * 100 / at, ap[1] * 100 / at, ap[2] * 100 / at, ap[3] * 100 / at);
     single0 += one; pair0 += two;
