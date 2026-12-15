@@ -25,10 +25,10 @@
   const locked = $derived(!app.g || (!!app.busy && !app.finalCheck));
   const channels = Array.from({ length: LIMITS.channelMax - LIMITS.channelMin + 1 }, (_, i) => LIMITS.channelMin + i);
   const BAND_TEXT: Record<Band, string> = {
-    both: "Both: 2.4 and 5 GHz, any channel",
-    "5low": "5 GHz channels 36 to 48 (for flying a DJI O3)",
-    "5": "5 GHz below 5.725 GHz",
-    "24": "2.4 GHz only",
+    both: "ทั้งสองย่าน: 2.4 และ 5 GHz ช่องไหนก็ได้",
+    "5low": "5 GHz ช่อง 36 ถึง 48 (สำหรับบิน DJI O3)",
+    "5": "5 GHz ที่ต่ำกว่า 5.725 GHz",
+    "24": "2.4 GHz เท่านั้น",
   };
   const refusals = $derived(problems(n));
 
@@ -94,87 +94,87 @@
 
 <section class="stack net" aria-labelledby="network-settings">
   <h4 id="network-settings">Network</h4>
-  <label class="small field mode">Mode
+  <label class="small field mode">โหมด
     <select id="network-mode" value={n.mode} disabled={locked} onchange={(e) => save("mode", e.currentTarget.value as Network["mode"])}>
-      <option value="hotspot">Hotspot: the goggles host a Wi-Fi network</option>
-      <option value="join">Join: the goggles join your Wi-Fi network</option>
+      <option value="hotspot">Hotspot: แว่นปล่อย Wi-Fi เอง</option>
+      <option value="join">Join: แว่นเข้าร่วม Wi-Fi ของคุณ</option>
     </select>
   </label>
 
-  <p class="small muted">The mode picks the link; the switch at the top of More → tinkerglass → Mods → Network on the goggles turns it on and off. Names and passwords are set here: the goggles have no keyboard.</p>
+  <p class="small muted">โหมดเป็นตัวเลือกวิธีเชื่อมต่อ ส่วนสวิตช์บนสุดของ More → tinkerglass → Mods → Network บนแว่นใช้เปิดและปิด ชื่อและรหัสผ่านตั้งที่นี่ เพราะแว่นไม่มีคีย์บอร์ด</p>
 
   {#if n.mode === "hotspot" && psk === "default"}
     <div class="note warn small" role="alert">
       <Icon name="alert" size={18} />
-      <strong>The hotspot password is the public default, <code>{DEFAULTS.ap_psk}</code>.</strong>
-      <span>Anyone nearby who knows it (it is in the README) can join the hotspot. Set your own below.</span>
+      <strong>รหัสผ่าน hotspot ยังเป็นค่าเริ่มต้นที่ใครก็รู้ คือ <code>{DEFAULTS.ap_psk}</code></strong>
+      <span>ใครที่อยู่ใกล้และรู้รหัสนี้ (มีเขียนไว้ใน README) เข้า hotspot ได้ ตั้งรหัสของคุณเองด้านล่าง</span>
     </div>
   {:else if psk === "open"}
     <div class="note warn small" role="alert">
       <Icon name="alert" size={18} />
-      <strong>No password: {n.mode === "hotspot" ? "an open hotspot" : "an open network"}.</strong>
-      <span>Anyone in range can join it.</span>
+      <strong>ไม่มีรหัสผ่าน: {n.mode === "hotspot" ? "hotspot เปิดให้ทุกคน" : "เครือข่ายเปิดให้ทุกคน"}</strong>
+      <span>ใครที่อยู่ในระยะก็เข้าได้</span>
     </div>
   {/if}
 
   <div class="grid">
-    <label class="small field">{n.mode === "hotspot" ? "Hotspot name" : "Network name"}
+    <label class="small field">{n.mode === "hotspot" ? "ชื่อ hotspot" : "ชื่อเครือข่าย"}
       <input id="network-ssid" type="text" value={shown(sf)} disabled={locked} autocomplete="off" spellcheck="false"
         aria-invalid={!!error(sf)} oninput={(e) => typing(sf, e.currentTarget.value, false)} onchange={(e) => typing(sf, e.currentTarget.value, true)} />
-      {#if error(sf)}<span class="err">Not saved: {error(sf)}.</span>
-      {:else if refusals[sf] && typed[sf] === undefined}<span class="err">{n.mode === "hotspot" ? "The hotspot" : "The link"} will not start: the name {refusals[sf]}.</span>
-      {:else}<span class="muted">1 to {LIMITS.ssidMax} bytes, no quotes or backslashes.</span>{/if}
+      {#if error(sf)}<span class="err">ยังไม่ได้บันทึก: {error(sf)}.</span>
+      {:else if refusals[sf] && typed[sf] === undefined}<span class="err">{n.mode === "hotspot" ? "hotspot " : "การเชื่อมต่อ"}จะไม่เริ่ม: ชื่อ {refusals[sf]}.</span>
+      {:else}<span class="muted">1 ถึง {LIMITS.ssidMax} ไบต์ ห้ามใช้เครื่องหมายคำพูดหรือ backslash</span>{/if}
     </label>
     <div class="field small">
-      <label for="network-psk">{n.mode === "hotspot" ? "Hotspot password" : "Network password"}</label>
+      <label for="network-psk">{n.mode === "hotspot" ? "รหัสผ่าน hotspot" : "รหัสผ่านเครือข่าย"}</label>
       <div class="row nowrap">
         <input id="network-psk" type={showPsk ? "text" : "password"} value={shown(pf)} disabled={locked} autocomplete="off" spellcheck="false"
           aria-invalid={!!error(pf)} oninput={(e) => typing(pf, e.currentTarget.value, false)} onchange={(e) => typing(pf, e.currentTarget.value, true)} />
-        <button type="button" class="ghost" onclick={() => (showPsk = !showPsk)} aria-pressed={showPsk}>{showPsk ? "Hide" : "Show"}</button>
+        <button type="button" class="ghost" onclick={() => (showPsk = !showPsk)} aria-pressed={showPsk}>{showPsk ? "ซ่อน" : "แสดง"}</button>
       </div>
-      {#if error(pf)}<span class="err">Not saved: {error(pf)}.</span>
-      {:else}<span class="muted">{LIMITS.pskMin} to {LIMITS.pskMax} ASCII characters, no quotes or backslashes; empty: an open network.</span>{/if}
+      {#if error(pf)}<span class="err">ยังไม่ได้บันทึก: {error(pf)}.</span>
+      {:else}<span class="muted">{LIMITS.pskMin} ถึง {LIMITS.pskMax} ตัวอักษร ASCII ห้ามใช้เครื่องหมายคำพูดหรือ backslash เว้นว่าง: เครือข่ายไม่มีรหัสผ่าน</span>{/if}
     </div>
     {#if n.mode === "hotspot"}
-      <label class="small field"><span>5 GHz hotspot</span>
+      <label class="small field"><span>hotspot 5 GHz</span>
         <input id="network-hotspot-5g" type="checkbox" checked={n.hotspot_5g} disabled={locked} onchange={(e) => save("hotspot_5g", e.currentTarget.checked)} />
       </label>
       {#if n.hotspot_5g}
-        <label class="small field">5 GHz channel
+        <label class="small field">ช่อง 5 GHz
           <select id="network-channel-5g" value={n.channel_5g} disabled={locked} onchange={(e) => save("channel_5g", e.currentTarget.value)}>
             {#each CHANNELS_5G as c (c)}<option value={c}>{c}</option>{/each}
           </select>
-          {#if refusals.channel_5g}<span class="err">The hotspot will not start: channel {n.channel_5g} {refusals.channel_5g}.</span>{/if}
+          {#if refusals.channel_5g}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel_5g} {refusals.channel_5g}.</span>{/if}
         </label>
       {:else}
-        <label class="small field">2.4 GHz channel
+        <label class="small field">ช่อง 2.4 GHz
           <select id="network-channel" value={n.channel} disabled={locked} onchange={(e) => save("channel", Number(e.currentTarget.value))}>
             {#each channels as c (c)}<option value={c}>{c}</option>{/each}
           </select>
-          {#if refusals.channel}<span class="err">The hotspot will not start: channel {n.channel} {refusals.channel}.</span>{/if}
+          {#if refusals.channel}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel} {refusals.channel}.</span>{/if}
         </label>
       {/if}
-      <label class="small field">Hotspot country
+      <label class="small field">ประเทศของ hotspot
         <input id="network-country" type="text" maxlength="2" value={shown("country")} disabled={locked} autocomplete="off" spellcheck="false"
           aria-invalid={!!error("country")} oninput={(e) => typing("country", e.currentTarget.value, false)} onchange={(e) => typing("country", e.currentTarget.value, true)} />
-        {#if error("country")}<span class="err">Not saved: {error("country")}.</span>{/if}
-        {#if refusals.country}<span class="err">The saved country {refusals.country}.</span>{/if}
-        <span class="muted">Empty uses {FALLBACK_COUNTRY}. Use the country where the goggles are and check local rules for outdoor use.</span>
+        {#if error("country")}<span class="err">ยังไม่ได้บันทึก: {error("country")}.</span>{/if}
+        {#if refusals.country}<span class="err">ประเทศที่บันทึกไว้ {refusals.country}.</span>{/if}
+        <span class="muted">เว้นว่างจะใช้ {FALLBACK_COUNTRY} ใส่ประเทศที่คุณใช้แว่นอยู่ และตรวจกฎในพื้นที่ก่อนใช้กลางแจ้ง</span>
       </label>
     {:else}
-      <label class="small field">Join band
+      <label class="small field">ย่านความถี่ที่เข้าร่วม
         <select id="network-band" value={n.band} disabled={locked} onchange={(e) => save("band", e.currentTarget.value as Band)}>
           {#each BANDS as b (b)}<option value={b}>{BAND_TEXT[b]}</option>{/each}
         </select>
-        <span class="muted">A DJI O3 sends video on 5.725 to 5.850 GHz and listens on 2.4 GHz: choose 5 GHz channels 36 to 48 while flying.</span>
+        <span class="muted">DJI O3 ส่งวิดีโอที่ 5.725 ถึง 5.850 GHz และรับสัญญาณที่ 2.4 GHz: ตอนบินให้เลือก 5 GHz ช่อง 36 ถึง 48</span>
       </label>
     {/if}
   </div>
 
   <p class="small muted">
-    Switch it on at the top of More → tinkerglass → Mods → Network on the goggles (the same switch turns it off; the page says why when it does not connect); Screen Cast then streams over it. These settings apply at once: a link that is up comes up again with them.
-    {#if n.mode === "hotspot"}The goggles' address on their hotspot is <span class="mono">{AP_ADDRESS}</span>.{:else}The goggles' address is given by your network (your router lists it).{/if}
-    Watch Screen Cast with <code>tg screencast --discover</code>; its stream has no password, so anyone on this network can watch it.
+    เปิดด้วยสวิตช์บนสุดของ More → tinkerglass → Mods → Network บนแว่น (สวิตช์เดียวกันใช้ปิด ถ้าเชื่อมต่อไม่ได้หน้านั้นจะบอกสาเหตุ) จากนั้น Screen Cast จะส่งภาพผ่านเครือข่ายนี้ การตั้งค่าเหล่านี้มีผลทันที: ถ้าเชื่อมต่ออยู่จะเชื่อมต่อใหม่ด้วยค่าใหม่
+    {#if n.mode === "hotspot"}ที่อยู่ของแว่นบน hotspot คือ <span class="mono">{AP_ADDRESS}</span>{:else}ที่อยู่ของแว่นได้มาจากเครือข่ายของคุณ (ดูได้ในเราเตอร์){/if}
+    ดู Screen Cast ด้วย <code>tg screencast --discover</code> ภาพที่ส่งไม่มีรหัสผ่าน ใครที่อยู่ในเครือข่ายนี้ก็ดูได้
   </p>
 </section>
 

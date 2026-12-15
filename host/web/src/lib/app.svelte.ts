@@ -702,7 +702,14 @@ class App {
       const archive = new Uint8Array(await file.arrayBuffer());
       local.push(await readLocalModRelease(archive));
     }
-    for (const id of localIds) {
+    // A site with its own mods: every installed mod it carries is planned from its bundle, not kept as it is on the
+    // goggles and not fetched from where it came from. The planner then keeps the same build, updates a changed
+    // one, and replaces a marketplace or legacy install of that mod with the site's.
+    const ownIds = OWN_MODS
+      ? (snapshot?.mods ?? []).map((mod) => mod.id).filter((id) => localModIds.includes(id) && !localIds.includes(id)
+        && !remove.includes(id) && !selections.some((item) => item.id === id))
+      : [];
+    for (const id of [...localIds, ...ownIds]) {
       const mod = bundle.meta.mods.find((item) => item.manifest.id === id);
       if (!mod || isCore(id) || mod.manifest.schema !== 3) throw new Error(`${id}: selected local mod is missing or invalid`);
       local.push(await localBuildRelease(bundle, mod));
@@ -716,7 +723,7 @@ class App {
     if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างเตรียมดูก่อนติดตั้ง");
     const bootStart = !!(await goggles.status())?.armed;
     if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างเตรียมดูก่อนติดตั้ง");
-    return { snapshot, prepared, bootStart, downgrade, localBuild: localIds.length > 0,
+    return { snapshot, prepared, bootStart, downgrade, localBuild: localIds.length + ownIds.length > 0,
       trustedIds: [...trustedIds], bundleRevision };
   }
 

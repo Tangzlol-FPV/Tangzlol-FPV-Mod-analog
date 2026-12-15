@@ -63,6 +63,15 @@
       snapshotLoading = false;
     }
   }
+  // a site with its own mods, goggles without any mod: its default mods and Analog FPV (what this version is
+  // for) start out ticked, once, as the bundled first install does
+  let defaultsDone = false;
+  $effect(() => {
+    if (!OWN_MODS || defaultsDone || snapshotLoading || snapshotError || !app.bundle) return;
+    defaultsDone = true;
+    if (installed.length || app.status?.installed) return;
+    selectedLocal = locals.filter((mod) => mod.manifest?.default || mod.id === "analog").map((mod) => mod.id);
+  });
   onMount(() => {
     void loadInstalled();
     if (localMods.length) void app.loadBundle().catch(() => {});
@@ -201,7 +210,12 @@
     <p class="small muted">
       กดที่ชื่อ mod เพื่อดูรายละเอียดและ manifest
     </p>
-    {#if installed.some(isLegacyMod)}
+    {#if OWN_MODS && installed.some((mod) => !mod.local && locals.some((item) => item.id === mod.id))}
+      <p class="note info">
+        mod บางตัวบนแว่นไม่ได้ติดตั้งจากเว็บนี้ ตัวที่ติ๊กอยู่จะถูกแทนด้วยรุ่นที่มากับเว็บนี้
+        ถ้าอยากลบ mod ตัวไหนออกแทน ให้เอาติ๊กออก
+      </p>
+    {:else if installed.some(isLegacyMod)}
       <p class="note info">
         mod บางตัวที่ติดตั้งอยู่มาจากก่อนมีคลัง mod แต่ละตัวถูกเลือกคู่กับรุ่นของ mod เดียวกัน
         ในคลัง และจะถูกย้ายไปใช้รุ่นนั้น ถ้าอยากลบ mod ตัวไหนออกแทน

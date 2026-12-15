@@ -258,6 +258,11 @@ register("web", {
     }
     mkdirSync(join(WEB, "static/bundle"), { recursive: true });
     copyFileSync(zip, join(WEB, "static/bundle/tinkerglass.zip"));
+    if (!withMods) {
+      // never from the caller's shell: only --with-mods makes a site that installs its own mods to keep
+      delete env.VITE_TZ_OWN_MODS;
+      if (staticBuild) delete env.VITE_TG_LOCAL_MODS;
+    }
     if (withMods) {
       // the site offers the bundle's own mods (as the dev server offers ./mods-external), for a try and to keep,
       // and not the marketplace's: app.svelte.ts and ModCatalog.svelte read these two
@@ -266,7 +271,7 @@ register("web", {
       if (!own.length) throw new Error("--with-mods: the bundle has no mods of its own");
       const bad = own.filter(({ manifest }) => manifest.schema !== 3).map(({ manifest }) => manifest.id);
       if (bad.length) throw new Error(`--with-mods: not schema 3: ${bad.join(", ")}`);
-      env.VITE_TG_LOCAL_MODS = JSON.stringify(own.map(({ manifest }) => ({ id: manifest.id, directory: "" })));
+      env.VITE_TG_LOCAL_MODS = JSON.stringify(own.map(({ manifest }) => ({ id: manifest.id, directory: manifest.id })));
       env.VITE_TZ_OWN_MODS = "1";
       // AGPL sections 6 and 13: a public site must link the source of this very version
       if (!env.VITE_TZ_REPO) out("warning: VITE_TZ_REPO is not set: this site links no source of its own and must not be made public like this");

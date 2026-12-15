@@ -63,7 +63,7 @@
         onStatus: (s) => (stats = s),
         onPose: (p) => pose?.set(p.yaw, p.pitch, p.roll),
         onLog: (l) => console.info(`pcdisplay: ${l}`),
-        onStop: (r) => { note = `stopped: ${r}`; handle = null; stats = null; running = null; pose?.reset(); },
+        onStop: (r) => { note = `หยุดแล้ว: ${r}`; handle = null; stats = null; running = null; pose?.reset(); },
       });
     } catch (e) {
       media?.getTracks().forEach((track) => track.stop());
@@ -81,63 +81,63 @@
 </script>
 
 <div class="stack tight">
-  <p class="small muted">A quick way to try it: streams a screen or window of this computer to the goggles. For daily use (lower latency, any GPU, opentrack output) use eyepiece-pc.</p>
-  <p class="small muted">eyepiece-pc's web UI is at <code>http://127.0.0.1:4174/</code> when it runs on this computer. Only one of the two can stream at a time.</p>
+  <p class="small muted">วิธีลองแบบเร็ว: ส่งภาพหน้าจอหรือหน้าต่างของคอมพิวเตอร์เครื่องนี้ไปที่แว่น ถ้าใช้ประจำ (หน่วงน้อยกว่า ใช้ได้ทุก GPU ส่งออก opentrack ได้) ให้ใช้ eyepiece-pc</p>
+  <p class="small muted">หน้าเว็บของ eyepiece-pc อยู่ที่ <code>http://127.0.0.1:4174/</code> เมื่อมันทำงานบนคอมพิวเตอร์เครื่องนี้ สองตัวนี้ส่งภาพได้ทีละตัวเท่านั้น</p>
   {#if !capture && !handle}
     <div class="note warn small">
-      <strong>Streaming needs a computer.</strong>
-      <span>This browser can't share a screen with a web page (phones can't). Open this page on a computer, or use eyepiece-pc.</span>
+      <strong>การส่งภาพต้องใช้คอมพิวเตอร์</strong>
+      <span>เบราว์เซอร์นี้แชร์หน้าจอให้หน้าเว็บไม่ได้ (โทรศัพท์ทำไม่ได้) เปิดหน้านี้บนคอมพิวเตอร์ หรือใช้ eyepiece-pc</span>
     </div>
   {:else if !webcodecs && !handle}
     <div class="note warn small">
-      <strong>This browser has no WebCodecs video encoder.</strong>
-      <span>Use Chrome or Edge, or eyepiece-pc.</span>
+      <strong>เบราว์เซอร์นี้ไม่มีตัวเข้ารหัสวิดีโอ WebCodecs</strong>
+      <span>ใช้ Chrome หรือ Edge หรือใช้ eyepiece-pc</span>
     </div>
   {:else if !handle}
     <div class="row small">
       <label>fps <select id="pc-fps" bind:value={fps} disabled={starting}><option value={60}>60</option><option value={100}>100</option></select></label>
       <label>Mbit/s <select id="pc-mbps" bind:value={mbps} disabled={starting}><option value={10}>10</option><option value={20}>20</option><option value={40}>40</option></select></label>
-      <label>codec <select id="pc-codec" bind:value={codec} disabled={starting}><option value="auto">Auto (H.265, else H.264)</option><option value="h264">H.264</option><option value="hevc">H.265</option></select></label>
-      <label>encoder <select id="pc-accel" bind:value={accel} disabled={starting}><option value="auto">Auto (hardware, else software)</option><option value="hardware">Hardware</option><option value="software">Software</option></select></label>
+      <label>codec <select id="pc-codec" bind:value={codec} disabled={starting}><option value="auto">อัตโนมัติ (H.265 ถ้าไม่ได้ใช้ H.264)</option><option value="h264">H.264</option><option value="hevc">H.265</option></select></label>
+      <label>ตัวเข้ารหัส <select id="pc-accel" bind:value={accel} disabled={starting}><option value="auto">อัตโนมัติ (ฮาร์ดแวร์ ถ้าไม่ได้ใช้ซอฟต์แวร์)</option><option value="hardware">ฮาร์ดแวร์</option><option value="software">ซอฟต์แวร์</option></select></label>
       <label class="check"><input type="checkbox" id="pc-head" bind:checked={head} disabled={starting} /> head tracking</label>
     </div>
     {#if probe === undefined}
-      <p class="small muted">Asking the browser which encoders it can use…</p>
+      <p class="small muted">กำลังถามเบราว์เซอร์ว่าใช้ตัวเข้ารหัสไหนได้…</p>
     {:else if planned}
-      <p class="small"><span class="muted">Will use:</span> <span class="mono">{describe(planned, want)}</span></p>
+      <p class="small"><span class="muted">จะใช้:</span> <span class="mono">{describe(planned, want)}</span></p>
       {#if planned.accel === "software"}
-        <p class="small muted">A software encoder may not keep up at {W}x{H} and {fps} fps (CPU load, latency); the numbers while streaming show what it manages.</p>
+        <p class="small muted">ตัวเข้ารหัสแบบซอฟต์แวร์อาจทำงานไม่ทันที่ {W}x{H} และ {fps} fps (ภาระ CPU ความหน่วง) ตัวเลขระหว่างส่งภาพจะบอกว่าทำได้เท่าไร</p>
       {/if}
     {:else}
       <div class="note warn small">
-        <strong>Not confirmed by this browser.</strong>
+        <strong>เบราว์เซอร์นี้ยังไม่ยืนยัน</strong>
         <span>{refusal(want, probe.refused)}.</span>
         {#if hwRefused}
-          <span>It may still have a hardware encoder it doesn't report for this setting{#if linux}; on Linux Chrome's is off by default (start Chrome with <code>--enable-features=AcceleratedVideoEncoder,VaapiVideoEncoder</code>; needs VA-API drivers; chrome://gpu shows "Video Encode: Hardware accelerated" when it works){:else}; chrome://gpu lists what it found (Video Acceleration Information){/if}.</span>
+          <span>เบราว์เซอร์อาจยังมีตัวเข้ารหัสแบบฮาร์ดแวร์ที่ไม่ได้รายงานสำหรับการตั้งค่านี้{#if linux} บน Linux ตัวเข้ารหัสของ Chrome ปิดไว้เป็นค่าเริ่มต้น (เปิด Chrome ด้วย <code>--enable-features=AcceleratedVideoEncoder,VaapiVideoEncoder</code> ต้องมีไดรเวอร์ VA-API และ chrome://gpu จะแสดง "Video Encode: Hardware accelerated" เมื่อใช้ได้){:else} ดูที่ chrome://gpu ว่าพบอะไรบ้าง (Video Acceleration Information){/if}</span>
         {/if}
       </div>
     {/if}
-    <div><button class="primary" onclick={start} disabled={!planned || starting}>{starting ? "Starting…" : "Stream to the goggles"}</button></div>
+    <div><button class="primary" onclick={start} disabled={!planned || starting}>{starting ? "กำลังเริ่ม…" : "ส่งภาพไปที่แว่น"}</button></div>
   {:else}
     <div class="row">
-      <button onclick={stop}>Stop</button>
+      <button onclick={stop}>หยุด</button>
       <label class="check small"><input type="checkbox" id="pc-head-live" bind:checked={head} onchange={() => handle?.setHeadTracking(head)} /> head tracking</label>
-      {#if head}<button class="link" onclick={() => handle?.recenter()}>Recenter</button>{/if}
+      {#if head}<button class="link" onclick={() => handle?.recenter()}>ตั้งศูนย์ใหม่</button>{/if}
     </div>
     {#if running}
-      <p class="small"><span class="muted">Encoder:</span> <span class="mono">{running.summary}</span><br />
-        <span class="muted">Its output:</span> <span class="mono">{running.codecString}, {running.width}x{running.height}</span></p>
+      <p class="small"><span class="muted">ตัวเข้ารหัส:</span> <span class="mono">{running.summary}</span><br />
+        <span class="muted">ผลลัพธ์:</span> <span class="mono">{running.codecString}, {running.width}x{running.height}</span></p>
     {/if}
     {#if stats}
-      <p class="small mono">capture {stats.captureFps.toFixed(0)} fps{#if stats.source} of {stats.source}{/if}{#if stats.trackFps} (track {stats.trackFps.toFixed(0)}){/if}
-        · encoded {stats.fps.toFixed(0)} fps · {stats.mbps.toFixed(1)} Mbit/s{#if stats.encDropped} · {stats.encDropped} skipped (encoder busy){/if}
-        · send→shown {stats.sendToShownP50.toFixed(0)}/{stats.sendToShownP95.toFixed(0)} ms · encode {stats.encodeP50.toFixed(1)} ms</p>
+      <p class="small mono">จับภาพ {stats.captureFps.toFixed(0)} fps{#if stats.source} จาก {stats.source}{/if}{#if stats.trackFps} (track {stats.trackFps.toFixed(0)}){/if}
+        · เข้ารหัส {stats.fps.toFixed(0)} fps · {stats.mbps.toFixed(1)} Mbit/s{#if stats.encDropped} · {stats.encDropped} ข้าม (ตัวเข้ารหัสไม่ว่าง){/if}
+        · ส่ง→แสดง {stats.sendToShownP50.toFixed(0)}/{stats.sendToShownP95.toFixed(0)} ms · ใช้เวลาเข้ารหัส {stats.encodeP50.toFixed(1)} ms</p>
       {#if slowCapture}
-        <p class="small muted">The capture delivers {stats.captureFps.toFixed(0)} of {fps} fps. The browser sends a frame only when the shared screen changes, at most at its refresh rate{#if refresh} (this page's display: about {refresh} Hz){/if}; a 60 Hz monitor gives 60 fps. For {fps} fps share a screen running at {fps} Hz or more, with moving content.</p>
+        <p class="small muted">จับภาพได้ {stats.captureFps.toFixed(0)} จาก {fps} fps เบราว์เซอร์ส่งเฟรมเฉพาะเมื่อหน้าจอที่แชร์มีการเปลี่ยนแปลง และไม่เกินอัตรารีเฟรชของจอ{#if refresh} (จอของหน้านี้: ประมาณ {refresh} Hz){/if} จอ 60 Hz ให้ได้ 60 fps ถ้าต้องการ {fps} fps ให้แชร์หน้าจอที่ทำงานที่ {fps} Hz ขึ้นไป และมีภาพเคลื่อนไหว</p>
       {/if}
     {/if}
   {/if}
-  <canvas bind:this={canvas} width="160" height="120" class:hidden={!head || !handle} aria-label="Head pose"></canvas>
+  <canvas bind:this={canvas} width="160" height="120" class:hidden={!head || !handle} aria-label="ท่าทางของศีรษะ"></canvas>
   {#if note}<div class="small muted">{note}</div>{/if}
 </div>
 

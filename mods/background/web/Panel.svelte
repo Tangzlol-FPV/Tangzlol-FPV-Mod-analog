@@ -95,7 +95,7 @@
 </script>
 
 <div class="stack tight">
-  <div class="tiles" role="radiogroup" aria-label="Background">
+  <div class="tiles" role="radiogroup" aria-label="ภาพพื้นหลัง">
     {#each presets as name (name)}
       <button type="button" class="tile" class:on={chosen === name} role="radio" aria-checked={chosen === name}
         onclick={() => choose(name)} disabled={locked}>
@@ -104,13 +104,13 @@
       </button>
     {/each}
     <button type="button" class="tile" class:on={chosen === MINE && !!mine} role="radio" aria-checked={chosen === MINE && !!mine}
-      onclick={customClick} disabled={locked} title={mine ? "Your picture" : "Upload a picture of your own"}>
+      onclick={customClick} disabled={locked} title={mine ? "รูปของคุณ" : "อัปโหลดรูปของคุณเอง"}>
       {#if mine}
         <img src={mine} alt="" width="1920" height="1080" />
       {:else}
         <span class="empty" aria-hidden="true">{working ? "…" : "+"}</span>
       {/if}
-      <span class="small">Custom</span>
+      <span class="small">กำหนดเอง</span>
     </button>
     <button type="button" class="tile" class:on={chosen === STOCK} role="radio" aria-checked={chosen === STOCK}
       onclick={() => choose(STOCK)} disabled={locked}>
@@ -121,17 +121,17 @@
   <input bind:this={input} id="bg-file" type="file" accept="image/*" hidden onchange={(e) => picked(e.currentTarget)} />
   {#if mine}
     <div class="row small acts">
-      <button class="link" onclick={() => input?.click()} disabled={locked}>Upload another picture</button>
-      <button class="link" onclick={remove} disabled={locked}>Delete it</button>
+      <button class="link" onclick={() => input?.click()} disabled={locked}>อัปโหลดรูปอื่น</button>
+      <button class="link" onclick={remove} disabled={locked}>ลบรูปนี้</button>
       {#if file}
-        <span class="fit" role="radiogroup" aria-label="Scaling">
-          <label><input type="radio" name="bg-fit" checked={fit === "cover"} onchange={() => setFit("cover")} disabled={locked} /> fill</label>
-          <label><input type="radio" name="bg-fit" checked={fit === "contain"} onchange={() => setFit("contain")} disabled={locked} /> fit</label>
+        <span class="fit" role="radiogroup" aria-label="การจัดภาพ">
+          <label><input type="radio" name="bg-fit" checked={fit === "cover"} onchange={() => setFit("cover")} disabled={locked} /> เต็มจอ</label>
+          <label><input type="radio" name="bg-fit" checked={fit === "contain"} onchange={() => setFit("contain")} disabled={locked} /> เห็นทั้งรูป</label>
         </span>
       {/if}
     </div>
   {/if}
-  <p class="small muted">Shows on the goggles at once. Also chosen there: More → tinkerglass → Mods → Background.</p>
+  <p class="small muted">แสดงบนแว่นทันที เลือกบนแว่นได้ด้วยที่ More → tinkerglass → Mods → Background</p>
   {#if error}<p class="small" role="alert">{error}</p>{/if}
 </div>
 

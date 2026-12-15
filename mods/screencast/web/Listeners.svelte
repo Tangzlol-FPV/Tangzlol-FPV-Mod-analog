@@ -47,7 +47,7 @@
     <label class="small">{f.label}
       <input id="screencast-{k}" type="text" inputmode="numeric" value={value(k)} disabled={locked} aria-invalid={!!error}
         oninput={(e) => { typed[k] = e.currentTarget.value; }} onchange={(e) => left(k, e.currentTarget.value)} />
-      {#if error}<span class="err">Not saved: {error}.</span>{:else}<span class="muted">{f.help}</span>{/if}
+      {#if error}<span class="err">ยังไม่ได้บันทึก: {error}.</span>{:else}<span class="muted">{f.help}</span>{/if}
     </label>
   {/each}
   <label class="small check"><input type="checkbox" checked={discovery} disabled={locked}

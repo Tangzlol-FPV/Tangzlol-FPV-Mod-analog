@@ -2,7 +2,7 @@
   import { afterNavigate } from "$app/navigation";
   import { app } from "#web/app.svelte.ts";
   import { FORK_REPO_URL, REPO_URL } from "#web/site.ts";
-  const cliRepo = FORK_REPO_URL || REPO_URL;
+  const cliRepo = (FORK_REPO_URL || REPO_URL).replace(/\/+$/, "").replace(/\.git$/, "");
   import ErrorNote from "#web/components/ErrorNote.svelte";
   import Connect from "#web/components/Connect.svelte";
   import FirmwareDialog from "#web/components/FirmwareDialog.svelte";

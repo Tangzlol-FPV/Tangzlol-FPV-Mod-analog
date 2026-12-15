@@ -112,7 +112,8 @@
   function localActive(id: string): boolean {
     return (
       selectedLocal.includes(id) ||
-      (installed.some((mod) => mod.id === id && !!mod.local) &&
+      // on a site with its own mods, any install of a mod it carries (marketplace or legacy too) becomes the site's
+      (installed.some((mod) => mod.id === id && (!!mod.local || (OWN_MODS && locals.some((item) => item.id === id)))) &&
         !removed.includes(id) &&
         !selected.some((key) => key.endsWith(`\0${id}`)))
     );
@@ -170,7 +171,7 @@
               isLegacyMod(mod) || localUntrustedIds.has(mod.id)
                 ? !remote.some((item) => item.id === mod.id) &&
                   !localMods.some((item) => item.id === mod.id)
-                : !(mod.local && localMods.some((item) => item.id === mod.id)) &&
+                : !((mod.local || OWN_MODS) && localMods.some((item) => item.id === mod.id)) &&
                   !permitted.some(
                     (item) =>
                       item.id === mod.id &&
@@ -389,10 +390,12 @@
   });
 </script>
 
-<p class="small muted">
+{#if OWN_MODS}<p class="small muted">
+  mod ในรายการนี้ build จากโค้ดของรุ่นนี้และมากับเว็บนี้ ไม่ได้ดึงจากคลัง mod ของ tinkerglass ต้นฉบับ
+</p>{:else}<p class="small muted">
   mod แต่ละตัวอยู่ใน repository ของตัวเอง ปกติจะแสดงเฉพาะ mod จากองค์กร {TRUST_POLICY.org}
   หรือ mod ที่ผู้ดูแลรับรองว่าเชื่อถือได้
-</p>
+</p>{/if}
 {#if browseAllWhenDisconnected && !firmwareVersion}<p class="small muted">
     เชื่อมต่อแว่นเพื่อกรองเฉพาะ mod ที่ใช้กับ firmware ของแว่นได้
   </p>{/if}

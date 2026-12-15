@@ -72,7 +72,7 @@
   {#if migration}
     <p class="migration" class:warn={migration !== "migrate"} role="status">
       <Icon name={migration === "migrate" ? "refresh" : "alert"} size={14} />
-      {migration === "migrate" ? "จะถูกย้ายไปใช้รุ่นนี้จากคลัง mod"
+      {migration === "migrate" ? local ? "จะถูกแทนด้วยรุ่นที่มากับเว็บนี้" : "จะถูกย้ายไปใช้รุ่นนี้จากคลัง mod"
         : migration === "remove" ? "จะถูกลบออก"
         : migration === "local-untrusted" ? "ติดตั้งจากเครื่องนี้ — เลือกรุ่นจากคลัง mod มาแทน หรือเอาติ๊กออกเพื่อลบ"
         : "ไม่มีในคลัง mod: เอาติ๊กออกเพื่อลบ"}

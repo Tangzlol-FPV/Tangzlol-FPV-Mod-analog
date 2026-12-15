@@ -29,7 +29,7 @@
 <svelte:head><title>TinkerGlass Mod Tangzlol_FPV — คลัง mod</title></svelte:head>
 
 <section class="wrap stack page">
-  <h1>คลัง mod</h1>
+  <h1>{localMods.length ? "mod ของรุ่นนี้" : "คลัง mod"}</h1>
   {#if localError}<div>
       <p role="alert">รายละเอียด mod ในเครื่อง: {localError}</p>
       <button onclick={loadLocalMods}>ลองอีกครั้ง</button>

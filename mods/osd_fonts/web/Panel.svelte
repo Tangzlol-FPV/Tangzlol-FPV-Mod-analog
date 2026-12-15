@@ -41,7 +41,7 @@
     previewError = "";
     (async () => {
       const bytes = name === "uploaded" ? await client.readData("pack") : await client.asset(layerPath(name));
-      if (!bytes?.length) throw new Error("no such layer on the goggles");
+      if (!bytes?.length) throw new Error("ไม่พบแบบอักษรนี้บนแว่น");
       const sheet = readSheets(bytes)[0];
       if (!live) return;
       drawRow(canvas!, sheet, [...SAMPLE].map((ch) => ch.charCodeAt(0)));
@@ -58,14 +58,14 @@
     gpreviewNote = "";
     if (name === "dji") {
       gcanvas.width = gcanvas.height = 0;
-      gpreviewNote = "DJI's own typeface: nothing is served.";
+      gpreviewNote = "แบบอักษรของ DJI เอง: ไม่มีอะไรส่งไปแทน";
       return;
     }
     (async () => {
       const bytes = name === "uploaded" ? await client.readData("goggles_pack") : await client.asset(`assets/goggles-${name}.ofa`);
-      if (!bytes?.length) throw new Error(name === "uploaded" ? "nothing uploaded yet" : "not on the goggles");
+      if (!bytes?.length) throw new Error(name === "uploaded" ? "ยังไม่ได้อัปโหลด" : "ไม่มีบนแว่น");
       if (live) drawSample(gcanvas!, bytes, 2, GSAMPLE);
-    })().catch((e) => { if (live) { gcanvas!.width = gcanvas!.height = 0; gpreviewNote = `no preview: ${errText(e)}`; } });
+    })().catch((e) => { if (live) { gcanvas!.width = gcanvas!.height = 0; gpreviewNote = `ไม่มีภาพตัวอย่าง: ${errText(e)}`; } });
     return () => { live = false; };
   });
 
@@ -87,7 +87,7 @@
     const layer = fontToTextLayer(await loadFontFace(file));
     await client.writeData("pack", layer);
     await set("font", "uploaded");
-    note = { part: "overlay", text: `${file.name}: ${(layer.length / 1024).toFixed(0)} KB written to the goggles.` };
+    note = { part: "overlay", text: `${file.name}: เขียนลงแว่นแล้ว ${(layer.length / 1024).toFixed(0)} KB` };
   }
 
   /** The readouts' typeface: a font file is converted, an .ofa is sent as it is. The mod reads the
@@ -97,11 +97,11 @@
     let atlas: Uint8Array;
     if (/\.ofa$/i.test(file.name)) {
       atlas = new Uint8Array(await file.arrayBuffer());
-      if (!ofaGlyphs(atlas)) throw new Error(`${file.name} is not an .ofa atlas`);
+      if (!ofaGlyphs(atlas)) throw new Error(`${file.name} ไม่ใช่ไฟล์ atlas แบบ .ofa`);
     } else {
       atlas = buildOfa(fontToFaces(await loadFontFace(file)));
     }
-    if (atlas.length > maxKb * 1024) throw new Error(`the atlas is ${(atlas.length / 1024).toFixed(0)} KB, more than ${maxKb} KB`);
+    if (atlas.length > maxKb * 1024) throw new Error(`atlas มีขนาด ${(atlas.length / 1024).toFixed(0)} KB เกิน ${maxKb} KB`);
     await client.writeData("goggles_pack", atlas);
     let restartNeeded = false;
     const currentGfont = (await client.getConfig()).goggles_font ?? gfont;
@@ -110,7 +110,7 @@
       gfont = currentGfont;
       if ((await client.status()).running) restartNeeded = !(await client.requestRestart());
     }
-    note = { part: "goggles", text: `${file.name}: ${ofaGlyphs(atlas)![0]} glyphs, ${(atlas.length / 1024).toFixed(0)} KB on the goggles.${restartNeeded ? " Restart the goggles' UI to apply it." : ""}` };
+    note = { part: "goggles", text: `${file.name}: ${ofaGlyphs(atlas)![0]} ตัวอักษร ${(atlas.length / 1024).toFixed(0)} KB อยู่บนแว่นแล้ว${restartNeeded ? " เริ่มเมนูของแว่นใหม่เพื่อใช้งาน" : ""}` };
   }
 
   async function picked(el: HTMLInputElement, part: "overlay" | "goggles") {
@@ -131,60 +131,60 @@
 </script>
 
 <div class="stack fields">
-  <h4>Flight controller overlay</h4>
+  <h4>OSD จาก flight controller</h4>
   <div class="field">
-    <span class="small">Preview</span>
-    <canvas bind:this={canvas} class="preview" aria-label="Preview of the overlay typeface"></canvas>
-    {#if previewError}<span class="small muted">no preview: {previewError}</span>{/if}
+    <span class="small">ภาพตัวอย่าง</span>
+    <canvas bind:this={canvas} class="preview" aria-label="ภาพตัวอย่างแบบอักษรของ OSD"></canvas>
+    {#if previewError}<span class="small muted">ไม่มีภาพตัวอย่าง: {previewError}</span>{/if}
   </div>
   <div class="field">
-    <label class="small">Typeface
+    <label class="small">แบบอักษร
       <select value={font} onchange={(e) => void set("font", e.currentTarget.value).catch((e) => { error = errText(e); })} disabled={busy}>
         {#each fonts as o (o)}<option value={o}>{o}</option>{/each}
       </select></label>
     <span class="small muted">{manifest.config?.font?.help}</span>
   </div>
   <div class="field">
-    <label class="small">Symbols
+    <label class="small">สัญลักษณ์
       <select value={icon} onchange={(e) => void set("icons", e.currentTarget.value).catch((e) => { error = errText(e); })} disabled={busy}>
         {#each icons as o (o)}<option value={o}>{o}</option>{/each}
       </select></label>
     <span class="small muted">{manifest.config?.icons?.help}</span>
   </div>
   <div class="field">
-    <label class="small">Your own typeface (.ttf, .otf)
+    <label class="small">แบบอักษรของคุณเอง (.ttf, .otf)
       <input type="file" accept=".ttf,.otf,font/ttf,font/otf" onchange={(e) => picked(e.currentTarget, "overlay")} disabled={busy} /></label>
     <span class="small muted">
-      Converted here into the goggles' own atlas format and chosen as <code>uploaded</code>; the
-      symbols keep coming from the setting above. A wide font is shrunk until the widest glyph fits
-      its cell.
+      แปลงที่นี่เป็นไฟล์ atlas แบบของแว่น แล้วเลือกเป็น <code>uploaded</code> ให้เอง
+      ส่วนสัญลักษณ์ยังมาจากการตั้งค่าด้านบน
+      แบบอักษรที่กว้างจะถูกย่อจนตัวที่กว้างที่สุดพอดีช่องของมัน
     </span>
-    {#if working === "overlay"}<span class="small">Converting…</span>{/if}
+    {#if working === "overlay"}<span class="small">กำลังแปลง…</span>{/if}
     {#if note.part === "overlay"}<span class="small muted">{note.text}</span>{/if}
   </div>
 
-  <h4>Goggles' own readouts</h4>
+  <h4>ค่าที่แว่นแสดงเอง</h4>
   <div class="field">
-    <span class="small">Preview</span>
-    <canvas bind:this={gcanvas} class="preview" aria-label="Preview of the goggles' OSD typeface"></canvas>
+    <span class="small">ภาพตัวอย่าง</span>
+    <canvas bind:this={gcanvas} class="preview" aria-label="ภาพตัวอย่างแบบอักษร OSD ของแว่น"></canvas>
     {#if gpreviewNote}<span class="small muted">{gpreviewNote}</span>{/if}
   </div>
   <div class="field">
-    <label class="small">Typeface
+    <label class="small">แบบอักษร
       <select value={gfont} onchange={(e) => void set("goggles_font", e.currentTarget.value).catch((e) => { error = errText(e); })} disabled={busy}>
         {#each gfonts as o (o)}<option value={o}>{o}</option>{/each}
       </select></label>
     <span class="small muted">{manifest.config?.goggles_font?.help}</span>
   </div>
   <div class="field">
-    <label class="small">Your own typeface (.ttf, .otf or .ofa)
+    <label class="small">แบบอักษรของคุณเอง (.ttf, .otf หรือ .ofa)
       <input type="file" accept=".ttf,.otf,.ofa,font/ttf,font/otf,application/octet-stream" onchange={(e) => picked(e.currentTarget, "goggles")} disabled={busy} /></label>
     <span class="small muted">
-      A font file is converted here into an atlas for the four OSD sizes and chosen as
-      <code>uploaded</code>; the goggles' UI reloads to pick it up. Only the letters change: the
-      spacing stays DJI's, and so do the OSD's icons.
+      ไฟล์แบบอักษรจะถูกแปลงที่นี่เป็น atlas สำหรับ OSD ทั้งสี่ขนาด แล้วเลือกเป็น
+      <code>uploaded</code> ให้เอง เมนูของแว่นจะโหลดใหม่เพื่อใช้งาน เปลี่ยนเฉพาะตัวอักษร:
+      ระยะห่างยังเป็นของ DJI และไอคอนของ OSD ก็เช่นกัน
     </span>
-    {#if working === "goggles"}<span class="small">Converting…</span>{/if}
+    {#if working === "goggles"}<span class="small">กำลังแปลง…</span>{/if}
     {#if note.part === "goggles"}<span class="small muted">{note.text}</span>{/if}
   </div>
   {#if error}<p class="small" role="alert">{error}</p>{/if}

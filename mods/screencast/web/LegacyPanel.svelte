@@ -72,7 +72,7 @@
       ctx.putImageData(img, 0, 0);
       health.shown(ptsUs);
     } catch (e) {
-      note = `cannot show a frame: ${(e as Error).message}`;
+      note = `แสดงเฟรมไม่ได้: ${(e as Error).message}`;
     } finally {
       decoding = false;
     }
@@ -99,7 +99,7 @@
       if (destroyed) { await started.stop("page left"); return; }      // the panel went away while starting
       cast = started;
       info = cast.info;
-      cast.ended.then((why) => { note = `ended: ${why}`; cast = null; info = null; player?.close(); player = null; refresh(); });
+      cast.ended.then((why) => { note = `จบแล้ว: ${why}`; cast = null; info = null; player?.close(); player = null; refresh(); });
     } catch (e) {
       player?.close();
       player = null;
@@ -118,23 +118,23 @@
 {#if app.usbStock}
 <div class="stack tight">
   <div class="note warn small">
-    <strong>The goggles are in DJI's USB mode.</strong>
-    <span>Screen Cast needs the tinkerglass USB mode (a power-on start enters it by itself).</span>
+    <strong>แว่นอยู่ในโหมด USB ของ DJI</strong>
+    <span>Screen Cast ต้องใช้โหมด USB ของ tinkerglass (การเริ่มเองตอนเปิดแว่นจะเข้าโหมดนี้ให้เอง)</span>
   </div>
-  <div><button class="primary" onclick={app.switchUsb} disabled={!!app.busy}>{app.busy === "Switching USB" ? "Switching…" : "Switch USB for PC apps"}</button></div>
+  <div><button class="primary" onclick={app.switchUsb} disabled={!!app.busy}>{app.busy === "กำลังสลับโหมด USB" ? "กำลังสลับ…" : "สลับ USB สำหรับโปรแกรมบน PC"}</button></div>
 </div>
 {:else}
 <div class="stack tight">
   <p class="small muted">
-    {#if format === "h264"}The goggles' own H.264 liveview: the drone's video with the OSD, as the phone app gets it.{:else}The drone's own camera picture, without OSD or menus, as raw frames (USB 2.0 carries 720×540 at about 28 fps or the full 1440×1080 at about 10).{/if}
-    Uses the USB video interface, so PC Display can't run meanwhile.
+    {#if format === "h264"}ภาพ H.264 liveview ของแว่นเอง: วิดีโอจากโดรนพร้อม OSD แบบเดียวกับที่แอปบนโทรศัพท์ได้รับ{:else}ภาพจากกล้องของโดรนเอง ไม่มี OSD หรือเมนู ส่งเป็นเฟรมดิบ (USB 2.0 ส่งได้ 720×540 ที่ประมาณ 28 fps หรือเต็ม 1440×1080 ที่ประมาณ 10 fps){/if}
+    ใช้ช่องวิดีโอของ USB จึงใช้ PC Display พร้อมกันไม่ได้
   </p>
   {#if !cast}
     <div class="row small">
       {#if format !== "h264"}
-      <label>Size
+      <label>ขนาด
         <select bind:value={scale} disabled={starting}>
-          <option value={1}>1440×1080 (full)</option>
+          <option value={1}>1440×1080 (เต็ม)</option>
           <option value={2}>720×540</option>
           <option value={4}>360×270</option>
         </select>
@@ -145,28 +145,28 @@
         </select>
       </label>
       {/if}
-      <label>Format
+      <label>รูปแบบ
         <select value={format} onchange={(e) => pick(e.currentTarget.value as Format)} disabled={starting}>
-          <option value="h264">H.264 liveview (drone video + OSD)</option>
-          <option value="nv12">Drone camera (no OSD, raw)</option>
+          <option value="h264">H.264 liveview (วิดีโอจากโดรน + OSD)</option>
+          <option value="nv12">กล้องของโดรน (ไม่มี OSD, ภาพดิบ)</option>
         </select>
       </label>
     </div>
-    <div><button class="primary" onclick={start} disabled={starting || !(app.usb ?? app.dev?.usb)}>{starting ? "Starting…" : "Start"}</button></div>
+    <div><button class="primary" onclick={start} disabled={starting || !(app.usb ?? app.dev?.usb)}>{starting ? "กำลังเริ่ม…" : "เริ่ม"}</button></div>
   {:else}
     <div class="row">
-      <button onclick={stop}>Stop</button>
-      {#if info && info.pixfmt !== PIXFMT.H264}<span class="small mono">{info.fps} fps asked</span>{/if}
+      <button onclick={stop}>หยุด</button>
+      {#if info && info.pixfmt !== PIXFMT.H264}<span class="small mono">ขอไว้ {info.fps} fps</span>{/if}
     </div>
   {/if}
   {#if format === "h264"}
     <p class="small muted">
-      The encoder is DJI's (H.264 High, 20 Mbit/s cap, a key frame every 30 frames) and runs for the phone app whether or not anyone
-      watches. Nothing outside the media service can change its bitrate, key-frame interval or size, so this panel has no controls for them.
+      ตัวเข้ารหัสเป็นของ DJI (H.264 High ไม่เกิน 20 Mbit/s มี key frame ทุก 30 เฟรม) และทำงานให้แอปบนโทรศัพท์อยู่แล้วไม่ว่าจะมีใครดูหรือไม่
+      ไม่มีอะไรนอก media service ที่เปลี่ยน bitrate ระยะ key frame หรือขนาดของมันได้ หน้านี้จึงไม่มีตัวปรับค่าเหล่านี้
     </p>
   {/if}
   {#if snap}<CastHealth {snap} />{/if}
-  <canvas bind:this={canvas} class:hidden={!cast} aria-label="The goggles' video"></canvas>
+  <canvas bind:this={canvas} class:hidden={!cast} aria-label="วิดีโอจากแว่น"></canvas>
   {#if format === "h264" && !h264Ok && !cast}<div class="small muted">{H264_UNSUPPORTED}</div>{/if}
   {#if note}<div class="small muted"><Message text={note} /></div>{/if}
 </div>

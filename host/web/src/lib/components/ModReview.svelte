@@ -2,6 +2,7 @@
   import type { LocalPlan, MarketplaceChange, MarketplacePlan } from "#core/mod/plan.ts";
   import { changeAction, platformAction, reviewWarnings } from "#web/mod-review.ts";
   import Icon from "./Icon.svelte";
+  import { OWN_MODS } from "#web/site.ts";
 
   let { prepared, localIds = [], trustedIds = [], currentVersion = null, downgrade = false, endsTry = false }: {
     prepared: LocalPlan | MarketplacePlan; localIds?: string[]; trustedIds?: string[];
@@ -69,7 +70,7 @@
               <span>{item.value.identity.source} · {item.value.identity.tag}</span>
               <code>sha256:{item.value.identity.sha256}</code>
             {:else if item.value.localSha256}
-              <span>{item.label === "Planned" && localIds.includes(change.id) ? "มากับเว็บนี้" : "ไฟล์ ZIP ในเครื่องนี้"}</span><code>sha256:{item.value.localSha256}</code>
+              <span>{OWN_MODS || (item.label === "Planned" && localIds.includes(change.id)) ? "มากับเว็บนี้" : "ไฟล์ ZIP ในเครื่องนี้"}</span><code>sha256:{item.value.localSha256}</code>
             {:else}
               <span>{item.label === "Current" ? "ติดตั้งแบบเก่าหรือจากเครื่อง ไม่ทราบแหล่งที่มา" : "มากับเว็บนี้"}</span>
             {/if}
