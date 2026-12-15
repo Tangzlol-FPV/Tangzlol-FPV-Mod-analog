@@ -1,20 +1,22 @@
-﹣ every atlas has Thai and the positional forms (1.7742ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ tone marks go up over an upper vowel and over SARA AM (0.1831ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ upper marks move left of the ascender of ป ฝ ฟ ฬ (0.1757ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ lower vowels: under the descender of ฎ ฏ, and ญ ฐ without their tail (0.1941ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ marks and zero-width spaces take no width; Latin is unchanged (0.1881ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ Thai breaks at zero-width spaces and spaces, never inside a cluster (0.1524ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ cuts land on a cluster's start (0.1689ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ a cluster longer than a line buffer is cut between code points, and nothing is lost (0.1595ms) # needs a C compiler (cc); ./tg dev test runs it
-﹣ an ellipsis cut fits its box (0.2381ms) # needs a C compiler (cc); ./tg dev test runs it
+✔ every atlas has Thai and the positional forms (4.0932ms)
+✔ tone marks go up over an upper vowel and over SARA AM (101.0974ms)
+✔ upper marks move left of the ascender of ป ฝ ฟ ฬ (40.5069ms)
+✔ lower vowels: under the descender of ฎ ฏ, and ญ ฐ without their tail (38.9883ms)
+✔ marks and zero-width spaces take no width; Latin is unchanged (17.1329ms)
+✔ Thai breaks at zero-width spaces and spaces, never inside a cluster (47.6942ms)
+✔ cuts land on a cluster's start (8.2671ms)
+✔ a cluster longer than a line buffer is cut between code points, and nothing is lost (16.3583ms)
+✔ an ellipsis cut fits its box (42.7019ms)
 ℹ tests 9
 ℹ suites 0
-ℹ pass 0
+ℹ pass 9
 ℹ fail 0
 ℹ cancelled 0
-ℹ skipped 9
+ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 454.9995
+ℹ duration_ms 1993.6949
+
+# full suite (pnpm test) on d4b3048, same machine:
 ℹ tests 883
 ℹ pass 445
 ℹ fail 72
