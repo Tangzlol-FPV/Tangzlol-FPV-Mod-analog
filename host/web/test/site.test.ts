@@ -46,7 +46,7 @@ test("built site: the service worker precaches the whole build", { skip }, async
   await w.install();
   const cached = [...[...w.caches.stores.values()][0].entries.keys()].map((u) => u.slice(BASE.length)).sort();
   // Every served file except the worker itself; pages as their folder URL.
-  const expected = files().filter((f) => f !== "service-worker.js" && f !== "_redirects").map((f) => f.replace(/(^|\/)index\.html$/, "$1")).sort();
+  const expected = files().filter((f) => f !== "service-worker.js" && f !== "_redirects" && f !== "_headers").map((f) => f.replace(/(^|\/)index\.html$/, "$1")).sort();
   assert.deepEqual(cached, expected);
   for (const page of ["", "app/", "mods/", "about/"]) assert.ok(cached.includes(page), `page ${page || "/"}`);
   for (const f of ["bundle/tinkerglass.zip", "manifest.webmanifest", "_app/version.json"]) assert.ok(cached.includes(f), f);
