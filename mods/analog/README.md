@@ -275,9 +275,11 @@ The request is taken away when the picture starts, so one request gives one file
 - About 31 MB a second with all four antennas and `cp_offload` (123 MB/s without it, 15 MB/s with one antenna). The
   folder keeps 200 MB free; the file ends when that is reached. It goes to the SD card (`/mnt/media_rw/sdcard0`)
   and stays there until it is deleted (`adb pull` it, then `adb shell rm`). Nothing deletes a recording by itself.
-- Not into `/data` (488 MB on the goggles tried), nor any folder on the storage the status file is on: a 5 s
+- Not into `/data` (488 MB on the goggles tried), nor any folder in the filesystem the status file is in: a 5 s
   recording there was whole, but right after it the service took the picture for hung and killed it (the status was
-  not written for 6 s). Such a request is refused, with a line in `radio.log`.
+  not written for 6 s; why is not proven). Such a request is refused, with a line in `radio.log`, and so is a folder
+  that is memory (tmpfs), which the card's folder may be with no card in. Only the filesystem is compared: another
+  partition of the goggles' own flash, or a folder that leads back into `/data`, is not caught, so name only the card.
 - The radio's thread only copies a frame into 32 MB of memory, which the viewer keeps until it ends (the next
   channel change, or leaving analog); another thread writes the file. A card slower than
   the radio leaves frames out: their samples are in the next frame's `lost`, so a replay keeps its timing.

@@ -23,6 +23,7 @@
 #include <string.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/vfs.h>
 #include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
@@ -811,8 +812,9 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
 /* ---- a recording of the radio's frames (iqrec.h), for a PC ----
  * Asked for once, by a file beside the status: "record_iq" holds the seconds and, after a space, the folder (else
  * the SD card). It is taken away when it is read, so one request gives one file, at the start of the next picture.
- * Never onto the storage the status is written on: on the goggles 146 MB written into /data kept the status from
- * being written for the 6 s after which the service takes the picture for hung, and kills it.
+ * Never into the filesystem the status is written in: on the goggles, right after 146 MB had gone into /data, the
+ * service took the picture for hung (no status for 6 s) and killed it; why is not proven. Nor into memory (tmpfs),
+ * which is what the card's folder may be when no card is in.
  * `analog_view -f MHz -o file [-t seconds]` records by hand. Begun before main is first in line: the messages here go
  * straight to stderr, and the writer stays a normal thread. */
 #define REC_SECS_MAX  600
@@ -840,13 +842,20 @@ static void rec_begin(const char *path, unsigned secs) {
     if (e) *(e == dir ? e + 1 : e) = 0; else snprintf(dir, sizeof dir, ".");
     struct statvfs v;
     if (statvfs(dir, &v) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
+    struct statfs fs;
+    if (statfs(dir, &fs) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
+    if ((uint32_t)fs.f_type == 0x01021994u || (uint32_t)fs.f_type == 0x858458f6u) {     /* tmpfs, ramfs */
+        rec_say("%s is memory, not a card (is the SD card in?)", dir);
+        return;
+    }
     if (g_status) {
         char by[300];
         struct stat a, b;
         beside_status(by, sizeof by, "");
         if (!by[0]) snprintf(by, sizeof by, ".");
-        if (stat(dir, &a) != 0 || stat(by, &b) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
-        if (a.st_dev == b.st_dev) { rec_say("%s is on the storage the status is written on: name the SD card", dir); return; }
+        if (stat(dir, &a) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
+        if (stat(by, &b) != 0) { rec_say("%s: %s", by, strerror(errno)); return; }
+        if (a.st_dev == b.st_dev) { rec_say("%s is in the filesystem the status is written in: leave the folder out for the SD card", dir); return; }
     }
     const uint64_t room = (uint64_t)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize);
     if (room <= REC_KEEP_FREE) { rec_say("no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); return; }
