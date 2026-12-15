@@ -1279,9 +1279,13 @@ static void pane_draw(tg_ui *ui, const tg_ui_screen *s) {
     tg_ui_rect(ui, rail.x, rail.y, rail.w, rail.h, 28, C_RAIL);
     tg_ui_outline(ui, rail.x, rail.y, rail.w, rail.h, 28, 1, C_LINE);
     int bx = rail.x + 22, by = rail.y + 18;
-    brand_mark(ui, bx, by + 1, 34);
-    tg_ui_text(ui, TG_FONT_STRONG, bx + 64, by - 2, "tinkerglass", C_TEXT);
-    tg_ui_rect(ui, rail.x + 22, rail.y + 74, rail.w - 44, 1, 0, C_LINE);
+    /* this fork's name over the platform's it is made from (Tangzlol-FPV Mod analog: NOTICE) */
+    brand_mark(ui, bx, by - 9, 30);
+    tg_ui_text(ui, TG_FONT_STRONG, bx + 56, by - 14, "TinkerGlass", C_TEXT);
+    static const char FORK[] = "mod Tangzlol_FPV thai";
+    int fw = tg_ui_text_width(ui, TG_FONT_SMALL, FORK);
+    text_fit(ui, TG_FONT_SMALL, fw < rail.w - 20 ? rail.x + (rail.w - fw) / 2 : rail.x + 10, by + 25, FORK, rail.w - 20, C_MUTED);
+    tg_ui_rect(ui, rail.x + 22, rail.y + 80, rail.w - 44, 1, 0, C_LINE);
     for (int i = 0; i < s->ntabs && i < 8; i++) {
         pb t = { rail.x + 12, rail.y + 92 + i * (TAB_H + TAB_GAP), rail.w - 24, TAB_H };
         draw_tab(ui, &s->tabs[i], t, i == s->tab, s->focus == 0, s->dim_rail);
