@@ -1,0 +1,39 @@
+# CLAUDE.md — Tangzlol-FPV Mod analog (TANGZLOL R&D LABS)
+
+Claude Code = Lead Developer · Owner: Tangzlol_FPV (เขียนไทย — ตอบเป็นภาษาไทย ศัพท์เทคนิคเป็นอังกฤษได้)
+ที่มา: fork ของ [tinkerglass](https://github.com/tinkerglass-org/tinkerglass) @ `ccec4240` (AGPL-3.0-or-later) ตาม Owner directive 2026-12-15 (`K:\Dropbox\tangzlol_FPV\Falcon Project\docs\OWNER_DIRECTIVE_THAI_GOGGLES.md`)
+กฎของ upstream สำหรับ agent อยู่ใน `AGENTS.md` และ**ยังต้องทำตามทุกข้อ** (ห้ามเขียน `/system`, ห้ามรัน self-test ของ DJI, ห้ามนำไฟล์จาก firmware dump เข้า repo)
+
+## เป้าหมาย
+1. ภาษาไทยบนแว่น (หน้าจอที่ tinkerglass วาดเอง: console, Mods, รายการช่อง/quick bar ของ analog) — เมนูของ DJI อยู่นอกขอบเขต
+2. หลังจากนั้น: web ติดตั้งภาษาไทยบน `tangzlol-fpv.com` (ต้องคงลิงก์ซอร์สตาม AGPL §13 และ attribution "toolya — https://toolya.dev" + NOTICE ในส่วน about/footer ตาม NOTICE section 7(b))
+
+## Phase (แต่ละ phase ต้องได้รับอนุมัติ)
+| Phase | สถานะ |
+|---|---|
+| 1 ไทยบน PC (ฟอนต์ + shaping + wrap ใน `device/lib/ui`) | ทำแล้ว commit `079ddcf` — ยังไม่ได้ Codex review |
+| 2 ระบบแปล + คำแปล core + analog (enum ต้องแยกป้ายแสดงผลจากค่าที่บันทึก) | ยังไม่เริ่ม |
+| 3 ลองบนแว่น (RAM-only `tg dev push` ก่อน) — ต้องมี NDK/adb/Zadig + firmware 01.00.1600 | ยังไม่เริ่ม; ต้องอนุมัติแยก |
+| 4 web ติดตั้งไทยบน `tangzlol-fpv.com` | ยังไม่เริ่ม; ต้องได้ข้อมูล hosting/DNS/สิทธิ์ |
+
+## Git
+- branch งาน: `tangzlol/main`; `main` = upstream; remote `upstream` = GitHub ของ tinkerglass (**push ปิดไว้: `DISABLED`**) — ห้าม push ไป upstream
+- ตามรุ่นต้นทาง: `git fetch upstream` แล้ว **merge** (ไม่ rebase); atlas `.tgf` ขัดกัน → เอาของ upstream แล้วรัน `gen_font.py` ใหม่ (Latin คงเดิม เติมไทย)
+- ห้ามแก้ history, ห้ามลบ/ย้าย tag; ยังไม่มี remote ของเรา — push/สร้าง remote/deploy ต้องได้รับอนุญาต
+- ท้าย commit ใส่ `Co-Authored-By: ...` ตามระบบ; identity ระดับ repo (Tangzlol_FPV)
+
+## เครื่องมือ (อนุมัติ 2026-12-15)
+- gcc: `C:\Users\thani\tools\w64devkit\bin` (w64devkit 2.12.1, มี `cc`) · Pillow: venv `C:\Users\thani\.venvs\tzmod` · pnpm 12.23.0: `C:\Users\thani\AppData\Roaming\npm` · Node 24.20
+```bash
+export PATH=/c/Users/thani/tools/w64devkit/bin:/c/Users/thani/AppData/Roaming/npm:$PATH
+pnpm install --frozen-lockfile
+node_modules/.bin/tsx --test --test-force-exit --import=./host/leftovers.ts device/lib/ui/test/thai.test.ts   # 8 tests
+pnpm test        # ทั้งชุด: บน Windows มี failure เดิมของ upstream 72 tests (ต้องใช้ Linux) — เทียบกับ upstream เสมอ
+pnpm typecheck
+/c/Users/thani/.venvs/tzmod/Scripts/python.exe device/lib/ui/font/gen_font.py   # สร้าง atlas (Latin คงเดิม)
+```
+
+## หลักฐานและการ review
+- ทุกผลต้องมีหลักฐาน; ไม่ได้รัน = NOT RUN; Linux/แว่น = NOT RUN จนกว่าจะรันจริง
+- Codex review บน commit ที่จะปล่อย (`codex.cmd exec -s read-only` บนสำเนาที่ทิ้งได้) แก้จนไม่มี BLOCKER/MAJOR; เก็บผลดิบใน `docs/tangzlol/evidence/`
+- ห้ามสื่อว่า DJI หรือทีม tinkerglass รับรองงานนี้; คงเครดิต tinkerglass/toolya/natartos/ผู้พัฒนา analog และ NOTICE เดิม

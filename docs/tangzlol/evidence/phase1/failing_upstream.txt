@@ -1,0 +1,73 @@
+✖ Apply to all sounds off: DJI's own notes stay stock, even with Off
+✖ Apply to all sounds on: DJI's own notes get the volume, and Off silences them
+✖ Off mutes the clicks only; the connected chime stays stock
+✖ Original at 100 % is the stock path; at another volume we play DJI's own patterns, scaled
+✖ Original passes every sound to DJI, and so do unknown choices
+✖ Screen Cast: blue while on, green with the count while watched
+✖ a FIFO where the status file goes is not read: no reader blocks on it
+✖ a WAV name with a directory is matched by its file name
+✖ a live status sets each pill's glyph, tone, count and bars
+✖ a mark outside the table (analog's ANALOG at the table's length) keeps no hidden row
+✖ a pack replaced at the same path is loaded again, a removed one is not served
+✖ a partial status does not invent a count or treat an invalid pid as a live writer
+✖ a pill declaration can omit the Home glyph; every declaring mod is read, in Home order
+✖ a preset's file is assets/<slug>.jpg below the mod's installed files
+✖ a row left visible: the selected row is not kept as well
+✖ a set replaces the clicks by kind and the connected chime
+✖ a set's notes are scaled by the volume
+✖ a sparse text layer is laid into the full atlas of the symbols, on every canvas
+✖ a status counts while its writer lives: pid and start time, not a zombie or a reused pid
+✖ a stream is never decoded past its buffer
+✖ a text layer from the app's converter is one the mod reads and composes
+✖ a text layer whose cells do not match the atlas is refused
+✖ a type the mod doesn't know is always shown
+✖ a view taken out and put back while hidden gets its own opacity back, not 0
+✖ active shows only coloured pills; off shows none
+✖ active: idle mods' grey pills take no slot from a coloured one
+✖ an atlas from the app's converter reads back glyph for glyph, in any input order
+✖ an opacity the UI sets while suppressed is restored afterwards, and stays hidden meanwhile
+✖ anyone can upload a bundle that verifies; unverifiable ones need an admin token
+✖ attestations published by the maintainers' GitHub accounts are stored with the archive
+✖ build discovery and bundle reader reject schema-invalid manifests
+✖ choice: a preset, my picture or DJI's; unknown values fall back to the defaults
+✖ choice: settings from mod 2.x keep showing what they showed
+✖ clicks are short and the move click is never longer than select or back
+✖ composing keeps the icons' pixels outside the cell grid
+✖ damaged atlases are refused
+✖ damaged packs are refused
+✖ dark and calm: white menu text stays readable on every preset
+✖ each set sounds different, and select and back differ within a set
+✖ every bundled pack parses: text layers have two sheets, icons layers four
+✖ every committed mod contract header has its contract.json
+✖ every note suits the piezo and stays as quiet as the stock click's range
+✖ every preset is a 1920x1080 baseline JPEG built like DJI's own pictures, and small
+✖ everything hidden, neither mark nor selection in the table: row 0 stays
+✖ everything hidden, the mark inside the table: only the marked row stays
+✖ everything hidden, the mark on ANALOG: DJI's selected row stays, so the list keeps a tile
+✖ failing tests:
+✖ hidden types drop out, the others keep their table indices
+✖ idle mods: their declared pills, muted, right-aligned in Home order
+✖ mod fetch explains missing repository topics in text and JSON
+✖ mod fetch selects an exact cached variant
+✖ mod list exposes the proxy catalog without changing it
+✖ mod.json has a show_<type> switch per type, in the table's order, all on by default
+✖ nothing hidden shows the whole table
+✖ only changes to drawn pills dirty the badge
+✖ pills that do not fit are left out from the left
+✖ repeating sounds (count > 0) go to DJI's player, which alone can stop them
+✖ rows past the table (another mod's, like analog's ANALOG) are never left out
+✖ show active finds a coloured pill behind four idle mods
+✖ shown when there is a pill to show, no app lease and the UI not busy
+✖ suppress hides by opacity, restore brings the UI's opacity back; visibility never changes
+✖ tg_status_self pins the writer: alive as written, not with another start time
+✖ the bundled atlases are valid, sorted and cover what their settings promise
+✖ the choices are mod.json's options, in order, Original first; Wood is the default
+✖ the encoder round-trips through the decoder
+✖ the hotspot has two antennas; its devices pill counts
+✖ the marked aircraft stays listed when hidden
+✖ the mod ships its pictures as assets and compiles no generator
+✖ the presets are mod.json's choices, tinkerglass first and the default; mine and DJI's last
+✖ unchanged status files reuse the parsed snapshot
+✖ volume scales loudness by the fundamental's amplitude, capped at the piezo's loudest (50 %)
+✖ warnings and every other sound go to DJI's player in every choice, Off included
+✖ warnings and repeating sounds go to DJI's player at any volume (Apply to all sounds scales them there), and Off stays off

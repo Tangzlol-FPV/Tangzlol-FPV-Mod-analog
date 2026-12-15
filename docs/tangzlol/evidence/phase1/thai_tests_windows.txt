@@ -1,0 +1,16 @@
+✔ every atlas has Thai and the positional forms (5.917ms)
+✔ tone marks go up over an upper vowel and over SARA AM (164.491ms)
+✔ upper marks move left of the ascender of ป ฝ ฟ ฬ (60.531ms)
+✔ lower vowels: under the descender of ฎ ฏ, and ญ ฐ without their tail (60.1244ms)
+✔ marks and zero-width spaces take no width; Latin is unchanged (27.2294ms)
+✔ Thai breaks at zero-width spaces and spaces, never inside a cluster (73.8038ms)
+✔ cuts land on a cluster's start (12.529ms)
+✔ an ellipsis cut fits its box (63.1086ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2835.3317
