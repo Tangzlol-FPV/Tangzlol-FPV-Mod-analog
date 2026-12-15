@@ -264,8 +264,8 @@ For work on the reception on a PC: the frames as the radio sends them, one after
 for once, by a file.
 
 ```sh
-adb shell "echo 20 > /data/tinkerglass/data/analog/record_iq"      # the next picture records its first 20 s
-adb shell "echo 20 /some/folder > /data/tinkerglass/data/analog/record_iq"   # into another folder (the SD card's path is not tried yet)
+adb shell "echo 20 > /data/tinkerglass/data/analog/record_iq"      # the next picture records its first 20 s onto the SD card
+adb shell "echo 20 /some/folder > /data/tinkerglass/data/analog/record_iq"   # into another folder, not one in /data
 ```
 
 The request is taken away when the picture starts, so one request gives one file, `iq-<date>-<time>-<MHz>.iqp` (1 to
@@ -273,17 +273,20 @@ The request is taken away when the picture starts, so one request gives one file
 `bin/analog_view -f 5843 -t 20 -o <file>`.
 
 - About 31 MB a second with all four antennas and `cp_offload` (123 MB/s without it, 15 MB/s with one antenna). The
-  folder keeps 200 MB free; the file ends when that is reached. Look at `df /data` first: how large `/data` is on
-  these goggles is not measured, and a file there stays until it is deleted (`adb pull` it, then `adb shell rm`).
-  Nothing deletes a recording by itself.
+  folder keeps 200 MB free; the file ends when that is reached. It goes to the SD card (`/mnt/media_rw/sdcard0`)
+  and stays there until it is deleted (`adb pull` it, then `adb shell rm`). Nothing deletes a recording by itself.
+- Not into `/data` (488 MB on the goggles tried), nor any folder on the storage the status file is on: a 5 s
+  recording there was whole, but right after it the service took the picture for hung and killed it (the status was
+  not written for 6 s). Such a request is refused, with a line in `radio.log`.
 - The radio's thread only copies a frame into 32 MB of memory, which the viewer keeps until it ends (the next
   channel change, or leaving analog); another thread writes the file. A card slower than
   the radio leaves frames out: their samples are in the next frame's `lost`, so a replay keeps its timing.
 - The file has no gain for frames whose gain the radio did not choose itself, and no settings: `radio.log` has both.
 - When the viewer is told to end while a recording runs, the screen and the radio are given back first and the
   file is finished after that; the service kills a viewer that takes 0.9 s, so such a file can be cut short.
-- Not measured on the goggles yet: what it costs the picture, how fast the goggles' storage writes, and whether the
-  SD card (`/mnt/media_rw/sdcard0`) can be written from here.
+- Tried on one pair of goggles (01.00.1600, 20 MHz, four antennas, no signal): 5 s onto the SD card, 146 MB, no
+  frame left out, every frame in order. Not tried yet: a recording of a signal, one longer than 5 s, and what it
+  costs the picture.
 
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
 payload's length from the format now.

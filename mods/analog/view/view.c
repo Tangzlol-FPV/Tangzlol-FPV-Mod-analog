@@ -22,6 +22,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <time.h>
 #include <unistd.h>
@@ -809,11 +810,14 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
 
 /* ---- a recording of the radio's frames (iqrec.h), for a PC ----
  * Asked for once, by a file beside the status: "record_iq" holds the seconds and, after a space, the folder (else
- * this one). It is taken away when it is read, so one request gives one file, at the start of the next picture.
+ * the SD card). It is taken away when it is read, so one request gives one file, at the start of the next picture.
+ * Never onto the storage the status is written on: on the goggles 146 MB written into /data kept the status from
+ * being written for the 6 s after which the service takes the picture for hung, and kills it.
  * `analog_view -f MHz -o file [-t seconds]` records by hand. Begun before main is first in line: the messages here go
  * straight to stderr, and the writer stays a normal thread. */
 #define REC_SECS_MAX  600
 #define REC_KEEP_FREE (200ull << 20)    /* bytes the folder keeps free */
+#define REC_CARD      "/mnt/media_rw/sdcard0"
 static char g_rec_path[400];
 
 /* A line about a recording's start, while main is not yet first in line: to stderr, and into radio.log, for which it
@@ -836,6 +840,14 @@ static void rec_begin(const char *path, unsigned secs) {
     if (e) *(e == dir ? e + 1 : e) = 0; else snprintf(dir, sizeof dir, ".");
     struct statvfs v;
     if (statvfs(dir, &v) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
+    if (g_status) {
+        char by[300];
+        struct stat a, b;
+        beside_status(by, sizeof by, "");
+        if (!by[0]) snprintf(by, sizeof by, ".");
+        if (stat(dir, &a) != 0 || stat(by, &b) != 0) { rec_say("%s: %s", dir, strerror(errno)); return; }
+        if (a.st_dev == b.st_dev) { rec_say("%s is on the storage the status is written on: name the SD card", dir); return; }
+    }
     const uint64_t room = (uint64_t)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize);
     if (room <= REC_KEEP_FREE) { rec_say("no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); return; }
     if (iqrec_start(path, secs, RADIO_RATE, room - REC_KEEP_FREE) < 0) { rec_say("%s: %s", path, strerror(errno)); return; }
@@ -845,7 +857,7 @@ static void rec_begin(const char *path, unsigned secs) {
 
 /* The request file, if there is one */
 static void rec_asked(int mhz) {
-    char ask[300], line[300] = "", here[300], *dir = line;
+    char ask[300], line[300] = "", *dir = line;
     if (!g_status) return;
     beside_status(ask, sizeof ask, "record_iq");
     FILE *f = fopen(ask, "r");
@@ -855,17 +867,12 @@ static void rec_asked(int mhz) {
     unlink(ask);
     const long secs = iqrec_request(line, &dir);
     if (secs < 1 || secs > REC_SECS_MAX) { rec_say("the request is not 1 to %d seconds", REC_SECS_MAX); return; }
-    if (!dir[0]) {
-        beside_status(here, sizeof here, "");
-        const size_t n = strlen(here);
-        if (n > 1) here[n - 1] = 0; else if (!n) snprintf(here, sizeof here, ".");
-        dir = here;
-    }
+    const char *into = dir[0] ? dir : REC_CARD;
     const time_t t = time(NULL);
     struct tm tm;
     localtime_r(&t, &tm);
     char path[400];
-    snprintf(path, sizeof path, "%s/iq-%04d%02d%02d-%02d%02d%02d-%d.iqp", dir, tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, mhz);
+    snprintf(path, sizeof path, "%s/iq-%04d%02d%02d-%02d%02d%02d-%d.iqp", into, tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, mhz);
     rec_begin(path, (unsigned)secs);
 }
 
