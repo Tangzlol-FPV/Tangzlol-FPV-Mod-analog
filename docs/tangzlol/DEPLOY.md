@@ -1,0 +1,29 @@
+# ขึ้นเว็บ TinkerGlass Mod Tangzlol_FPV (ยังไม่ได้ทำ — ทุกขั้นต้องได้รับอนุญาตจาก Owner)
+
+ปลายทาง: `https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/`
+
+## สิ่งที่ตรวจแล้ว (2026-12-15, อ่านอย่างเดียว)
+- `tangzlol-fpv.com` ใช้ nameserver ของ Cloudflare; เว็บหลักส่ง `Permissions-Policy: ... usb=()` และตัด `/` ท้าย path (308)
+- บัญชี Cloudflare ที่เครื่องนี้เข้าถึงได้ (Worker `pea-banbueng-dashboard`) **ไม่มีโดเมนนี้** — โดเมนอยู่อีกบัญชี (Owner แจ้ง)
+- `gh` ล็อกอินอยู่; repo นี้ยังไม่มี remote ของเราเอง (`upstream` push = DISABLED)
+- `wrangler` ยังไม่ได้ติดตั้ง (ต้องขอ Owner)
+
+## ลำดับ
+1. **เปิด source (AGPL-3.0-or-later ข้อ 13)**: สร้าง repo สาธารณะ แล้ว push เฉพาะ branch `tangzlol/main`
+   - อย่า push tag `v*` และ branch `main`: workflow ของต้นฉบับ (`release.yml`, `site.yml`, `ci.yml`) จะทำงานเอง — ปิด Actions ใน repo ใหม่ไว้ก่อน
+   - commit ของเราใช้ `Tangzlol_FPV <tangzlol-fpv@users.noreply.local>`; เอกสารใน `docs/tangzlol/` และ `CLAUDE.md` มี path ของเครื่อง (`C:\Users\...`) — ไม่มี secret
+2. **Build จาก commit ที่ push แล้ว** (working tree สะอาด):
+   `VITE_TZ_REPO=<URL ของ repo> ./tg web --build --with-mods --base=/TinkerGlassModTangzlolFPV`
+   (ใส่ `VITE_TZ_FEEDBACK=<URL>` ถ้ามีช่องทางรับปัญหา)
+3. **Deploy** ในโฟลเดอร์ `host/web` ด้วยบัญชี Cloudflare ที่มีโดเมน: `wrangler deploy --config wrangler.tangzlol.jsonc`
+   - route `tangzlol-fpv.com/TinkerGlassModTangzlolFPV*` ทำให้ Worker นี้ตอบแทนเว็บหลักเฉพาะ path นี้
+4. **ตรวจหลัง deploy**
+   - `curl -sI https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/app/` ต้องได้ 200 และ `Permissions-Policy: usb=(self)` **ค่าเดียว**
+     ถ้ายังเห็น `usb=()` แปลว่ามี rule ระดับโดเมนเขียนทับ → ต้องยกเว้น path นี้ใน rule นั้น (Owner)
+   - `/TinkerGlassModTangzlolFPV` (ไม่มี `/` ท้าย) ต้องไปถึงหน้าแรกได้ และ `/mod/local/analog` ต้องเปิดได้
+   - เชื่อมต่อแว่นจากโดเมนจริง (Chrome จะถามสิทธิ์ USB ใหม่ เพราะเป็น origin ใหม่) แล้วดูว่าไม่มีคำขอออกนอก origin
+   - หน้า "เกี่ยวกับ" ต้องลิงก์ไป source ที่ commit เดียวกับที่ deploy
+
+## ข้อจำกัดที่รู้และต้องบอกผู้ทดสอบ
+- Windows: หลังติดตั้ง ถ้าขั้นถัดไปขึ้นว่า ADB ไม่ตอบ หรือหน้าเว็บบอกว่า mod หยุดทั้งที่ยังทำงาน → ถอดสายแล้วเสียบใหม่ (Antigravity Phase 4 รอบ 3, MAJOR-1)
+- ยังไม่ได้ทดสอบบนแว่น: ติดตั้งครั้งแรกบนแว่นเปล่า, เพิ่ม/ลบ mod, เริ่มเองตอนเปิดแว่น, ถอนการติดตั้ง, หน้ารายละเอียด mod

@@ -1,0 +1,14 @@
+// TinkerGlass Mod Tangzlol_FPV: the fork's site under a path of tangzlol-fpv.com.
+// Cloudflare Workers, static assets only. Wrangler runs in this folder, after
+//   VITE_TZ_REPO=<public source URL> ./tg web --build --with-mods --base=/TinkerGlassModTangzlolFPV
+// Needs Wrangler >= 4.148.0 (assets.base_path). _redirects and _headers in ./build carry the path.
+// Not deployed by CI: upstream's workflows (site.yml, dev-site.yml, preview.yml) are tinkerglass.org's.
+{
+  "name": "tinkerglass-mod-tangzlol-fpv",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./build", "base_path": "/TinkerGlassModTangzlolFPV" },
+  // one origin only: the USB permission and the stored ADB key stay with tangzlol-fpv.com
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tangzlol-fpv.com/TinkerGlassModTangzlolFPV*", "zone_name": "tangzlol-fpv.com" }]
+}
