@@ -1,0 +1,25 @@
+✔ every whole entry of th.txt is what the toolkit shows (lang_th.h is up to date) (75.1728ms)
+✔ English stays as written when Thai is not chosen (9.4822ms)
+✔ texts with numbers and names in them (26.392ms)
+✔ texts joined by dots are translated part by part, the dots and what has no Thai kept (9.289ms)
+✔ what has no entry, and odd input, comes back unchanged (9.6212ms)
+✔ key hints keep the key's name (1.8277ms)
+✔ every font has every character of the Thai texts (47.2008ms)
+✔ a long Thai text in a dialog breaks at its marked places only (78.7601ms)
+✔ every atlas has Thai and the positional forms (3.5903ms)
+✔ tone marks go up over an upper vowel and over SARA AM (105.0088ms)
+✔ upper marks move left of the ascender of ป ฝ ฟ ฬ (43.2345ms)
+✔ lower vowels: under the descender of ฎ ฏ, and ญ ฐ without their tail (40.8421ms)
+✔ marks and zero-width spaces take no width; Latin is unchanged (19.5905ms)
+✔ Thai breaks at zero-width spaces and spaces, never inside a cluster (65.9965ms)
+✔ cuts land on a cluster's start (8.6321ms)
+✔ a cluster longer than a line buffer is cut between code points, and nothing is lost (17.0767ms)
+✔ an ellipsis cut fits its box (52.2188ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2237.2685

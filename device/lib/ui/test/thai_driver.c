@@ -1,4 +1,4 @@
-/* Thai text in tg_ui on the host (Tangzlol-FPV Mod analog): draw.c with the display, keys and state
+/* Thai text and the Thai of tg_ui's screens on the host (Tangzlol-FPV Mod analog): draw.c with the display, keys and state
  * stubbed, driven by lines on stdin. SPDX-License-Identifier: AGPL-3.0-or-later
  *
  *   fonts <dir>                    load the five atlases
@@ -10,8 +10,12 @@
  *   fit <font> <max_w> <text>      the width text_fit draws (ellipsis included)
  *   clear                          a black canvas
  *   text <font> <x> <y> <text>     draws text in white
- *   pane <file>                    a two-pane console screen in Thai, saved as PPM
- *   dialog <file>                  a dialog in Thai over that screen, saved as PPM
+ *   lang th|en                     the language of what follows (en: as written)
+ *   tr <text>                      the text as the toolkit shows it
+ *   missing <font> <text>          how many of the text's characters the font has no glyph for
+ *   pane <file>                    a mod's page of the console, saved as PPM
+ *   channels <file>                the analog channel list, saved as PPM
+ *   dialog <file>                  a dialog over the mod's page, saved as PPM
  *   snap <file>                    the canvas as PPM
  * Fonts: 0 body, 1 strong, 2 small, 3 title, 4 mono. */
 #include <stdarg.h>
@@ -60,27 +64,52 @@ void ui_state_detail(tg_ui *ui, const char *title, const char *text, int first, 
 }
 void ui_state_modal_end(tg_ui *ui) { (void)ui; }
 
-/* ---- a console screen in Thai (the strings of the first translation, for a look at them) ---- */
+/* ---- screens with the texts the programs write (English): the toolkit shows them in the chosen language ---- */
+/* a mod's page of the console, as core.settings builds it from mods/analog/mod.json */
 static void pane(tg_ui *ui) {
     static const tg_ui_tab tabs[] = {
-        { "หน้าหลัก", 0, 0, NULL }, { "ม็อด", 0, 0, "6" }, { "บันทึก", 0, 0, NULL }, { "เกี่ยวกับ", 0, 0, NULL },
+        { "Home", TG_ICON_HOME, 0, NULL }, { "Mods", TG_ICON_APPS, 0, "6" }, { "Logs", TG_ICON_LOGS, 0, NULL },
+        { "System", TG_ICON_SYSTEM, 0, NULL },
     };
     static const tg_ui_item items[] = {
-        { .label = "แบนด์และช่อง", .value = "R5 · 5806 MHz", .kind = TG_ITEM_SUBMENU },
-        { .label = "ความกว้างช่องสัญญาณ", .value = "20 MHz", .kind = TG_ITEM_CHOICE },
-        { .label = "เสาอากาศ", .value = "รวมทั้งสี่ต้น", .kind = TG_ITEM_CHOICE },
-        { .label = "สัดส่วนภาพ", .value = "4:3", .kind = TG_ITEM_CHOICE },
-        { .label = "ตัวกรองจุดรบกวน", .detail = "ตัดจุดขาวดำเมื่อสัญญาณอ่อน ใช้ทันที", .value = "พัลส์เฟส", .kind = TG_ITEM_CHOICE },
-        { .label = "ตัวกรองช่องสัญญาณ", .kind = TG_ITEM_TOGGLE, .pos = 1 },
-        { .label = "ระดับดำคงที่", .kind = TG_ITEM_TOGGLE, .pos = 1 },
-        { .label = "ซิงก์ฟลายวีล", .kind = TG_ITEM_TOGGLE, .pos = 1 },
-        { .label = "คงเส้นที่หายไว้", .kind = TG_ITEM_TOGGLE, .pos = 0 },
+        { .label = "Band and channel", .detail = "Tune the analog radio, search the band", .kind = TG_ITEM_SUBMENU },
+        { .label = "Bandwidth", .value = "20 MHz", .kind = TG_ITEM_CHOICE },
+        { .label = "Antennas", .value = "All four", .kind = TG_ITEM_CHOICE },
+        { .label = "Picture shape", .value = "4:3", .kind = TG_ITEM_CHOICE },
+        { .label = "Reception HUD", .value = "Center", .kind = TG_ITEM_CHOICE },
+        { .label = "Click filter", .value = "Phase impulses", .kind = TG_ITEM_CHOICE },
+        { .label = "Channel filter", .value = "1", .kind = TG_ITEM_TOGGLE },
+        { .label = "Steady black level", .value = "1", .kind = TG_ITEM_TOGGLE },
+        { .label = "Hold lost lines", .value = "0", .kind = TG_ITEM_TOGGLE },
+        { .label = "No unsaved changes", .kind = TG_ITEM_BAR },
     };
-    static const tg_ui_line live[] = { { "อนาล็อก", "R5 · ภาพชัด", TG_UI_DOT_GREEN } };
+    static const tg_ui_line live[] = { { "Analog", "Off", TG_UI_DOT_GREY } };
     tg_ui_screen s = {
         .tabs = tabs, .ntabs = 4, .tab = 1, .focus = 1,
-        .head = { .title = "อนาล็อก FPV", .note = NULL, .status = "ทดสอบบน PC" },
-        .live = live, .nlive = 1, .items = items, .n = 9, .sel = 4, .hint = "BACK  ปิด",
+        .head = { .title = "Analog FPV", .note = "Applied", .status = "Up 2h 5m  \xc2\xb7  Data 41% used" },
+        .live = live, .nlive = 1, .items = items, .n = 10, .sel = 5, .hint = "BACK  mods",
+    };
+    tg_ui_pane(ui, &s);
+}
+
+/* the channel list, as mods/analog/channels.c builds it */
+static void channels(tg_ui *ui) {
+    static const tg_ui_item items[] = {
+        { .label = "Search again", .detail = "Stops the picture  \xc2\xb7  about 13 s", .kind = TG_ITEM_ACTION },
+        { .label = "CHANNELS", .kind = TG_ITEM_HEADER },
+        { .label = "R5  \xc2\xb7  5806 MHz", .detail = "Video  \xc2\xb7  -61 dBm", .kind = TG_ITEM_ACTION, .tag = "on air" },
+        { .label = "F4  \xc2\xb7  5800 MHz", .detail = "No video  \xc2\xb7  -84 dBm", .kind = TG_ITEM_ACTION },
+        { .label = "A1  \xc2\xb7  5865 MHz", .detail = "Not in the last search", .kind = TG_ITEM_ACTION, .tag = "last" },
+        { .label = "All channels", .detail = "37 more  \xc2\xb7  no video", .kind = TG_ITEM_SUBMENU },
+    };
+    static const tg_ui_tab tab = { .label = "Analog", .icon = TG_ICON_PICTURE, .dot = TG_UI_DOT_GREEN };
+    static const tg_ui_line live[] = {
+        { "Mode", "Analog", TG_UI_DOT_GREEN }, { "Channel", "R5  \xc2\xb7  5806 MHz", TG_UI_DOT_GREEN },
+    };
+    tg_ui_screen s = {
+        .tabs = &tab, .ntabs = 1, .tab = 0, .focus = 1,
+        .head = { .title = "Analog channels", .note = "On air: OK again", .status = "2 with video  \xc2\xb7  3 found" },
+        .live = live, .nlive = 2, .items = items, .n = 6, .sel = 2, .hint = "BACK  close",
     };
     tg_ui_pane(ui, &s);
 }
@@ -114,7 +143,7 @@ int main(void) {
             int n = (int)strlen(line + off);
             printf("%d\n", cluster_start(line + off, a < 0 ? 0 : a > n ? n : a));
         } else if (!strncmp(line, "wrap3 ", 6) && sscanf(line, "wrap3 %d %d %n", &font, &a, &off) == 2 && off) {
-            char out[3][160];
+            char out[3][WRAP_LINE];
             int nl = 0;
             wrap_lines(&ui, font, line + off, a, out, &nl);
             for (int i = 0; i < nl; i++) printf("%s%s", i ? "|" : "", out[i]);
@@ -135,13 +164,31 @@ int main(void) {
         } else if (!strncmp(line, "pane ", 5)) {
             pane(&ui);
             printf("%s\n", write_ppm(&ui, line + 5) == 0 ? "ok" : "error");
+        } else if (!strncmp(line, "channels ", 9)) {
+            channels(&ui);
+            printf("%s\n", write_ppm(&ui, line + 9) == 0 ? "ok" : "error");
         } else if (!strncmp(line, "dialog ", 7)) {
             pane(&ui);
             g_snap = line + 7;
-            tg_ui_dialog(&ui, "เปลี่ยนช่อง?", "การค้นหาจะหยุดภาพประมาณ 13 วินาที​กด OK เพื่อค้นหา​หรือ BACK เพื่อยกเลิก",
-                         "ค้นหา", "ยกเลิก", 0);
+            tg_ui_dialog(&ui, "Stop tinkerglass?", "The mods stop now and start again after the next reboot. Settings stay.",
+                         "Stop", NULL, 0);
             g_snap = NULL;
             printf("ok\n");
+        } else if (!strncmp(line, "lang ", 5)) {
+            g_lang = !strcmp(line + 5, "th");
+            printf("ok\n");
+        } else if (!strncmp(line, "missing ", 8) && sscanf(line, "missing %d %n", &font, &off) == 1 && off) {
+            /* the code points of the text that the font has no glyph for */
+            int none = 0;
+            glyph_t g;
+            for (const char *s = line + off; *s;) {
+                uint32_t cp = utf8_next(&s);
+                if (!zero_width(cp) && glyph_exact(&ui.font[font], cp, &g) < 0) none++;
+            }
+            printf("%d\n", none);
+        } else if (!strncmp(line, "tr ", 3)) {
+            char thai[1024];
+            printf("%s\n", tr(line + 3, thai, sizeof thai));
         } else if (!strncmp(line, "snap ", 5)) {
             printf("%s\n", write_ppm(&ui, line + 5) == 0 ? "ok" : "error");
         } else {

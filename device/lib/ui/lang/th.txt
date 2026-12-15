@@ -1,0 +1,585 @@
+# Thai for the goggles' own screens (tg_ui). Tangzlol-FPV Mod analog. SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Entries are two lines, the English as the programs write it and the Thai, with an empty line between
+# entries. gen_lang.py turns this file into ../lang_th.h; run it after every change.
+#   %d  a number, %s any text (itself looked up); the Thai has the same ones in the same order
+#   |   in the Thai: a place where a line may break (a zero-width space); Thai has no spaces between words
+# A text is looked up whole, then against the entries with %d or %s, then part by part between " · ".
+# What has no entry stays English. Key names in hints (OK, BACK, UP, DOWN, LEFT, RIGHT) stay as they are.
+
+# ---- console: rail, Home, Mods, Logs, System (device/core/settings)
+Home
+หน้าหลัก
+
+Mods
+ม็อด
+
+Logs
+บันทึก
+
+System
+ระบบ
+
+Settings
+การตั้งค่า
+
+STATUS
+สถานะ
+
+Status
+สถานะ
+
+%d more mods
+อีก %d ม็อด
+
+1 more mod
+อีก 1 ม็อด
+
+No mod reports a status
+ไม่มีม็อดรายงานสถานะ
+
+DEVICES & VIEWERS
+อุปกรณ์และผู้ชม
+
+%d devices
+%d อุปกรณ์
+
+1 device
+1 อุปกรณ์
+
+%d device
+%d อุปกรณ์
+
+%d watching
+กำลังดู %d
+
++%d more
++อีก %d
+
+a PC or phone
+คอมพิวเตอร์หรือโทรศัพท์
+
+a device
+อุปกรณ์
+
+RECENT ERRORS
+ข้อผิดพลาดล่าสุด
+
+No errors in the log
+ไม่มีข้อผิดพลาดในบันทึก
+
+No mods
+ไม่มีม็อด
+
+On
+เปิด
+
+Off
+ปิด
+
+ON
+เปิด
+
+OFF
+ปิด
+
+Reboot
+รีบูต
+
+Reboot the goggles?
+รีบูตแว่นหรือไม่?
+
+The mods start again after the reboot.
+ม็อด|จะ|เริ่ม|ทำงาน|อีกครั้ง|หลัง|รีบูต
+
+Reboot now
+รีบูตเลย
+
+Power off
+ปิดเครื่อง
+
+Power off the goggles?
+ปิดแว่นหรือไม่?
+
+The goggles turn off until you press the power button.
+แว่น|จะ|ปิด|จนกว่า|คุณ|จะ|กด|ปุ่ม|เปิดปิด
+
+Power off now
+ปิดเครื่องเลย
+
+Stop until reboot
+หยุดจนกว่าจะรีบูต
+
+Stop tinkerglass?
+หยุด tinkerglass หรือไม่?
+
+The mods stop now and start again after the next reboot. Settings stay.
+ม็อด|จะ|หยุด|ทันที |และ|เริ่ม|ใหม่|หลัง|รีบูต|ครั้งถัดไป การตั้งค่า|ยังอยู่
+
+Stop
+หยุด
+
+Turn off permanently
+ปิดถาวร
+
+Turn off tinkerglass?
+ปิด tinkerglass หรือไม่?
+
+It stays off after reboots, until you turn it on from the PC.
+จะ|ปิด|อยู่|แม้|รีบูต |จนกว่า|คุณ|จะ|เปิด|จาก|คอมพิวเตอร์
+
+Turn off
+ปิด
+
+Cancel
+ยกเลิก
+
+After applying
+หลังนำไปใช้
+
+Starting…
+กำลังเริ่ม…
+
+Stopping…
+กำลังหยุด…
+
+SET IN THE WEB APP
+ตั้งค่าในเว็บแอป
+
+Apply changes
+ใช้การเปลี่ยนแปลง
+
+No unsaved changes
+ไม่มีการเปลี่ยนแปลงค้างอยู่
+
+All levels
+ทุกระดับ
+
+Warnings + errors
+คำเตือน + ข้อผิดพลาด
+
+Errors
+ข้อผิดพลาด
+
+All logs
+บันทึกทั้งหมด
+
+All mods
+ทุกม็อด
+
+No lines
+ไม่มีรายการ
+
+Not started
+ไม่ได้เริ่ม
+
+Runs after applying
+ทำงานหลังนำไปใช้
+
+Not applied
+ไม่ได้นำไปใช้
+
+Applied
+นำไปใช้แล้ว
+
+Not saved
+ไม่ได้บันทึก
+
+Log
+บันทึก
+
+Level
+ระดับ
+
+Mod
+ม็อด
+
+Error
+ข้อผิดพลาด
+
+Warning
+คำเตือน
+
+Info
+ข้อมูล
+
+Not powered off
+ไม่ได้ปิดเครื่อง
+
+Not rebooted
+ไม่ได้รีบูต
+
+Off at power-on, not stopped
+ปิดตอนเปิดเครื่อง แต่ยังไม่หยุด
+
+Not turned off
+ไม่ได้ปิด
+
+Not stopped
+ไม่ได้หยุด
+
+Rebooting…
+กำลังรีบูต…
+
+Powering off…
+กำลังปิดเครื่อง…
+
+Stopping mods…
+กำลังหยุดม็อด…
+
+Turning off…
+กำลังปิด…
+
+Applying…
+กำลังนำไปใช้…
+
+The switch that keeps tinkerglass off at power-on could not be set.
+ตั้ง|สวิตช์|ที่|ปิด tinkerglass |ตอน|เปิดเครื่อง|ไม่สำเร็จ
+
+not set
+ยังไม่ได้ตั้ง
+
+%s  %s › %s
+%s  %s › %s
+
+Up %dd %dh
+เปิดมา %d วัน %d ชม.
+
+Up %dh %dm
+เปิดมา %d ชม. %d นาที
+
+Up %dm
+เปิดมา %d นาที
+
+Data %d% used
+ใช้พื้นที่ข้อมูล %d%
+
+# ---- key hints (device/lib/ui and the apps)
+OK  open
+OK  เปิด
+
+OK  switch
+OK  สลับ
+
+LEFT RIGHT  change
+LEFT RIGHT  เปลี่ยน
+
+OK  list
+OK  รายการ
+
+LEFT RIGHT  adjust
+LEFT RIGHT  ปรับ
+
+OK  step
+OK  ทีละขั้น
+
+OK  run
+OK  เรียกใช้
+
+OK  apply
+OK  นำไปใช้
+
+OK  show the line
+OK  ดูบรรทัด
+
+UP DOWN  scroll
+UP DOWN  เลื่อน
+
+LEFT RIGHT  filters
+LEFT RIGHT  ตัวกรอง
+
+DOWN  lines
+DOWN  รายการ
+
+UP DOWN  categories
+UP DOWN  หมวด
+
+UP DOWN  choose
+UP DOWN  เลือก
+
+OK  pick
+OK  เลือก
+
+OK  close
+OK  ปิด
+
+BACK  close
+BACK  ปิด
+
+BACK  stop
+BACK  หยุด
+
+BACK  categories
+BACK  หมวด
+
+BACK  apply & leave
+BACK  ใช้แล้วออก
+
+BACK  mods
+BACK  ม็อด
+
+%d-%d of %d
+%d-%d จาก %d
+
+···  %d more
+···  อีก %d
+
+# ---- core.display's settings
+Display
+การแสดงผล
+
+Language
+ภาษา
+
+Thai
+ไทย
+
+Status icons
+ไอคอนสถานะ
+
+all
+ทั้งหมด
+
+active
+ที่ทำงานอยู่
+
+off
+ปิด
+
+Double tap opens Real View
+แตะสองครั้งเปิด Real View
+
+Joystick left opens tinkerglass
+โยกจอยสติ๊กซ้ายเปิด tinkerglass
+
+# ---- Analog FPV: its page, the channel list and the quick bar (mods/analog)
+Tune the analog radio, search the band
+จูน|วิทยุ|อนาล็อก |ค้นหา|ย่าน|ความถี่
+
+Band and channel
+ย่านและช่อง
+
+In Select Aircraft, pick ANALOG
+ใน Select Aircraft |ให้|เลือก ANALOG
+
+Bandwidth
+แบนด์วิดท์
+
+Antennas
+เสาอากาศ
+
+Best one
+ต้นที่ดีที่สุด
+
+Two combined
+รวมสองต้น
+
+All four
+รวมทั้งสี่ต้น
+
+Picture shape
+สัดส่วนภาพ
+
+Reception HUD
+HUD การรับสัญญาณ
+
+Center
+กลาง
+
+Right
+ขวา
+
+Left
+ซ้าย
+
+HUD position
+ตำแหน่ง HUD
+
+Top
+บน
+
+Middle
+กลาง
+
+Bottom
+ล่าง
+
+HUD size
+ขนาด HUD
+
+Small
+เล็ก
+
+Medium
+กลาง
+
+Large
+ใหญ่
+
+Extra large
+ใหญ่พิเศษ
+
+Click filter
+ตัวกรองจุดรบกวน
+
+Single samples
+ทีละแซมเปิล
+
+Phase impulses
+อิมพัลส์เฟส
+
+Channel filter
+ตัวกรองช่องสัญญาณ
+
+Steady black level
+ระดับดำคงที่
+
+Sync flywheel
+ซิงก์ฟลายวีล
+
+Hold lost lines
+คงเส้นที่หายไว้
+
+Temporal filter
+ตัวกรองเชิงเวลา
+
+Search on open
+ค้นหาเมื่อเปิด
+
+CP offload
+โอนงานให้ CP
+
+Analog
+อนาล็อก
+
+Analog channels
+ช่องอนาล็อก
+
+Mode
+โหมด
+
+Channel
+ช่อง
+
+Common bands
+ย่านที่ใช้บ่อย
+
+All channels
+ทุกช่อง
+
+%d s
+%d วินาที
+
+about %d s
+ประมาณ %d วินาที
+
+Searching
+กำลังค้นหา
+
+Stops the picture
+ภาพจะหยุด
+
+Search again
+ค้นหาอีกครั้ง
+
+Search
+ค้นหา
+
+CHANNELS
+ช่อง
+
+No video found
+ไม่พบสัญญาณภาพ
+
+No channels yet
+ยังไม่มีช่อง
+
+No channel yet
+ยังไม่มีช่อง
+
+Not in the last search
+ไม่พบในการค้นหาล่าสุด
+
+Video
+มีภาพ
+
+No video
+ไม่มีภาพ
+
+no video
+ไม่มีภาพ
+
+on air
+ออกอากาศ
+
+last
+ล่าสุด
+
+%d more
+อีก %d
+
+%d with video
+มีภาพ %d ช่อง
+
+%d found
+พบ %d ช่อง
+
+Refused: O4 armed
+ปฏิเสธ: O4 arm อยู่
+
+On air: OK again
+ออกอากาศอยู่: กด OK อีกครั้ง
+
+Not sent
+ส่งไม่สำเร็จ
+
+Tuned, not saved
+จูนแล้ว แต่ไม่ได้บันทึก
+
+Radio not restored
+กู้คืนวิทยุไม่สำเร็จ
+
+O4 armed
+O4 arm อยู่
+
+Failed
+ล้มเหลว
+
+Back to O4
+กลับไป O4
+
+Pick a channel
+เลือกช่อง
+
+Search done
+ค้นหาเสร็จแล้ว
+
+Paused
+หยุดชั่วคราว
+
+SEARCH
+ค้นหา
+
+Scan
+สแกน
+
+BAND
+ย่าน
+
+CHANNEL
+ช่อง
+
+FREQUENCY
+ความถี่
+
+OK TO TUNE
+กด OK เพื่อจูน
+
+SIGNAL
+สัญญาณ
+
+Armed
+Arm อยู่
+
+Range
+นอกช่วง

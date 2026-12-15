@@ -124,12 +124,13 @@ test("cuts land on a cluster's start", () => {
 });
 
 test("a cluster longer than a line buffer is cut between code points, and nothing is lost", () => {
-  const long = "a" + "\u0e48".repeat(100);   // 301 bytes, one cluster
+  const long = "a" + "\u0e48".repeat(200);   // 601 bytes, one cluster: longer than a dialog line (384) and a detail line (255)
   const dialog = lines(one(`wrap3 0 500 ${long}`)), detail = lines(one(`wrap 0 500 ${long}`));
   for (const l of [...dialog, ...detail]) {
     assert.ok(!l.includes("\ufffd"), "a UTF-8 sequence was split");
-    assert.ok(Buffer.byteLength(l) <= 255);
+    assert.ok(Buffer.byteLength(l) < 384);
   }
+  for (const l of detail) assert.ok(Buffer.byteLength(l) <= 255);
   assert.equal(detail.join(""), long);
   assert.ok(long.startsWith(dialog.join("")) && dialog.length >= 2);
 });

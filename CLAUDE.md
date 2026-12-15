@@ -12,7 +12,7 @@ Claude Code = Lead Developer · Owner: Tangzlol_FPV (เขียนไทย �
 | Phase | สถานะ |
 |---|---|
 | 1 ไทยบน PC (ฟอนต์ + shaping + wrap ใน `device/lib/ui`) | ทำแล้ว; Antigravity รอบ 2 **PASS** บน `d4b3048` (รอบ 1 CONDITIONAL PASS บน `079ddcf`); Linux/แว่น = NOT RUN |
-| 2 ระบบแปล + คำแปล core + analog (enum ต้องแยกป้ายแสดงผลจากค่าที่บันทึก) | ยังไม่เริ่ม |
+| 2 ระบบแปล + คำแปล core + analog | ทำแล้ว: `draw.c` แปลตอนวาดจาก `device/lib/ui/lang/th.txt` (แก้คำแปลที่ไฟล์นี้แล้วรัน `gen_lang.py`); โปรแกรมยังเขียนอังกฤษ ไม่แก้ `settings.c`/`channels.c`/`quickbar.c`; ภาษาเลือกที่ `core.display` → Language; รอ Antigravity review |
 | 3 ลองบนแว่น (RAM-only `tg dev push` ก่อน) — ต้องมี NDK/adb/Zadig + firmware 01.00.1600 | ยังไม่เริ่ม; ต้องอนุมัติแยก |
 | 4 web ติดตั้งไทยบน `tangzlol-fpv.com` | ยังไม่เริ่ม; ต้องได้ข้อมูล hosting/DNS/สิทธิ์ |
 
@@ -27,10 +27,11 @@ Claude Code = Lead Developer · Owner: Tangzlol_FPV (เขียนไทย �
 ```bash
 export PATH=/c/Users/thani/tools/w64devkit/bin:/c/Users/thani/AppData/Roaming/npm:$PATH
 pnpm install --frozen-lockfile
-node_modules/.bin/tsx --test --test-force-exit --import=./host/leftovers.ts device/lib/ui/test/thai.test.ts   # needs cc on PATH
+node_modules/.bin/tsx --test --test-force-exit --import=./host/leftovers.ts device/lib/ui/test/thai.test.ts device/lib/ui/test/lang.test.ts   # needs cc on PATH
 pnpm test        # ทั้งชุด: บน Windows มี failure เดิมของ upstream 72 tests (ต้องใช้ Linux) — เทียบกับ upstream เสมอ
 pnpm typecheck
 /c/Users/thani/.venvs/tzmod/Scripts/python.exe device/lib/ui/font/gen_font.py   # สร้าง atlas (Latin คงเดิม)
+/c/Users/thani/.venvs/tzmod/Scripts/python.exe device/lib/ui/lang/gen_lang.py   # th.txt → lang_th.h (--check ตรวจว่าตรงกัน)
 ```
 
 ## หลักฐานและการ review

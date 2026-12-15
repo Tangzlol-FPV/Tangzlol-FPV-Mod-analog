@@ -74,7 +74,7 @@ def is_ours(cp: int) -> bool:
 
 
 def kept_latin(path: Path):
-    """the non-Thai entries of an existing atlas, as (table, data), or None: rendering them again with
+    """the non-Thai entries of an existing atlas, as (table, data, line_h, ascent), or None: rendering them again with
     another Pillow/FreeType moves some by a pixel, so they are taken over as committed (upstream's)"""
     if not path.exists():
         return None

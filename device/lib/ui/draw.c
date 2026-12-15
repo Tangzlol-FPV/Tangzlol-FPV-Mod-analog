@@ -9,6 +9,9 @@
 #include <string.h>
 
 #include "ui_internal.h"
+#ifndef TG_HOST
+#include "tgc.h"
+#endif
 
 /* ---- palette (the app's dark theme) ------------------------------------ */
 #define C_BG_TOP     0xff0c1416u
@@ -48,7 +51,179 @@ static int load_font(ui_font *f, const char *path) {
     return 0;
 }
 
+/* ---- language ---------------------------------------------------------- */
+/* The programs write English; with Thai chosen the toolkit shows each text's Thai from lang/th.txt, where it has
+ * one. A text is looked up whole, then against the entries with %d and %s, then part by part between " · "
+ * ("Common bands  ·  12 s"). So a mod's labels, options, notes and hints need no change in the mod, and what
+ * it stores (an enum's option) stays as written. The screen calls (tg_ui_pane, tg_ui_message, tg_ui_dropdown,
+ * tg_ui_detail, tg_ui_dialog) translate what they are given; tg_ui_text and tg_ui_text_width do when an app
+ * calls them itself. */
+#include "lang_th.h"
+
+static int g_lang;            /* 0 as written, 1 Thai */
+static int g_tr_depth;        /* inside a screen call: its texts are translated already */
+static char g_tr_arena[32768];
+static size_t g_tr_used;
+
+/* TG_UI_LANG=th|en (previews, tests); else core.display's "language" on the goggles, Thai unless it says English;
+ * host builds stay as written */
+static void lang_load(void) {
+    const char *e = getenv("TG_UI_LANG");
+    if (e && *e) { g_lang = !strcmp(e, "th"); return; }
+#ifdef TG_HOST
+    g_lang = 0;
+#else
+    char v[TGC_CFG_VALUE];
+    g_lang = !(tgc_cfg_get("core.display", "language", v, sizeof v) >= 0 && !strcmp(v, "English"));
+#endif
+}
+
+static const char *tr_whole_entry(const char *s) {
+    int lo = 0, hi = (int)(sizeof LANG_TH / sizeof LANG_TH[0]) - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2, c = strcmp(s, LANG_TH[mid].en);
+        if (!c) return LANG_TH[mid].th;
+        if (c < 0) hi = mid - 1;
+        else lo = mid + 1;
+    }
+    return NULL;
+}
+
+#define TR_HOLES 4
+static int tr_hole(const char *p) { return p[0] == '%' && (p[1] == 'd' || p[1] == 's'); }
+
+/* s against an entry with holes: the number of holes and what filled them, or -1. %d takes a number, %s the
+ * shortest text up to what follows it in the entry (all the rest at the entry's end). */
+static int tr_match(const char *pat, const char *s, const char **at, int *len, char *kind) {
+    int n = 0;
+    while (*pat) {
+        if (!tr_hole(pat)) {
+            if (*s != *pat) return -1;
+            s++;
+            pat++;
+            continue;
+        }
+        if (n == TR_HOLES) return -1;
+        const char *from = s;
+        kind[n] = pat[1];
+        pat += 2;
+        if (kind[n] == 'd') {
+            if (*s == '-' || *s == '+') s++;
+            if (*s < '0' || *s > '9') return -1;
+            while (*s >= '0' && *s <= '9') s++;
+        } else {
+            size_t lit = 0;
+            while (pat[lit] && !tr_hole(pat + lit)) lit++;
+            if (!*s || (!lit && *pat)) return -1;
+            if (!lit) s += strlen(s);
+            else {
+                for (s++; *s && strncmp(s, pat, lit); s++) {}
+                if (!*s) return -1;
+            }
+        }
+        at[n] = from;
+        len[n] = (int)(s - from);
+        n++;
+    }
+    return *s ? -1 : n;
+}
+
+static const char *tr_part(const char *s, char *buf, size_t n, int depth);
+
+/* s through the entries with holes into buf: 1 if one matched and its Thai fitted */
+static int tr_holes(const char *s, char *buf, size_t n, int depth) {
+    for (size_t i = 0; i < sizeof LANG_TH_HOLES / sizeof LANG_TH_HOLES[0]; i++) {
+        const char *at[TR_HOLES];
+        int len[TR_HOLES];
+        char kind[TR_HOLES];
+        if (tr_match(LANG_TH_HOLES[i].en, s, at, len, kind) < 0) continue;
+        size_t o = 0;
+        int k = 0;
+        for (const char *t = LANG_TH_HOLES[i].th; *t;) {
+            if (!tr_hole(t)) {
+                if (o + 1 >= n) return 0;
+                buf[o++] = *t++;
+                continue;
+            }
+            t += 2;
+            char in[256], out[512];
+            const char *v = at[k];
+            size_t vn = (size_t)len[k];
+            if (kind[k] == 's' && depth < 2 && vn < sizeof in) {
+                memcpy(in, v, vn);
+                in[vn] = 0;
+                v = tr_part(in, out, sizeof out, depth + 1);
+                vn = strlen(v);
+            }
+            k++;
+            if (o + vn >= n) return 0;
+            memcpy(buf + o, v, vn);
+            o += vn;
+        }
+        buf[o] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* one text without " · " in it: its entry's Thai, buf, or s itself */
+static const char *tr_part(const char *s, char *buf, size_t n, int depth) {
+    const char *t = tr_whole_entry(s);
+    if (t) return t;
+    return tr_holes(s, buf, n, depth) ? buf : s;
+}
+
+/* The Thai of s: an entry's, or one put together in buf, or s itself (no Thai chosen, nothing found, buf too
+ * small). */
+static const char *tr(const char *s, char *buf, size_t n) {
+    if (!g_lang || !s || !*s) return s;
+    const char *t = tr_part(s, buf, n, 0);
+    if (t != s || !strstr(s, " \xc2\xb7 ")) return t;
+    /* part by part: the parts between dots that have spaces around them; the dots and spaces stay */
+    size_t o = 0;
+    int changed = 0;
+    for (const char *p = s;;) {
+        const char *dot = strstr(p, " \xc2\xb7 "), *end = dot ? dot : p + strlen(p);
+        while (end > p && end[-1] == ' ') end--;
+        char in[256], out[512];
+        size_t pn = (size_t)(end - p);
+        if (pn >= sizeof in) return s;
+        memcpy(in, p, pn);
+        in[pn] = 0;
+        const char *part = tr_part(in, out, sizeof out, 1);
+        changed |= part != in;
+        const char *next = dot ? dot + 3 : end;
+        while (dot && *next == ' ') next++;
+        size_t tn = strlen(part), sn = (size_t)(next - end);
+        if (o + tn + sn >= n) return s;
+        memcpy(buf + o, part, tn);
+        memcpy(buf + o + tn, end, sn);
+        o += tn + sn;
+        if (!dot) break;
+        p = next;
+    }
+    buf[o] = 0;
+    return changed ? buf : s;
+}
+
+/* the same, kept until the next screen call starts */
+static const char *tr_keep(const char *s) {
+    if (!g_lang || !s) return s;
+    char *buf = g_tr_arena + g_tr_used;
+    const char *t = tr(s, buf, sizeof g_tr_arena - g_tr_used);
+    if (t == buf) g_tr_used += strlen(buf) + 1;
+    return t;
+}
+
+/* a screen call starts: 1 if its texts are to be translated (it is not inside another) */
+static int tr_enter(void) {
+    if (g_tr_depth++) return 0;
+    g_tr_used = 0;
+    return g_lang;
+}
+
 int ui_fonts_load(tg_ui *ui, const char *dir) {
+    lang_load();
     for (int i = 0; i < TG_FONT_COUNT; i++) {
         char p[512];
         snprintf(p, sizeof p, "%s/%s", dir, FONT_FILES[i]);
@@ -327,6 +502,8 @@ int tg_ui_line_height(tg_ui *ui, int font) {
 
 int tg_ui_text_width(tg_ui *ui, int font, const char *s) {
     if (font < 0 || font >= TG_FONT_COUNT || !s) return 0;
+    char thai[512];
+    if (!g_tr_depth) s = tr(s, thai, sizeof thai);   /* an app's own text */
     int w = 0;
     glyph_t g;
     thai_state st = { 0, 0 };
@@ -336,6 +513,8 @@ int tg_ui_text_width(tg_ui *ui, int font, const char *s) {
 
 int tg_ui_text(tg_ui *ui, int font, int x, int y, const char *s, uint32_t argb) {
     if (font < 0 || font >= TG_FONT_COUNT || !s) return 0;
+    char thai[512];
+    if (!g_tr_depth) s = tr(s, thai, sizeof thai);   /* an app's own text */
     const ui_font *f = &ui->font[font];
     int pen = x;
     glyph_t g;
@@ -432,7 +611,15 @@ static void brand_mark(tg_ui *ui, int x, int y, int size) {
 #define C_CARD       0xff0b1315u
 #define C_CARD_EDGE  0xff1e3f3du
 
+static void message_draw(tg_ui *ui, const char *title, const char *text);
+
 void tg_ui_message(tg_ui *ui, const char *title, const char *text) {
+    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); }
+    message_draw(ui, title, text);
+    g_tr_depth--;
+}
+
+static void message_draw(tg_ui *ui, const char *title, const char *text) {
     ui_state_message(ui, title, text);
     if (ui->popup) {
         memset(ui->px, 0, (size_t)TG_UI_W * TG_UI_H * 4);
@@ -463,8 +650,11 @@ static int toggle(tg_ui *ui, int x_end, int y, int on) {
         tg_ui_rect(ui, x + 6, y + 6, 36, 36, 18, C_MUTED);
     }
     /* the words right-aligned on the wider one, so every row's switch and word line up */
-    int ww = tg_ui_text_width(ui, TG_FONT_STRONG, "OFF");
-    const char *w = on ? "ON" : "OFF";
+    char thai[2][64];
+    const char *won = tr("ON", thai[0], sizeof thai[0]), *woff = tr("OFF", thai[1], sizeof thai[1]);
+    int ww = tg_ui_text_width(ui, TG_FONT_STRONG, woff), wo = tg_ui_text_width(ui, TG_FONT_STRONG, won);
+    if (wo > ww) ww = wo;
+    const char *w = on ? won : woff;
     int lh = tg_ui_line_height(ui, TG_FONT_STRONG);
     tg_ui_text(ui, TG_FONT_STRONG, x - 20 - tg_ui_text_width(ui, TG_FONT_STRONG, w), y + (SWITCH_H - lh) / 2 + 2, w,
                on ? C_ACCENT : C_MUTED);
@@ -929,6 +1119,9 @@ static void hint_line(tg_ui *ui, int x, int y, int width, const char *line) {
         if (len >= (int)sizeof part) len = sizeof part - 1;
         memcpy(part, p, (size_t)len);
         part[len] = 0;
+        char thai[256];
+        const char *shown = tr(part, thai, sizeof thai);   /* "OK  open": the key's name stays */
+        if (shown != part) snprintf(part, sizeof part, "%s", shown);
         char *label = part;
         int dirs[4], ndirs = 0;
         const char *key = NULL;
@@ -1013,7 +1206,51 @@ static void pane_text(const tg_ui_screen *s) {
 }
 #endif
 
+static void pane_draw(tg_ui *ui, const tg_ui_screen *s);
+
 void tg_ui_pane(tg_ui *ui, const tg_ui_screen *s) {
+    tg_ui_screen t = *s;
+    tg_ui_item *items = NULL;
+    tg_ui_tab *tabs = NULL;
+    tg_ui_line live[2];
+    if (tr_enter()) {
+        t.head.title = tr_keep(s->head.title);
+        t.head.note = tr_keep(s->head.note);
+        t.head.status = tr_keep(s->head.status);
+        if (s->n > 0 && s->items && (items = malloc((size_t)s->n * sizeof *items))) {
+            for (int i = 0; i < s->n; i++) {
+                items[i] = s->items[i];
+                items[i].label = tr_keep(items[i].label);
+                items[i].detail = tr_keep(items[i].detail);
+                items[i].value = tr_keep(items[i].value);
+                items[i].tag = tr_keep(items[i].tag);
+            }
+            t.items = items;
+        }
+        if (s->ntabs > 0 && s->tabs && (tabs = malloc((size_t)s->ntabs * sizeof *tabs))) {
+            for (int i = 0; i < s->ntabs; i++) {
+                tabs[i] = s->tabs[i];
+                tabs[i].label = tr_keep(tabs[i].label);
+                tabs[i].value = tr_keep(tabs[i].value);
+            }
+            t.tabs = tabs;
+        }
+        if (s->live && s->nlive > 0 && s->nlive <= 2) {
+            for (int i = 0; i < s->nlive; i++) {
+                live[i] = s->live[i];
+                live[i].label = tr_keep(live[i].label);
+                live[i].value = tr_keep(live[i].value);
+            }
+            t.live = live;
+        }
+    }
+    pane_draw(ui, &t);
+    g_tr_depth--;
+    free(items);
+    free(tabs);
+}
+
+static void pane_draw(tg_ui *ui, const tg_ui_screen *s) {
     pb c = cbox(ui);
     ui_state_pane(ui, s);
 #ifdef TG_HOST
@@ -1102,8 +1339,10 @@ void tg_ui_pane(tg_ui *ui, const tg_ui_screen *s) {
         i++;
     }
     if (more) {
-        char m[32];
+        char m[32], thai[64];
         snprintf(m, sizeof m, "···  %d more", more);
+        const char *shown = tr(m, thai, sizeof thai);
+        if (shown != m) snprintf(m, sizeof m, "%s", shown);
         tg_ui_text(ui, TG_FONT_SMALL, px + (pw - tg_ui_text_width(ui, TG_FONT_SMALL, m)) / 2, end + 6, m, C_ACCENT);
     }
     if (first > 0) tg_ui_text(ui, TG_FONT_SMALL, px + pw / 2, top - 28, "···", C_MUTED);
@@ -1145,21 +1384,28 @@ static void scrim(tg_ui *ui) {
     tg_ui_rect(ui, c.x, c.y, c.w, c.h, 40, C_SCRIM);
 }
 
-static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out[3][160], int *n) {
+/* a dialog line's bytes: Thai takes three a letter, and its marks take no width */
+#define WRAP_LINE 384
+
+static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out[3][WRAP_LINE], int *n) {
     int lines = 0;
     const char *p = text;
     while (p && *p && lines < 3) {
         int total = (int)strlen(p), take = total;
-        char buf[160];
-        if (take > 159) take = cluster_start(p, 159);
-        if (take <= 0) take = cluster_end(p, 0, total < 159 ? total : 159);
+        char buf[WRAP_LINE];
+        if (take > WRAP_LINE - 1) take = cluster_start(p, WRAP_LINE - 1);
+        if (take <= 0) take = cluster_end(p, 0, total < WRAP_LINE - 1 ? total : WRAP_LINE - 1);
+        int capped = take < total;   /* the buffer ended it, not the text: it breaks like a line too wide */
         for (;;) {
             memcpy(buf, p, (size_t)take);
             buf[take] = 0;
-            if (tg_ui_text_width(ui, font, buf) <= max_w) break;
+            int fits = tg_ui_text_width(ui, font, buf) <= max_w;
+            if (fits && !capped) break;
             /* the last space or zero-width space before the cut, else the cluster before it */
             int b = take - 1;
             while (b > 0 && !break_before(p, b)) b--;
+            if (b <= 0 && fits) break;
+            capped = 0;
             if (b <= 0) b = cluster_start(p, take - 1);
             if (b <= 0) { take = cluster_end(p, 0, take); memcpy(buf, p, (size_t)take); buf[take] = 0; break; }
             take = b;
@@ -1173,7 +1419,16 @@ static int wrap_lines(tg_ui *ui, int font, const char *text, int max_w, char out
     return lines;
 }
 
+static int dialog_run(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger);
+
 int tg_ui_dialog(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger) {
+    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); ok = tr_keep(ok); alt = tr_keep(alt); }
+    int r = dialog_run(ui, title, text, ok, alt, danger);
+    g_tr_depth--;
+    return r;
+}
+
+static int dialog_run(tg_ui *ui, const char *title, const char *text, const char *ok, const char *alt, int danger) {
     pb c = cbox(ui);
     int w = 720, h = 410, x = c.x + (c.w - w) / 2, y = c.y + (c.h - h) / 2;
     pb box = { x, y, w, h };
@@ -1189,14 +1444,15 @@ int tg_ui_dialog(tg_ui *ui, const char *title, const char *text, const char *ok,
         tg_ui_outline(ui, x, y, w, h, 32, 2, danger ? 0x99ff6b6bu : C_CARD_EDGE);
         tg_ui_text(ui, TG_FONT_STRONG, x + 40, y + 30, title, C_TEXT);
         if (text) {
-            char lines[3][160];
+            char lines[3][WRAP_LINE];
             int nl = 0;
             wrap_lines(ui, TG_FONT_BODY, text, w - 80, lines, &nl);
             for (int i = 0; i < nl; i++) tg_ui_text(ui, TG_FONT_BODY, x + 40, y + 92 + i * 48, lines[i], C_MUTED);
         }
         int bw = (w - 3 * 28) / 2, by = y + h - 40 - 84, bh = 84;
         int bxx[2] = { x + 28, x + 28 + bw + 28 };
-        const char *labels[2] = { ok, alt ? alt : "Cancel" };
+        char thai[64];
+        const char *labels[2] = { ok, alt ? alt : tr("Cancel", thai, sizeof thai) };
         for (int i = 0; i < 2; i++) {
             int sel = i == focus;
             uint32_t fill = i == 0 ? (danger ? C_DANGER : C_ACCENT) : 0;
@@ -1276,7 +1532,16 @@ static void detail_text(const char *title, const char *text, const int *start, c
 }
 #endif
 
+static int detail_run(tg_ui *ui, const char *title, const char *text, int level);
+
 int tg_ui_detail(tg_ui *ui, const char *title, const char *text, int level) {
+    if (tr_enter()) { title = tr_keep(title); text = tr_keep(text); }
+    int r = detail_run(ui, title, text, level);
+    g_tr_depth--;
+    return r;
+}
+
+static int detail_run(tg_ui *ui, const char *title, const char *text, int level) {
     pb c = cbox(ui);
     int w = 1040, h = 640, x = c.x + (c.w - w) / 2, y = c.y + (c.h - h) / 2;
     int pad = 40, top = y + 110, hint_y = y + h - 40 - 37;
@@ -1326,7 +1591,24 @@ int tg_ui_detail(tg_ui *ui, const char *title, const char *text, int level) {
     }
 }
 
+static int dropdown_run(tg_ui *ui, const char *title, const char *const *options, int n, int current);
+
 int tg_ui_dropdown(tg_ui *ui, const char *title, const char *const *options, int n, int current) {
+    const char **thai = NULL;
+    if (tr_enter()) {
+        title = tr_keep(title);
+        if (n > 0 && options && (thai = malloc((size_t)n * sizeof *thai))) {
+            for (int i = 0; i < n; i++) thai[i] = tr_keep(options[i]);
+            options = thai;
+        }
+    }
+    int r = dropdown_run(ui, title, options, n, current);
+    g_tr_depth--;
+    free(thai);
+    return r;
+}
+
+static int dropdown_run(tg_ui *ui, const char *title, const char *const *options, int n, int current) {
     pb c = cbox(ui);
     if (n <= 0) return -1;
     int vis = n > 8 ? 8 : n;
