@@ -82,3 +82,19 @@ signal_db -52 ถึง -54, ring lost 0, pauses 0, restarts 0; viewer ไม่
 บน PC (`C:\Users\thani\tzmod-iq\good_R8_60s.iqp`, นอก repo, 1,846,820,864 bytes, SHA-256 `f4706067252e5b99d779a1481b5297fe1c4c9cbeb57160435b566f015bfd95e4`):
 112,721 frames ครบ, IQ8_MRC4 ทั้งหมด, n=8176, เลขลำดับต่อเนื่อง, 921,606,896 samples = 60.000 s, lost 0 — CONFIRMED; สำเนาบนการ์ดลบแล้ว
 NOT RUN: เล่นไฟล์ผ่านโค้ดถอดสัญญาณบน PC (ยังไม่มี harness), การวัดความหน่วง
+
+## ตัวเล่นซ้ำบน PC `mods/analog/test/iqreplay.c` — ค่าตั้งต้นจาก `good_R8_60s.iqp` (2026-12-15)
+ไม่ใช่ `analog_view`: ขั้น frame → field ของ view.c ถูกเขียนใหม่แบบ thread เดียว บน `iqlp.c`, `offset.c`, `antenna.h`, `video.h`,
+`fm_cvbs_demod.c` ของ viewer เอง build: w64devkit gcc `-O3 -DCVBS_OUT_YUV -std=gnu11 -Wall -Wextra` ไม่มี warning (Windows; Linux NOT RUN)
+
+| ค่าตั้ง | fields | clear | noise | on_time | picture hash | งาน CPU (เครื่อง Owner, 1 thread) |
+|---|---|---|---|---|---|---|
+| ค่าเริ่มต้น (channel_filter 1, click 2, steady 1, flywheel 1) | 3596 | 3596 (100%) | 0.036% | 98.62% | `6ababc5f23798054` | phase 15.8-15.9, offset 1.0, decode 42.6-42.8 ns/sample; 54.8-55.0 s ต่อสัญญาณ 60 s |
+| channel_filter 0 | 3596 | 3596 (100%) | 0.046% | 98.60% | `b29d1d2370ae5ede` | phase 4.4, offset 1.0, decode 43.7 ns/sample; 45.3 s |
+
+- รันค่าเริ่มต้น 2 ครั้ง: hash และตัวเลขภาพเท่ากันทุกตัว (deterministic) — CONFIRMED
+- ตรงกับแว่นขณะอัด (radio.log: 59.9-60.0 fields/s, synced 100%, noise 0.0%): 3596 fields / 60 s = 59.93 — สอดคล้อง
+- field ที่ 200 เขียนเป็นภาพ (`-d 200`) แล้วเปิดดู: เป็นภาพกล้องจริงพร้อม OSD อ่านได้ (NTSC 640x240) — CONFIRMED ด้วยตา; ไฟล์ภาพเก็บนอก repo
+  (เป็นภาพในห้องของ Owner)
+- เวลาเป็นของ PC เครื่องนี้ ไม่ใช่ของแว่น และไม่ใช่ความหน่วง; ใช้เทียบสัดส่วนเท่านั้น: ตัวถอด (decode) ~72%, ตัวกรองช่อง+phase ~27%, offset ~2%
+- NOT RUN: เทียบ hash กับ `analog_view -r` ของ upstream (build บน Windows ไม่ได้), รูปแบบ IQ8X4/PH8X2, ไฟล์สัญญาณอ่อน

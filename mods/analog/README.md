@@ -290,6 +290,17 @@ The request is taken away when the picture starts, so one request gives one file
   frame left out, every frame in order. Not tried yet: a recording of a signal, one longer than 5 s, and what it
   costs the picture.
 
+On a PC, [test/iqreplay.c](test/iqreplay.c) plays such a file through the reception code as fast as it goes and prints,
+second by second and in all, the fields, how many were clear, the noise and the lines on time, a hash of every
+field's luma (the same file and settings give the same hash, so a change that alters the picture shows), and what the
+steps cost on that machine. `-d <field> -o out.pgm` writes one field as a picture. It is not `analog_view`: the steps
+from a frame to a field are written again there in one thread, over the viewer's own `iqlp.c`, `offset.c` and
+`fm_cvbs_demod.c`; its times are the PC's and say nothing about the goggles' latency.
+
+```sh
+cc -O3 -DCVBS_OUT_YUV -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && ./iqreplay file.iqp
+```
+
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
 payload's length from the format now.
 
