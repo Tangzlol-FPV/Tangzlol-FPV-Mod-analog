@@ -51,3 +51,11 @@
 - 2026-12-16: Owner เลือกแก้ข้อความ (รอบ 4 MAJOR-2) → push และ deploy รุ่น `661c923`: ท้ายหน้าบอกว่าโดเมนใช้ Cloudflare Web Analytics
   - ตรวจด้วย curl: `/`, `/app/`, `/about/`, `/mod/local/analog`, bundle = 200; รุ่น `0.5.0-dev-661c923`; bundle sha256 ตรงกับที่ build;
     `usb=(self)`; เว็บหลัก `/th` = 200. ยังไม่ได้เปิดดูรุ่นนี้ใน browser จริง และยังไม่ได้ทดสอบติดตั้งจากเว็บจริงบนแว่น
+- 2026-12-16: Owner สั่ง push และ deploy เว็บสองภาษา (ไทย + อังกฤษที่ `/en/`), build จาก `162d824` ด้วย `host/web/build-tangzlol.sh`
+  (Antigravity Phase 4 รอบ 5 CONDITIONAL PASS บน `20bc383` → รอบ 6 PASS บน `a58af71`; `162d824` เพิ่มเฉพาะเอกสารหลักฐาน)
+  - ตรวจด้วย curl: `/`, `/app/`, `/about/`, `/mods/`, `/mod/local/analog` และชุดเดียวกันใต้ `/en/`, service worker ทั้งสอง, bundle = 200;
+    `/en/app/` มี `Permissions-Policy: usb=(self)`; รุ่น `0.5.0-dev-162d824`; bundle ของสองฉบับ sha256 เท่ากันและตรงกับที่ build; เว็บหลัก `/th` = 200
+    (หน้าแรกฉบับไทยยังตอบรุ่นเก่าอยู่ราวครึ่งนาทีหลัง deploy แล้วจึงเป็นรุ่นใหม่)
+  - Chrome จริง: จาก `/app/` กดปุ่ม English ไป `/en/app/` ได้, `lang="en"`, service worker ของ `/en/` คุมหน้า, WebUSB อนุญาต,
+    ไม่มีแถบแจ้งอัปเดตผิด, ไม่มี error ใน console
+  - ยังไม่ได้ทดสอบ: ฉบับอังกฤษกับแว่นจริง, การกดสลับภาษาขณะต่อแว่น/กำลังติดตั้ง, การติดตั้งจากเว็บจริงบนแว่น
