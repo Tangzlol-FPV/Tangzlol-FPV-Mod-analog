@@ -107,7 +107,7 @@ static uint32_t utf8_next(const char **s) {
 /* ---- Thai (Tangzlol-FPV Mod analog) --------------------------------------
  * The atlases hold Thai and, at private code points, the positional forms of its marks (font/gen_font.py,
  * THAI_PUA there): a tone mark raised over an upper vowel or the circle of SARA AM, the upper marks moved
- * left of the ascender of PO PLA, FO DI, FO FAN and LO CHULA, the lower vowels moved under the descender of
+ * left of the ascender of PO PLA, FO FA, FO FAN and LO CHULA, the lower vowels moved under the descender of
  * DO CHADA and TO PATAK, and YO YING and THO THAN without the part below the baseline over a lower vowel.
  * thai_next() reads one code point and gives the one to draw; the marks have no advance, so text is still
  * measured and drawn one code point after another. Zero-width spaces (U+200B, where Thai text may break)
@@ -181,6 +181,7 @@ static uint32_t cp_before(const char *text, int at) {
 /* a cut may not fall before text[at]: inside a UTF-8 sequence, before a mark or a following vowel, or after
  * a leading vowel */
 static int joined_before(const char *text, int at) {
+    if (at <= 0) return 0;
     if (((unsigned char)text[at] & 0xc0) == 0x80) return 1;
     return thai_follows(peek_cp(text + at)) || thai_leads(cp_before(text, at));
 }
@@ -196,13 +197,21 @@ static int zwsp_at(const char *text, int at) {
     return (unsigned char)text[at] == 0xe2 && (unsigned char)text[at + 1] == 0x80 && (unsigned char)text[at + 2] == 0x8b ? 3 : 0;
 }
 
-/* the end of the cluster that starts at text[at] (its code point and what joined_before keeps with it), at most len */
+/* the end of the cluster that starts at text[at] (its code point and what joined_before keeps with it), at most
+ * len: a cluster longer than that ends at the last whole code point that fits, so no UTF-8 sequence is split
+ * (only a first code point that itself passes len is) */
 static int cluster_end(const char *text, int at, int len) {
     const char *p = text + at;
     utf8_next(&p);
-    while ((int)(p - text) < len && joined_before(text, (int)(p - text))) utf8_next(&p);
-    int end = (int)(p - text);
-    return end < len ? end : len;
+    if ((int)(p - text) >= len) return len;
+    while (joined_before(text, (int)(p - text))) {
+        const char *q = p;
+        utf8_next(&q);
+        if ((int)(q - text) > len) break;
+        p = q;
+        if ((int)(p - text) == len) break;
+    }
+    return (int)(p - text);
 }
 
 /* a line may break before text[at]: at a space, or right after a zero-width space */
@@ -1235,7 +1244,7 @@ static int fit_bytes(tg_ui *ui, int font, const char *text, int len, int max_w) 
         else break;   /* the next cut after lo is past hi and does not fit */
     }
     if (lo) return lo;
-    return cluster_end(text, 0, len);
+    return cluster_end(text, 0, len < 255 ? len : 255);   /* the caller's line buffer holds 255 bytes */
 }
 
 /* All of text, wrapped at spaces where it can and anywhere where it cannot; start[i] and len[i] are

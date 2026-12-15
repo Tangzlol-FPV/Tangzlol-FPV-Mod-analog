@@ -29,6 +29,7 @@ const run = (...cmds: string[]) => {
   return out.slice(1, 1 + cmds.length);
 };
 const one = (cmd: string) => run(cmd)[0];
+const lines = (s: string) => s.split("|");
 const hex = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).join(" ");
 
 const ZWSP = "​";
@@ -95,7 +96,6 @@ test("marks and zero-width spaces take no width; Latin is unchanged", () => {
 });
 
 test("Thai breaks at zero-width spaces and spaces, never inside a cluster", () => {
-  const lines = (s: string) => s.split("|");
   // a zero-width space is where a line may break (it stays, invisible, at the end of the line)
   assert.deepEqual(lines(one(`wrap 0 200 กดค้นหา${ZWSP}เพื่อเปลี่ยนช่อง`)), [`กดค้นหา${ZWSP}`, "เพื่อเปลี่ยนช่อง"]);
   // too narrow for a word: cut, but not before a mark or a following vowel, nor after a leading vowel
@@ -120,7 +120,18 @@ test("Thai breaks at zero-width spaces and spaces, never inside a cluster", () =
 
 test("cuts land on a cluster's start", () => {
   // กี่ is 9 bytes: no cut inside it
-  assert.deepEqual(run("cut 5 กี่", "cut 8 กี่", "cut 9 กี่ก", "cut 3 เก", "cut 3 กา", "cut 3 ab"), ["0", "0", "9", "0", "0", "3"]);
+  assert.deepEqual(run("cut 5 กี่", "cut 8 กี่", "cut 9 กี่ก", "cut 3 เก", "cut 3 กา", "cut 2 ab", "cut 9 ab"), ["0", "0", "9", "0", "0", "2", "2"]);
+});
+
+test("a cluster longer than a line buffer is cut between code points, and nothing is lost", () => {
+  const long = "a" + "\u0e48".repeat(100);   // 301 bytes, one cluster
+  const dialog = lines(one(`wrap3 0 500 ${long}`)), detail = lines(one(`wrap 0 500 ${long}`));
+  for (const l of [...dialog, ...detail]) {
+    assert.ok(!l.includes("\ufffd"), "a UTF-8 sequence was split");
+    assert.ok(Buffer.byteLength(l) <= 255);
+  }
+  assert.equal(detail.join(""), long);
+  assert.ok(long.startsWith(dialog.join("")) && dialog.length >= 2);
 });
 
 test("an ellipsis cut fits its box", () => {

@@ -15,7 +15,7 @@
 # that its consonant stands as tall as the Latin x and set on the Latin baseline. The goggles have no
 # shaping engine, so the positional forms Thai needs are extra entries at private code points (THAI_PUA,
 # the same numbers as in draw.c). They share the bitmap of the plain glyph and differ only in place
-# (NOTAIL also in height: the rows below the baseline are left out). draw.c chooses them (thai_shape).
+# (NOTAIL also in height: the rows below the baseline are left out). draw.c chooses them (thai_next).
 # The Latin entries of the existing atlases are kept as they are (another Pillow renders a few a pixel
 # off); `gen_font.py --latin` renders them again. After taking upstream's atlases, run this to add Thai.
 import struct
@@ -81,16 +81,24 @@ def kept_latin(path: Path):
     b = path.read_bytes()
     if b[:4] != b"TGF1":
         return None
-    count = struct.unpack_from("<H", b, 10)[0]
+    if len(b) < 16:
+        raise SystemExit(f"{path.name}: not a whole atlas ({len(b)} bytes); restore it or run with --latin")
+    line_h, ascent, count = struct.unpack_from("<HHH", b, 6)
     base = 16 + count * 20
+    if base > len(b):
+        raise SystemExit(f"{path.name}: its table of {count} glyphs passes the file's end; restore it or run with --latin")
     table, data = [], bytearray()
     for i in range(count):
         cp, w, h, xo, yo, adv, _, off = struct.unpack_from("<IHHhhHHI", b, 16 + i * 20)
         if is_ours(cp):
             continue
+        if base + off + w * h > len(b):
+            raise SystemExit(f"{path.name}: glyph U+{cp:04X} passes the file's end; restore it or run with --latin")
         table.append((cp, w, h, xo, yo, adv, len(data)))
         data += b[base + off:base + off + w * h]
-    return table, data
+    if not table:
+        return None   # nothing to keep: render the Latin too
+    return table, data, line_h, ascent
 
 
 def build(face: str, px: int, keep=None) -> bytes:
@@ -100,9 +108,10 @@ def build(face: str, px: int, keep=None) -> bytes:
         font.set_variation_by_name(instance)
     ascent, descent = font.getmetrics()
     if keep:
-        table, data = keep[0], keep[1]
+        # the kept glyphs sit on the kept atlas's own baseline and line height, whatever this Pillow measures
+        table, data, line_h, ascent = keep
         table += thai(font, ascent, THAI_FACES[face], px, data)
-        head = b"TGF1" + struct.pack("<HHHHI", px, ascent + descent + px // 6, ascent, len(table), 0)
+        head = b"TGF1" + struct.pack("<HHHHI", px, line_h, ascent, len(table), 0)
         tab = b"".join(struct.pack("<IHHhhHHI", *e[:6], 0, e[6]) for e in table)
         return head + tab + bytes(data)
     table, data = [], bytearray()

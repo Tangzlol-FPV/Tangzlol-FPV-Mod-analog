@@ -111,7 +111,8 @@ int main(void) {
         } else if (!strncmp(line, "width ", 6) && sscanf(line, "width %d %n", &font, &off) == 1 && off) {
             printf("%d\n", tg_ui_text_width(&ui, font, line + off));
         } else if (!strncmp(line, "cut ", 4) && sscanf(line, "cut %d %n", &a, &off) == 1 && off) {
-            printf("%d\n", cluster_start(line + off, a));
+            int n = (int)strlen(line + off);
+            printf("%d\n", cluster_start(line + off, a < 0 ? 0 : a > n ? n : a));
         } else if (!strncmp(line, "wrap3 ", 6) && sscanf(line, "wrap3 %d %d %n", &font, &a, &off) == 2 && off) {
             char out[3][160];
             int nl = 0;
