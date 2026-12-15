@@ -29,7 +29,7 @@
   {#if app.disconnected && !connecting && !app.needClick}
     <div class="note info" role="status">
       <Icon name="unlink" />
-      <strong>Disconnected</strong>
+      <strong>ตัดการเชื่อมต่อแล้ว</strong>
       <span>หน้านี้ปล่อยการเชื่อมต่อ USB แล้วเท่านั้น ไม่มีอะไรบนแว่นเปลี่ยน: mod การเริ่มตอนเปิดเครื่อง และการตั้งค่าทั้งหมดยังเหมือนเดิม
         โปรแกรมอื่น (adb, ./tg, eyepiece-pc) ใช้การเชื่อมต่อได้แล้ว เชื่อมต่อใหม่ได้ทุกเมื่อ</span>
     </div>
@@ -93,7 +93,7 @@ sudo udevadm control --reload</pre>
   {/if}
 
   {#if app.lines.length && (app.needClick || app.error)}
-    <details><summary>Details</summary><pre class="log">{app.lines.join("\n")}</pre></details>
+    <details><summary>รายละเอียด</summary><pre class="log">{app.lines.join("\n")}</pre></details>
   {/if}
 </div>
 

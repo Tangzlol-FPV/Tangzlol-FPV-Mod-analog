@@ -14,7 +14,7 @@
 </script>
 
 {#if options.length}
-  <label class="version"><span class="head">Version {@render note?.()}</span>
+  <label class="version"><span class="head">รุ่น {@render note?.()}</span>
     <select {value} onchange={(event) => onchange?.(event.currentTarget.value)} {disabled}>
       {#each options as option (option.value)}
         <option value={option.value} disabled={option.disabled}>{option.label}</option>

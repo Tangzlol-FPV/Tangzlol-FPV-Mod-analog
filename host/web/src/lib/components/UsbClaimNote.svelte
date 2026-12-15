@@ -12,21 +12,21 @@
 
 <div class="note bad" role="alert" bind:this={note}>
   <Icon name="alert" />
-  <strong>Could not access the goggles over USB</strong>
+  <strong>เข้าถึงแว่นผ่าน USB ไม่ได้</strong>
   {#if app.claimError}<span class="small muted">{app.claimError}</span>{/if}
   <ul class="claim-list small">
     {#if !mobile}
-      <li><strong>Windows:</strong> Interface 4 needs the <b>WinUSB</b> driver. Open <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">Zadig</a>,
-        <b>Options → List All Devices</b>, select <b>BULK Interface (Interface 4)</b> (<code>2CA3 0020 04</code>), choose <b>WinUSB</b>, click <b>Replace Driver</b>, then replug.
-        Also close DJI Assistant, any running <code>adb</code> (<code>adb kill-server</code>), or another tab using the goggles.</li>
-      <li><strong>Linux:</strong> Run these two commands, then replug the goggles:
+      <li><strong>Windows:</strong> Interface 4 ต้องใช้ driver <b>WinUSB</b> เปิด <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">Zadig</a>
+        ไปที่ <b>Options → List All Devices</b> เลือก <b>BULK Interface (Interface 4)</b> (<code>2CA3 0020 04</code>) เลือก <b>WinUSB</b> กด <b>Replace Driver</b> แล้วถอดและเสียบแว่นใหม่
+        และปิด DJI Assistant, <code>adb</code> ที่ค้างอยู่ (<code>adb kill-server</code>) หรือแท็บอื่นที่ใช้แว่นอยู่ด้วย</li>
+      <li><strong>Linux:</strong> รันสองคำสั่งนี้ แล้วถอดและเสียบแว่นใหม่:
         <pre class="cmd">echo 'SUBSYSTEM=="usb", ATTR&#123;idVendor&#125;=="2ca3", MODE="0660", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/51-dji-goggles.rules
 sudo udevadm control --reload</pre></li>
     {:else}
-      <li>Another app on this phone may be holding the USB connection, or USB access was denied. Unplug and replug the goggles and try again.</li>
+      <li>อาจมีแอปอื่นบนโทรศัพท์เครื่องนี้ใช้การเชื่อมต่อ USB อยู่ หรือการเข้าถึง USB ถูกปฏิเสธ ถอดแล้วเสียบแว่นใหม่ แล้วลองอีกครั้ง</li>
     {/if}
   </ul>
-  <div><button class="link" onclick={() => (app.claimError = null)}>Dismiss</button></div>
+  <div><button class="link" onclick={() => (app.claimError = null)}>ปิดข้อความ</button></div>
 </div>
 
 <style>

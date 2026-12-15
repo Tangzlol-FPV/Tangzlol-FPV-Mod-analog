@@ -29,12 +29,12 @@ export async function loadModDetails(target: ModDetailsTarget, deps: {
   if (target.kind === "remote") {
     const mods = await deps.listKnownMods();
     const releases = mods.filter((item) => item.source.url === target.source && (!target.id || item.id === target.id));
-    if (!releases.length) throw new Error("This repository is not in the marketplace catalog.");
+    if (!releases.length) throw new Error("repository นี้ไม่อยู่ในคลัง mod");
     const compatible = compatibleReleases(releases, deps.platform, deps.firmware, true, deps.currentBundle()?.meta.sdk ?? device.sdk);
     const matches = (item: KnownMod) => (!target.tag || item.tag === target.tag) &&
       (!target.sha256 || item.sha256 === target.sha256);
     const mod = compatible.find(matches) ?? (target.tag || target.sha256 ? releases.find(matches) : undefined);
-    if (!mod) throw new Error(target.tag ? "This release is not in the marketplace catalog." : "No compatible release is available.");
+    if (!mod) throw new Error(target.tag ? "รุ่นนี้ไม่อยู่ในคลัง mod" : "ไม่มีรุ่นที่ใช้กับแว่นนี้ได้");
     const snapshot = await deps.installedSnapshot().catch(() => null);
     const installedVariants = (snapshot?.mods ?? []).flatMap((item) => item.id === mod.id && item.release?.identity.source === mod.source.url
       ? [modVariantKey(item.release.identity)] : []);
@@ -46,18 +46,18 @@ export async function loadModDetails(target: ModDetailsTarget, deps: {
   }
   if (target.kind === "local") {
     const local = deps.locals.find((item) => item.directory === target.directory);
-    if (!local) throw new Error("This local checkout is not available on this server.");
+    if (!local) throw new Error("โค้ดในเครื่องชุดนี้ไม่มีบนเซิร์ฟเวอร์นี้");
     const bundle = await deps.loadBundle();
     const mod = bundle.meta.mods.find((item) => item.manifest.id === local.id);
-    if (!mod) throw new Error("Local mod details are missing from the current bundle.");
+    if (!mod) throw new Error("ไม่พบรายละเอียดของ mod ในเครื่องใน bundle ปัจจุบัน");
     return { manifest: mod.manifest, origin: "Local checkout" };
   }
   const snapshot = await deps.installedSnapshot();
   const mod = snapshot?.mods.find((item) => item.id === target.id);
-  if (!mod) throw new Error("This mod is not installed on the connected goggles.");
+  if (!mod) throw new Error("mod นี้ไม่ได้ติดตั้งอยู่บนแว่นที่เชื่อมต่อ");
   const fallback = deps.currentBundle()?.meta.mods.find((item) => item.manifest.id === mod.id && item.manifest.version === mod.version)?.manifest;
   const manifest = mod.release?.manifest ?? mod.local?.meta.manifest ?? fallback;
-  if (!manifest) throw new Error("No metadata is available for this installed mod.");
+  if (!manifest) throw new Error("ไม่มีข้อมูลของ mod ที่ติดตั้งอยู่ตัวนี้");
   return { manifest, origin: "Installed", ...(mod.release ? {
     source: modSource(mod.release.identity.source), tag: mod.release.identity.tag, digest: mod.release.identity.sha256,
   } : {}) };
@@ -67,12 +67,12 @@ export async function loadModDetails(target: ModDetailsTarget, deps: {
 function checkTarget(target: ModDetailsTarget): void {
   if (target.kind === "remote") {
     const parsed = modSource(target.source);
-    if (parsed.url !== target.source || parsed.owner.includes("/")) throw new Error("Invalid mod repository.");
-    if (target.tag !== undefined && !/^v?\d[0-9A-Za-z.+-]{0,63}$/.test(target.tag)) throw new Error("Invalid release tag.");
-    if (target.id !== undefined && !/^[a-z][a-z0-9_]{1,31}$/.test(target.id)) throw new Error("Invalid mod ID.");
-    if (target.sha256 !== undefined && !/^[0-9a-f]{64}$/.test(target.sha256)) throw new Error("Invalid archive digest.");
+    if (parsed.url !== target.source || parsed.owner.includes("/")) throw new Error("repository ของ mod ไม่ถูกต้อง");
+    if (target.tag !== undefined && !/^v?\d[0-9A-Za-z.+-]{0,63}$/.test(target.tag)) throw new Error("tag ของรุ่นไม่ถูกต้อง");
+    if (target.id !== undefined && !/^[a-z][a-z0-9_]{1,31}$/.test(target.id)) throw new Error("ID ของ mod ไม่ถูกต้อง");
+    if (target.sha256 !== undefined && !/^[0-9a-f]{64}$/.test(target.sha256)) throw new Error("SHA-256 ของไฟล์ไม่ถูกต้อง");
   } else if (target.kind === "local") {
     if (target.directory === "." || target.directory === ".." || /[\/\0]/.test(target.directory))
-      throw new Error("Invalid local mod directory.");
-  } else if (!/^[a-z][a-z0-9_]{1,31}$/.test(target.id)) throw new Error("Invalid mod ID.");
+      throw new Error("โฟลเดอร์ mod ในเครื่องไม่ถูกต้อง");
+  } else if (!/^[a-z][a-z0-9_]{1,31}$/.test(target.id)) throw new Error("ID ของ mod ไม่ถูกต้อง");
 }

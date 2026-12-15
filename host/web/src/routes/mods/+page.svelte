@@ -26,13 +26,13 @@
   });
 </script>
 
-<svelte:head><title>tinkerglass — mods</title></svelte:head>
+<svelte:head><title>TinkerGlass Mod Tangzlol_FPV — คลัง mod</title></svelte:head>
 
 <section class="wrap stack page">
-  <h1>Mods</h1>
+  <h1>คลัง mod</h1>
   {#if localError}<div>
-      <p role="alert">Local mod details: {localError}</p>
-      <button onclick={loadLocalMods}>Retry</button>
+      <p role="alert">รายละเอียด mod ในเครื่อง: {localError}</p>
+      <button onclick={loadLocalMods}>ลองอีกครั้ง</button>
     </div>{/if}
   <ModCatalog {locals} browseAllWhenDisconnected />
 </section>

@@ -11,18 +11,18 @@
     const m = info.memory;
     if (m) {
       const used = m.totalKb - m.availableKb;
-      out.push({ label: "RAM", used, total: m.totalKb, detail: `${formatKb(used)} of ${formatKb(m.totalKb)} in use` });
+      out.push({ label: "RAM", used, total: m.totalKb, detail: `ใช้อยู่ ${formatKb(used)} จาก ${formatKb(m.totalKb)}` });
     }
     const sd = sdCard(info.disks);
     for (const d of info.disks)
-      out.push({ label: d === sd ? "SD card" : d.mount, used: d.usedKb, total: d.totalKb, detail: `${formatKb(d.freeKb)} free of ${formatKb(d.totalKb)}` });
+      out.push({ label: d === sd ? "การ์ด SD" : d.mount, used: d.usedKb, total: d.totalKb, detail: `ว่าง ${formatKb(d.freeKb)} จาก ${formatKb(d.totalKb)}` });
     return out;
   });
 </script>
 
 {#if rows.length}
   <div class="card sys">
-    <h3>Memory and storage</h3>
+    <h3>หน่วยความจำและพื้นที่เก็บข้อมูล</h3>
     <div class="rows small">
       {#each rows as r (r.label)}
         {@const pct = Math.min(100, Math.round((r.used / r.total) * 100))}

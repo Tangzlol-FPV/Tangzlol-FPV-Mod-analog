@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { modText } from "#web/mod-th.ts";
   import type { Manifest } from "#core/mod/manifest.ts";
   import AuthorLinks from "./AuthorLinks.svelte";
   import type { ModSource } from "#core/mod/source.ts";
@@ -44,41 +45,41 @@
     <span class="mod-icon"><Icon name={icon} size={22} /></span>
     <div class="heading">
       <h3>{#if detailHref}<a href={detailHref} target={onselect ? "_blank" : undefined}
-        rel={onselect ? "noopener" : undefined} aria-label={onselect ? `${name} details (opens in a new tab)` : undefined}>{name}</a>{:else}{name}{/if}</h3>
-      {#if manifest?.authors?.length}<p class="byline">by <AuthorLinks authors={manifest.authors} /></p>{/if}
+        rel={onselect ? "noopener" : undefined} aria-label={onselect ? `รายละเอียดของ ${name} (เปิดในแท็บใหม่)` : undefined}>{name}</a>{:else}{name}{/if}</h3>
+      {#if manifest?.authors?.length}<p class="byline">โดย <AuthorLinks authors={manifest.authors} /></p>{/if}
     </div>
     {#if onselect}
       <label class="select">
         <input type="checkbox" checked={selected} onchange={onselect} disabled={disabled || (yanked !== undefined && !selected)}
-          aria-label={`Select ${local ? "local" : "remote"} ${name}${manifest ? "" : ` (${id})`}`} />
+          aria-label={`เลือก ${name}${manifest ? "" : ` (${id})`} ${local ? "จากเครื่องนี้" : "จากคลัง mod"}`} />
       </label>
     {/if}
   </div>
 
   {#if manifest}
-    <p class="summary">{manifest.summary}</p>
+    <p class="summary">{modText(manifest.summary)}</p>
     <div class="meta">
     <VersionSelect options={versions} value={versionValue} onchange={onversion} {disabled}>
-      {#snippet note()}{#if update}<span class="badge">{update.chosen ? `updating to ${update.version}` : `${update.version} available`}</span>{/if}{/snippet}
+      {#snippet note()}{#if update}<span class="badge">{update.chosen ? `จะอัปเดตเป็น ${update.version}` : `มีรุ่นใหม่ ${update.version}`}</span>{/if}{/snippet}
     </VersionSelect>
     <ModFacts {manifest} {source} {tag} {stars} {downloads} {attestations} {trust} />
     </div>
   {:else}
-    <p class="small muted">Mod details unavailable in the current bundle.</p>
+    <p class="small muted">ชุดไฟล์ที่ใช้อยู่ตอนนี้ไม่มีรายละเอียดของ mod นี้</p>
     {#if version}<div class="facts"><span class="fact">v{version}</span></div>{/if}
   {/if}
 
   {#if migration}
     <p class="migration" class:warn={migration !== "migrate"} role="status">
       <Icon name={migration === "migrate" ? "refresh" : "alert"} size={14} />
-      {migration === "migrate" ? "Will be migrated to this marketplace release"
-        : migration === "remove" ? "Will be removed"
-        : migration === "local-untrusted" ? "Installed locally — select a marketplace release to replace it, or uncheck to remove it"
-        : "Not in the marketplace: unselect it to remove it"}
+      {migration === "migrate" ? "จะถูกย้ายไปใช้รุ่นนี้จากคลัง mod"
+        : migration === "remove" ? "จะถูกลบออก"
+        : migration === "local-untrusted" ? "ติดตั้งจากเครื่องนี้ — เลือกรุ่นจากคลัง mod มาแทน หรือเอาติ๊กออกเพื่อลบ"
+        : "ไม่มีในคลัง mod: เอาติ๊กออกเพื่อลบ"}
     </p>
   {/if}
 
-  {#if yanked !== undefined}<p class="yanked" role="alert">Yanked{yanked ? `: ${yanked}` : ""}</p>{/if}
+  {#if yanked !== undefined}<p class="yanked" role="alert">รุ่นนี้ถูกถอนออกจากคลัง mod{yanked ? `: ${yanked}` : ""}</p>{/if}
 
   {@render children?.()}
 </article>

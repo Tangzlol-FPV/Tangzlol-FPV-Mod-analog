@@ -388,87 +388,87 @@
 </script>
 
 <p class="small muted">
-  Each mod lives in its own repository. Only mods from the {TRUST_POLICY.org} organization
-  or trusted by maintainers are shown by default.
+  mod แต่ละตัวอยู่ใน repository ของตัวเอง ปกติจะแสดงเฉพาะ mod จากองค์กร {TRUST_POLICY.org}
+  หรือ mod ที่ผู้ดูแลรับรองว่าเชื่อถือได้
 </p>
 {#if browseAllWhenDisconnected && !firmwareVersion}<p class="small muted">
-    Connect goggles to filter by firmware compatibility.
+    เชื่อมต่อแว่นเพื่อกรองเฉพาะ mod ที่ใช้กับ firmware ของแว่นได้
   </p>{/if}
 <div class="catalog-controls">
   <label>
-    Search mods
+    ค้นหา mod
     <input
       type="search"
       bind:value={query}
-      placeholder="Name, author, description…"
+      placeholder="ชื่อ ผู้สร้าง คำอธิบาย…"
     />
   </label>
   <MultiSelect
-    label="Source"
-    placeholder="All sources"
+    label="แหล่งที่มา"
+    placeholder="ทุกแหล่ง"
     bind:selected={origin}
     options={[
-      { value: "local", label: "Local" },
-      { value: "remote", label: "Remote" },
-      { value: "installed", label: "Installed" },
-      { value: "updates", label: "Update available" },
+      { value: "local", label: "ในเครื่อง" },
+      { value: "remote", label: "ออนไลน์" },
+      { value: "installed", label: "ติดตั้งแล้ว" },
+      { value: "updates", label: "มีรุ่นใหม่" },
     ]}
   />
   <MultiSelect
-    label="Stability"
-    placeholder="All mods"
+    label="ความเสถียร"
+    placeholder="mod ทั้งหมด"
     bind:selected={status}
     options={[
-      { value: "stable", label: "Stable" },
+      { value: "stable", label: "เสถียร" },
       { value: "alpha", label: "Alpha" },
       { value: "beta", label: "Beta" },
-      { value: "eol", label: "End of life" },
+      { value: "eol", label: "สิ้นสุดการดูแล" },
     ]}
   />
   <MultiSelect
-    label="Trust"
-    placeholder="Any"
+    label="ความน่าเชื่อถือ"
+    placeholder="ทั้งหมด"
     bind:selected={trust}
     options={[
-      { value: "provenance", label: "Built by GitHub Actions" },
-      { value: "org", label: "Built by tinkerglass" },
-      { value: "maintainer", label: "Trusted by maintainers" },
+      { value: "provenance", label: "สร้างโดย GitHub Actions" },
+      { value: "org", label: "สร้างโดย tinkerglass" },
+      { value: "maintainer", label: "ผู้ดูแลรับรองว่าเชื่อถือได้" },
     ]}
   />
   <label>
-    Sort by
+    เรียงตาม
     <select bind:value={sort}>
-      <option value="name">Name</option><option value="stars">
-        Stars
-      </option><option value="downloads">Downloads</option><option
+      <option value="name">ชื่อ</option><option value="stars">
+        ดาว
+      </option><option value="downloads">ยอดดาวน์โหลด</option><option
         value="attestations"
       >
-        Attestations
+        การรับรอง (attestation)
       </option>
-      <option value="author">Author</option>
+      <option value="author">ผู้สร้าง</option>
     </select>
   </label>
 </div>
 {#if error}<ErrorNote
-    title="Could not load the mods"
+    title="โหลดรายการ mod ไม่ได้"
     text={error}
     onretry={load}
   />
 {:else if loaded && !available.length}<p class="empty small muted" role="status">
-    No mods available.
+    ไม่มี mod ให้เลือก
   </p>
 {/if}
 {#if available.length}
   <div class="list-head">
     <div class="chips">
       <span class="chip" aria-live="polite">
-        <Icon name="filter" size={16} /> Showing {visible.length} of {available.length}
-        mods
+        <Icon name="filter" size={16} /> แสดง {visible.length} จาก {available.length}
+        mod
       </span>
       {#if selectedCount}<span class="chip accent">
           <Icon name="check" size={16} />
-          {selectedCount}
-          {selectedCount === 1 ? "mod" : "mods"} selected
+          เลือกแล้ว {selectedCount}
+          mod
         </span>{/if}
       {#if pendingUpdates.length}
         <button
@@ -477,14 +477,14 @@
           {disabled}
           onclick={() => pendingUpdates.forEach(chooseVersion)}
         >
-          <Icon name="download" size={16} /> Update all ({pendingUpdates.length})
+          <Icon name="download" size={16} /> อัปเดตทั้งหมด ({pendingUpdates.length})
         </button>
       {/if}
     </div>
     <div class="actions">
       {#if filtered}
         <button type="button" class="tool" onclick={resetFilters}>
-          <Icon name="refresh" size={16} /> Reset filters
+          <Icon name="refresh" size={16} /> ล้างตัวกรอง
         </button>
       {/if}
       {#if toggleable.length && !allSelected}
@@ -494,7 +494,7 @@
           {disabled}
           onclick={() => toggleAll(true)}
         >
-          <Icon name="checks" size={16} /> Select all
+          <Icon name="checks" size={16} /> เลือกทั้งหมด
         </button>
       {/if}
       {#if anySelected}
@@ -504,7 +504,7 @@
           {disabled}
           onclick={() => toggleAll(false)}
         >
-          <Icon name="close" size={16} /> Deselect all
+          <Icon name="close" size={16} /> ยกเลิกการเลือกทั้งหมด
         </button>
       {/if}
     </div>
@@ -514,10 +514,10 @@
     class="empty small muted"
     role="status"
   >
-    No mods match these filters.
+    ไม่มี mod ที่ตรงกับตัวกรองนี้
   </p>{/if}
 {#if visible.length}
-  <ul class="mods" aria-label="Available mods">
+  <ul class="mods" aria-label="mod ที่มีให้เลือก">
     {#each visible as item (item.kind === "local" ? `local:${item.mod.id}` : item.kind === "installed" ? `installed:${item.mod.id}` : `remote:${modSelectionKey(item.mod)}`)}
       <li>
         {#if item.kind === "local"}
@@ -612,21 +612,21 @@
           >
             {#if isSelected && !localSelected && selectedVariants[key] && selectedVariants[key] !== modVariantKey(item.mod)}
               <ErrorNote
-                title="Version unavailable"
-                text="Selected release variant is no longer available or compatible. Select another version."
+                title="รุ่นนี้ใช้ไม่ได้"
+                text="รุ่นที่เลือกไว้ไม่มีแล้วหรือใช้กับแว่นนี้ไม่ได้ เลือกรุ่นอื่น"
               />
               <button
                 type="button"
                 {disabled}
                 onclick={() => chooseVersion(item.mod)}
               >
-                <Icon name="refresh" size={16} /> Use {item.mod.tag}
+                <Icon name="refresh" size={16} /> ใช้ {item.mod.tag}
               </button>
             {/if}
             {#if onkeep && previous && updates.length && isSelected}
               <div class="update">
                 <p class="small">
-                  Update available: {updates[0].version} (installed: {previous.version})
+                  มีรุ่นใหม่: {updates[0].version} (ติดตั้งอยู่: {previous.version})
                 </p>
                 <div class="row">
                   <button
@@ -635,7 +635,7 @@
                     aria-pressed={!selectedVariants[key]}
                     onclick={() => onkeep?.(previous.id)}
                   >
-                    <Icon name="check" size={16} /> Keep {previous.version}
+                    <Icon name="check" size={16} /> ใช้ {previous.version} ต่อ
                   </button>
                   {#if updates.length === 1}
                     <button
@@ -645,11 +645,11 @@
                         modVariantKey(updates[0])}
                       onclick={() => chooseVersion(updates[0])}
                     >
-                      <Icon name="download" size={16} /> Install {updates[0]
+                      <Icon name="download" size={16} /> ติดตั้ง {updates[0]
                         .version}
                     </button>
                   {:else}
-                    <span class="small">Choose an update variant above.</span>
+                    <span class="small">เลือกรุ่นที่จะอัปเดตด้านบน</span>
                   {/if}
                 </div>
               </div>

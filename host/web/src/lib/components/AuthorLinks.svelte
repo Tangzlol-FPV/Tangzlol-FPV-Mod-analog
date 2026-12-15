@@ -7,12 +7,12 @@
   const fields: { key: "github" | "x" | "mastodon" | "discord" | "website"; icon: IconName; label: string }[] = [
     { key: "github", icon: "github", label: "GitHub" }, { key: "x", icon: "x", label: "X" },
     { key: "mastodon", icon: "mastodon", label: "Mastodon" }, { key: "discord", icon: "discord", label: "Discord" },
-    { key: "website", icon: "globe", label: "Website" },
+    { key: "website", icon: "globe", label: "เว็บไซต์" },
   ];
 </script>
 
 {#each authors as author, i}{i ? ", " : ""}{typeof author === "string" ? author : author.name}{#if typeof author !== "string"}
-    {#if author.email}<a class="author-link" href={`mailto:${author.email}`} aria-label={`${author.name}: email`} title="Email"><Icon name="mail" size={14} /></a>{/if}
+    {#if author.email}<a class="author-link" href={`mailto:${author.email}`} aria-label={`${author.name}: อีเมล`} title="อีเมล"><Icon name="mail" size={14} /></a>{/if}
     {#each fields as field}{@const url = safeModLink(author[field.key])}
       {#if url}<a class="author-link" href={url} aria-label={`${author.name}: ${field.label}`} title={field.label}><Icon name={field.icon} size={14} /></a>{/if}
     {/each}

@@ -14,7 +14,7 @@
   let root = $state<HTMLElement>();
   const summary = $derived(selected.length === 0 ? placeholder
     : selected.length === 1 ? options.find((option) => option.value === selected[0])?.label ?? selected[0]
-    : `${selected.length} selected`);
+    : `เลือกไว้ ${selected.length} รายการ`);
 
   function toggle(value: T, checked: boolean) {
     selected = checked ? [...selected, value] : selected.filter((item) => item !== value);

@@ -171,47 +171,47 @@
 <div class="install-page">
   <header class="card intro">
     <div class="heading">
-      <span class="eyebrow">Marketplace</span>
-      <h2>{installed.length ? "Install or remove mods" : "Install mods"}</h2>
+      <span class="eyebrow">คลัง mod</span>
+      <h2>{installed.length ? "ติดตั้งหรือลบ mod" : "ติดตั้ง mod"}</h2>
       <p class="muted">
-        Check mods to install or keep them, uncheck installed mods to remove them, then review the plan.
+        ติ๊กเลือก mod ที่อยากติดตั้งหรือเก็บไว้ เอาติ๊กออกจาก mod ที่ติดตั้งอยู่เพื่อลบออก แล้วดูรายการที่จะเปลี่ยนก่อนยืนยัน
       </p>
     </div>
     {#if !app.status?.installed}<ExperimentalWarning />{/if}
     {#if app.legacy?.running}
       <p class="note warn" role="alert">
-        natartos is running. Restart the goggles before installing.
+        natartos กำลังทำงานอยู่ ปิดแล้วเปิดแว่นใหม่ก่อนติดตั้ง
       </p>
     {:else if app.legacy?.present}
       <p class="note plain">
-        Installing replaces natartos. A temporary install leaves it alone.
+        การติดตั้งถาวรจะแทนที่ natartos ส่วนการติดตั้งชั่วคราวจะไม่แตะ natartos
       </p>
     {/if}
     <p class="note info">
-      Mods run with device privileges. Check each repository or ZIP before
-      installing. Settings and data are kept.
+      mod ทำงานด้วยสิทธิ์ระดับเครื่องของแว่น ตรวจดู repository หรือไฟล์ ZIP แต่ละตัวก่อน
+      ติดตั้ง การตั้งค่าและข้อมูลยังอยู่ครบ
     </p>
   </header>
 
   <section class="section" aria-labelledby="marketplace-heading">
     <div class="section-heading">
-      <h3 id="marketplace-heading">Available mods</h3>
+      <h3 id="marketplace-heading">mod ที่มีให้เลือก</h3>
     </div>
     <p class="small muted">
-      Click on a title for details and manifest.
+      กดที่ชื่อ mod เพื่อดูรายละเอียดและ manifest
     </p>
     {#if installed.some(isLegacyMod)}
       <p class="note info">
-        Some installed mods predate the marketplace. Each one is selected with
-        the release of the same mod and will be migrated to it; unselect a mod
-        to remove it instead.
+        mod บางตัวที่ติดตั้งอยู่มาจากก่อนมีคลัง mod แต่ละตัวถูกเลือกคู่กับรุ่นของ mod เดียวกัน
+        ในคลัง และจะถูกย้ายไปใช้รุ่นนั้น ถ้าอยากลบ mod ตัวไหนออกแทน
+        ให้เอาติ๊กออก
       </p>
     {/if}
     {#if snapshotLoading}<p class="small muted" role="status">
-        Loading installed mods…
+        กำลังอ่าน mod ที่ติดตั้งอยู่…
       </p>
     {:else if snapshotError}<ErrorNote
-        title="Could not read the installed mods"
+        title="อ่าน mod ที่ติดตั้งอยู่ไม่ได้"
         text={snapshotError}
         onretry={loadInstalled}
       />
@@ -259,11 +259,11 @@
       aria-labelledby="zip-heading"
     >
       <div>
-        <h3 id="zip-heading">Add Mod from ZIP file</h3>
-        <p class="small muted">Choose mod release ZIPs not listed above.</p>
+        <h3 id="zip-heading">เพิ่ม mod จากไฟล์ ZIP</h3>
+        <p class="small muted">เลือกไฟล์ ZIP ของ mod ที่ไม่มีในรายการด้านบน</p>
       </div>
       <label class="source-input">
-        Mod ZIP files
+        ไฟล์ ZIP ของ mod
         <input
           type="file"
           accept=".zip,application/zip"
@@ -280,12 +280,12 @@
   {#if !preview}
     <section class="card options" aria-labelledby="review-heading">
       <div class="heading">
-        <span class="eyebrow">Next step</span>
-        <h2 id="review-heading">Review changes</h2>
-        <p class="small muted">Check the exact plan before anything is installed.</p>
+        <span class="eyebrow">ขั้นต่อไป</span>
+        <h2 id="review-heading">ตรวจดูสิ่งที่จะเปลี่ยน</h2>
+        <p class="small muted">ดูให้ชัดว่าจะเกิดอะไรขึ้นบ้าง ก่อนที่จะติดตั้งอะไรลงแว่น</p>
       </div>
       {#if selectedLocal.length}<p class="small muted">
-          Local checkouts can only be tried until restart.
+          mod จากโฟลเดอร์ในเครื่องนี้ใช้ได้แค่แบบลอง จนกว่าจะปิดแล้วเปิดแว่นใหม่
         </p>{/if}
       <div class="row">
         <button
@@ -297,7 +297,7 @@
             snapshotLoading ||
             !!snapshotError}
         >
-          Preview
+          ดูก่อนติดตั้ง
         </button>
         {#if app.status?.installed}<button
             class="ghost"
@@ -307,11 +307,11 @@
             }}
             disabled={busy || adding || !!app.busy}
           >
-            Cancel
+            ยกเลิก
           </button>{/if}
       </div>
       {#if error}<ErrorNote
-          title="Could not prepare the preview"
+          title="เตรียมรายการดูก่อนติดตั้งไม่ได้"
           text={error}
           ondismiss={() => {
             error = "";
@@ -328,11 +328,11 @@
         />{/if}
     </section>
   {:else}
-    <section class="card options" aria-label="Prepared plan">
+    <section class="card options" aria-label="รายการที่เตรียมไว้">
       {#if preview.downgrade}
         <p class="note warn" role="alert">
-          Platform downgrade: {preview.downgrade.from} → {preview.downgrade.to}.
-          Review the retained mods before installing.
+          tinkerglass จะถูกถอยกลับไปรุ่นเก่ากว่า: {preview.downgrade.from} → {preview.downgrade.to}
+          ตรวจดู mod ที่จะเก็บไว้ก่อนติดตั้ง
         </p>
       {/if}
       <ModReview
@@ -354,10 +354,10 @@
               !!app.legacy?.running}
           >
             {preview.downgrade
-              ? "Downgrade permanently"
+              ? "ถอยกลับรุ่นเก่าแบบถาวร"
               : preview.snapshot?.ram
-                ? "End try and install this plan"
-                : "Install this plan"}
+                ? "เลิกลองแล้วติดตั้งตามรายการนี้"
+                : "ติดตั้งตามรายการนี้"}
           </button>{/if}
         <button
           onclick={() => apply(true)}
@@ -367,7 +367,7 @@
             !!app.legacy?.running ||
             !fitsRamInstall(preview.prepared.plan)}
         >
-          Try until restart
+          ลองจนกว่าจะปิดแว่น
         </button>
         <button
           class="ghost"
@@ -376,12 +376,12 @@
           }}
           disabled={busy || !!app.busy}
         >
-          Cancel
+          ยกเลิก
         </button>
       </div>
       {#if !fitsRamInstall(preview.prepared.plan)}<ErrorNote
-          title="Too large for a temporary install"
-          text="This plan exceeds the RAM install size limit."
+          title="ใหญ่เกินไปสำหรับการติดตั้งชั่วคราว"
+          text="รายการนี้ใหญ่เกินขนาดที่ติดตั้งชั่วคราว (ในหน่วยความจำของแว่น) ได้"
         />{/if}
       {#if app.claimError !== null}<UsbClaimNote scroll />{/if}
       {#if app.error}<ErrorNote

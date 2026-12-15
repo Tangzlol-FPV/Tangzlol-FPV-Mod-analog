@@ -48,7 +48,7 @@ export function webManifest(site: SiteKind): WebManifest {
   return {
     name: site.preview ? site.dev ? "tinkerglass development (unstable)" : `tinkerglass preview${pr} (unchecked code)` : "tinkerglass",
     short_name: site.preview ? site.dev ? "tg dev" : `tg preview${pr}` : "tinkerglass",
-    description: "Install and manage mods on DJI Goggles 3 over USB.",
+    description: "ติดตั้งและจัดการ mod บน DJI Goggles 3 ผ่าน USB",
     start_url: "app/",
     scope: "./",
     display: "standalone",

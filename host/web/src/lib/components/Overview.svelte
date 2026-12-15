@@ -31,10 +31,10 @@
     let active = true;
     const read = link ? readInstalledModsFrom(() => g.status(), async (path, limit) => {
       const bytes = await link.readWhole(path, limit + 1);
-      if (!bytes) throw new Error(`installed file missing: ${path}`);
-      if (bytes.length > limit) throw new Error(`installed file exceeds size limit: ${path}`);
+      if (!bytes) throw new Error(`ไม่พบไฟล์ที่ติดตั้ง: ${path}`);
+      if (bytes.length > limit) throw new Error(`ไฟล์ที่ติดตั้งใหญ่เกินกำหนด: ${path}`);
       return new TextDecoder().decode(bytes);
-    }) : dev ? readInstalledMods(dev) : Promise.reject(new Error("installed metadata is unavailable"));
+    }) : dev ? readInstalledMods(dev) : Promise.reject(new Error("อ่านข้อมูลของ mod ที่ติดตั้งไม่ได้"));
     read.then((snapshot) => { if (active) marketplace = snapshot; },
       (error) => { if (active) marketplaceError = error instanceof Error ? error.message : String(error); });
     return () => { active = false; };
@@ -95,7 +95,7 @@
     return () => { live = false; };
   });
   const sd = $derived(info ? sdCard(info.disks) : null);
-  const titles = { running: "Mods are running", starting: "Mods are starting", paused: "Mods are paused", stopped: "Mods are stopped", lost: "Lost the goggles" };
+  const titles = { running: "mod กำลังทำงาน", starting: "mod กำลังเริ่ม", paused: "mod ถูกพักไว้", stopped: "mod หยุดอยู่", lost: "ขาดการเชื่อมต่อกับแว่น" };
 </script>
 
 <div class="stack">
@@ -106,54 +106,54 @@
         <div class="stack tight">
           <h2>{titles[phase]}</h2>
           <p class="muted">
-            {#if phase === "lost"}The page lost its connection to the goggles (the cable, the USB port,
-            or another program took them over). The mods keep running on them, and this page picks
-            them up again by itself once they are back.
-            {:else if phase === "running"}Find them in the goggles' menu{s?.ram ? " until the goggles restart (this is a try)" : app.bootState === "on" ? ", now and after every power-on" : " until you switch the goggles off"}.
-            {:else if phase === "starting"}The goggles' menu is restarting with the mods.
-            {:else if phase === "paused"}Start at power-on is set to never (<code>tg boot never</code>): no mods start, here or at power-on.
-            {:else}The goggles show their normal menu. Start the mods to use them.{/if}
+            {#if phase === "lost"}หน้านี้ขาดการเชื่อมต่อกับแว่น (สาย ช่อง USB
+            หรือมีโปรแกรมอื่นเข้าไปใช้แว่นแทน) mod ยังทำงานต่อบนแว่น และหน้านี้จะเชื่อมต่อกลับเอง
+            เมื่อแว่นกลับมา
+            {:else if phase === "running"}หา mod ได้ในเมนูของแว่น{s?.ram ? " จนกว่าจะปิดแล้วเปิดแว่นใหม่ (นี่คือการลอง)" : app.bootState === "on" ? " ทั้งตอนนี้และทุกครั้งที่เปิดแว่น" : " จนกว่าคุณจะปิดแว่น"}
+            {:else if phase === "starting"}เมนูของแว่นกำลังเริ่มใหม่พร้อม mod
+            {:else if phase === "paused"}เริ่มเองตอนเปิดแว่นถูกตั้งเป็นไม่เริ่มเลย (<code>tg boot never</code>): mod จะไม่เริ่ม ทั้งจากหน้านี้และตอนเปิดแว่น
+            {:else}แว่นแสดงเมนูปกติ กดเริ่ม mod เพื่อใช้งาน{/if}
           </p>
         </div>
       </div>
       <div class="row acts">
         {#if phase === "lost"}
-          <button class="primary" onclick={app.reconnect} disabled={!!app.busy}><Icon name="plug" size={18} /> Reconnect</button>
+          <button class="primary" onclick={app.reconnect} disabled={!!app.busy}><Icon name="plug" size={18} /> เชื่อมต่อใหม่</button>
         {:else if phase === "paused"}
-          <button class="primary" onclick={() => app.safeMode(false)} disabled={!!app.busy}><Icon name="play" size={18} /> Resume mods</button>
+          <button class="primary" onclick={() => app.safeMode(false)} disabled={!!app.busy}><Icon name="play" size={18} /> ให้ mod ทำงานต่อ</button>
         {:else if phase === "stopped"}
-          <button class="primary" onclick={app.start} disabled={!!app.busy}><Icon name="play" size={18} /> Start mods</button>
+          <button class="primary" onclick={app.start} disabled={!!app.busy}><Icon name="play" size={18} /> เริ่ม mod</button>
         {:else}
-          <button onclick={app.restart} disabled={!!app.busy}><Icon name="refresh" size={18} /> Restart</button>
-          <button onclick={app.stop} disabled={!!app.busy}><Icon name="stop" size={18} /> Stop</button>
+          <button onclick={app.restart} disabled={!!app.busy}><Icon name="refresh" size={18} /> เริ่มใหม่</button>
+          <button onclick={app.stop} disabled={!!app.busy}><Icon name="stop" size={18} /> หยุด</button>
         {/if}
       </div>
     </div>
     {#if app.finalCheck && app.progress}<Working slim />{/if}
     <div class="chips">
-      <span class="chip" class:warn={!fwOk}><Icon name={fwOk ? "check" : "alert"} size={15} /> Firmware {app.fw?.version ?? "unknown"}{fwOk ? "" : " · untested"}</span>
-      <span class="chip"><Icon name="chip" size={15} /> tinkerglass {s?.version ?? ""}{s?.ram ? " · try" : ""}{#if s?.ram}
+      <span class="chip" class:warn={!fwOk}><Icon name={fwOk ? "check" : "alert"} size={15} /> Firmware {app.fw?.version ?? "ไม่ทราบรุ่น"}{fwOk ? "" : " · ยังไม่ได้ทดสอบ"}</span>
+      <span class="chip"><Icon name="chip" size={15} /> tinkerglass {s?.version ?? ""}{s?.ram ? " · ลอง" : ""}{#if s?.ram}
           <button class="link" onclick={app.endTry} disabled={!!app.busy}
-            title="Ends the temporary install now, as a restart would: the stock UI comes back and the installed version on the goggles is current again.">End try</button>{/if}</span>
+            title="จบการติดตั้งชั่วคราวทันที เหมือนปิดแล้วเปิดแว่นใหม่: เมนูเดิมของ DJI กลับมา และรุ่นที่ติดตั้งไว้บนแว่นกลับมาใช้งาน">เลิกลอง</button>{/if}</span>
       {#if s?.battery}
         {@const b = s.battery}
         {@const temp = (b.temp_c10 / 10).toFixed(1)}
         <span class="chip" class:warn={b.soc <= 15 && !b.charging}
-          title="The goggles' own battery: {b.soc} %{b.charging ? ", charging" : ""}, {temp} °C (the pack's MCU report)"><Icon name={b.charging ? "bolt" : "goggles"} size={15} /> {b.soc} %{b.charging ? " · charging" : ""}</span>
+          title="แบตเตอรี่ของแว่น: {b.soc} %{b.charging ? ", กำลังชาร์จ" : ""}, {temp} °C (ค่าที่ MCU ของแบตเตอรี่รายงาน)"><Icon name={b.charging ? "bolt" : "goggles"} size={15} /> {b.soc} %{b.charging ? " · กำลังชาร์จ" : ""}</span>
       {/if}
       {#if sd}
         {@const low = sd.freeKb < sd.totalKb * 0.05}
-        <span class="chip" class:warn={low} title="SD card: {formatKb(sd.freeKb)} free of {formatKb(sd.totalKb)}"><Icon name={low ? "alert" : "check"} size={15} /> SD {formatKb(sd.freeKb)} free</span>
+        <span class="chip" class:warn={low} title="การ์ด SD: ว่าง {formatKb(sd.freeKb)} จาก {formatKb(sd.totalKb)}"><Icon name={low ? "alert" : "check"} size={15} /> SD ว่าง {formatKb(sd.freeKb)}</span>
       {/if}
       <span class="chip conn" class:warn={app.lost}
-        title={app.lost ? "No answer right now: the cable, this computer's USB port or another program on it. Nothing on the goggles changes."
-          : app.link ? "Over the control link: no ADB in use" : "Over ADB"}>
-        <Icon name={app.lost ? "unlink" : "plug"} size={15} /> USB{app.lost ? " · no answer" : app.dev ? " · ADB" : ""}
+        title={app.lost ? "ตอนนี้แว่นไม่ตอบ: อาจเป็นที่สาย ช่อง USB ของคอมพิวเตอร์เครื่องนี้ หรือโปรแกรมอื่นในเครื่อง ไม่มีอะไรบนแว่นเปลี่ยน"
+          : app.link ? "ผ่าน control link: ไม่ได้ใช้ ADB" : "ผ่าน ADB"}>
+        <Icon name={app.lost ? "unlink" : "plug"} size={15} /> USB{app.lost ? " · ไม่ตอบ" : app.dev ? " · ADB" : ""}
         <button class="link" onclick={app.disconnect} disabled={!!app.busy}
-          title="Lets go of USB/ADB so other programs can use the goggles. Nothing on them changes.">Disconnect</button></span>
+          title="ปล่อย USB/ADB ให้โปรแกรมอื่นใช้แว่นได้ ไม่มีอะไรบนแว่นเปลี่ยน">ตัดการเชื่อมต่อ</button></span>
       {#if app.usbStock}
-        <span class="chip warn" title="PC apps (eyepiece-pc, the PC Display panel) need the tinkerglass USB mode. A power-on start enters it by itself; this does it now, until the goggles restart."><Icon name="alert" size={15} /> DJI USB mode
-          <button class="link" onclick={app.switchUsb} disabled={!!app.busy}>Switch for PC apps</button></span>
+        <span class="chip warn" title="โปรแกรมบน PC (eyepiece-pc, หน้า PC Display) ต้องใช้โหมด USB ของ tinkerglass การเริ่มเองตอนเปิดแว่นจะเข้าโหมดนี้ให้เอง ปุ่มนี้เข้าโหมดให้ตอนนี้ จนกว่าจะปิดแล้วเปิดแว่นใหม่"><Icon name="alert" size={15} /> โหมด USB ของ DJI
+          <button class="link" onclick={app.switchUsb} disabled={!!app.busy}>สลับสำหรับโปรแกรมบน PC</button></span>
       {/if}
     </div>
     <BootStart />
@@ -164,15 +164,15 @@
   {#if s?.last_crash && s.last_crash !== dismissed && !app.running && !app.busy}
     <div class="note bad">
       <Icon name="alert" />
-      <strong>The mods stopped after a crash.</strong>
+      <strong>mod หยุดทำงานหลังจากล่ม</strong>
       <span class="small mono">{s.last_crash}</span>
       {#if app.suspect && !app.suspect.startsWith("core") && app.suspect !== "loader"}
         <div class="row">
-          <span>Most likely cause: <strong>{app.suspect}</strong>.</span>
-          <button onclick={() => without(app.suspect!)} disabled={!!app.busy}>Reinstall without it</button>
+          <span>สาเหตุที่น่าจะเป็นที่สุด: <strong>{app.suspect}</strong></span>
+          <button onclick={() => without(app.suspect!)} disabled={!!app.busy}>ติดตั้งใหม่โดยไม่มีตัวนี้</button>
         </div>
       {/if}
-      <div><button class="ghost" onclick={dismissCrash}>Dismiss</button></div>
+      <div><button class="ghost" onclick={dismissCrash}>ปิดข้อความ</button></div>
     </div>
   {/if}
 
@@ -181,29 +181,29 @@
       <Icon name="sparkle" />
       <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between">
         <div style="display: grid; gap: 4px">
-          <strong>Update available{upd.from !== upd.to ? `: ${upd.from} → ${upd.to}` : ""}</strong>
-          {#if installedMods.length}<span>Review the update and choose a permanent install or a try.</span>{/if}
+          <strong>มีรุ่นใหม่{upd.from !== upd.to ? `: ${upd.from} → ${upd.to}` : ""}</strong>
+          {#if installedMods.length}<span>ดูรายละเอียดรุ่นใหม่ แล้วเลือกติดตั้งถาวรหรือลอง</span>{/if}
         </div>
         {#if installedMods.length}
-          <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> Review update</button>
+          <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ดูรายละเอียดรุ่นใหม่</button>
         {/if}
       </div>
       {#if upd.changed.length || upd.core}
         <ul class="small">
           {#each upd.changed as c (c.id)}<li>{c.name} {c.from} → {c.to}</li>{/each}
-          {#if upd.core}<li>tinkerglass' core</li>{/if}
+          {#if upd.core}<li>ส่วนหลักของ tinkerglass</li>{/if}
         </ul>
       {/if}
-      {#if upd.gone.length}<span>Not in this version any more{IS_DEV ? "" : ", so the update removes it"}: <strong>{upd.gone.join(", ")}</strong>.</span>{/if}
+      {#if upd.gone.length}<span>ไม่มีในรุ่นนี้แล้ว{IS_DEV ? "" : " การอัปเดตจึงลบออก"}: <strong>{upd.gone.join(", ")}</strong></span>{/if}
       {#if installedMods.length}{:else if IS_DEV}
-        <span>Try runs this version until the goggles restart; the installed version comes back afterwards. A persistent update replaces the installed version{app.bootState === "on" ? " and keeps start at power-on" : ""}.</span>
+        <span>ลองจะรันรุ่นนี้จนกว่าจะปิดแล้วเปิดแว่นใหม่ หลังจากนั้นรุ่นที่ติดตั้งไว้จะกลับมา การอัปเดตถาวรจะแทนที่รุ่นที่ติดตั้งไว้{app.bootState === "on" ? " และยังคงเริ่มเองตอนเปิดแว่น" : ""}</span>
         <div class="row">
-          <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> Update permanently</button>
-          <button onclick={() => update(true)} disabled={!!app.busy}><Icon name="play" size={18} /> Try until restart</button>
+          <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> อัปเดตถาวร</button>
+          <button onclick={() => update(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>
         </div>
       {:else}
-        <span>Everything is installed anew, as one piece. Your settings{app.bootState === "on" ? " and start at power-on" : ""} stay as they are.</span>
-        <div><button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> Update</button></div>
+        <span>ทุกอย่างถูกติดตั้งใหม่ทั้งชุดในครั้งเดียว การตั้งค่าของคุณ{app.bootState === "on" ? "และการเริ่มเองตอนเปิดแว่น" : ""}ยังเหมือนเดิม</span>
+        <div><button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> อัปเดต</button></div>
       {/if}
     </div>
   {/if}
@@ -211,38 +211,38 @@
   {#if down}
     <div class="note warn down">
       <Icon name="alert" />
-      <strong>This site has an older version: {down.from} → {down.to}</strong>
+      <strong>เว็บนี้มีรุ่นที่เก่ากว่า: {down.from} → {down.to}</strong>
       {#if down.changed.length || down.core}
         <ul class="small">
           {#each down.changed as c (c.id)}<li>{c.name} {c.from} → {c.to}</li>{/each}
-          {#if down.core}<li>tinkerglass' core</li>{/if}
+          {#if down.core}<li>ส่วนหลักของ tinkerglass</li>{/if}
         </ul>
       {/if}
-      {#if down.gone.length}<span>Not in this version: <strong>{down.gone.join(", ")}</strong>. It is left out; its settings stay on the goggles.</span>{/if}
-      <span>Developer mode only. Installed like an update (a new version directory, checked and switched as a whole). A permanent downgrade that fails its health check is rolled back to the installed version. A try until restart returns to the installed version after restart. Newer settings that the older version does not know are ignored.</span>
+      {#if down.gone.length}<span>ไม่มีในรุ่นนี้: <strong>{down.gone.join(", ")}</strong> จะไม่ถูกติดตั้ง แต่การตั้งค่าของมันยังอยู่บนแว่น</span>{/if}
+      <span>เฉพาะโหมดนักพัฒนา ติดตั้งแบบเดียวกับการอัปเดต (สร้างโฟลเดอร์รุ่นใหม่ ตรวจแล้วสลับทั้งชุด) การลดรุ่นถาวรที่ไม่ผ่านการตรวจว่า mod ทำงานปกติจะถูกย้อนกลับเป็นรุ่นที่ติดตั้งไว้ ส่วนการลองจะกลับเป็นรุ่นที่ติดตั้งไว้หลังปิดแล้วเปิดแว่นใหม่ การตั้งค่าใหม่ที่รุ่นเก่าไม่รู้จักจะถูกข้ามไป</span>
       <div class="row">
         {#if installedMods.length}
-          <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> Review downgrade</button>
+          <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ดูรายละเอียดการลดรุ่น</button>
         {:else}
-          <button onclick={() => downgrade(true)} disabled={!!app.busy}><Icon name="play" size={18} /> Try until restart</button>
-          <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> Downgrade permanently</button>
+          <button onclick={() => downgrade(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>
+          <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ลดรุ่นถาวร</button>
         {/if}
       </div>
     </div>
   {/if}
 
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected={tab === "mods"} class:active={tab === "mods"} onclick={() => (tab = "mods")}><Icon name="puzzle" size={17} /> Mods</button>
-    <button role="tab" aria-selected={tab === "logs"} class:active={tab === "logs"} onclick={() => (tab = "logs")}><Icon name="log" size={17} /> Logs</button>
-    <button role="tab" aria-selected={tab === "more"} class:active={tab === "more"} onclick={() => (tab = "more")}><Icon name="settings" size={17} /> More</button>
+    <button role="tab" aria-selected={tab === "mods"} class:active={tab === "mods"} onclick={() => (tab = "mods")}><Icon name="puzzle" size={17} /> Mod</button>
+    <button role="tab" aria-selected={tab === "logs"} class:active={tab === "logs"} onclick={() => (tab = "logs")}><Icon name="log" size={17} /> Log</button>
+    <button role="tab" aria-selected={tab === "more"} class:active={tab === "more"} onclick={() => (tab = "more")}><Icon name="settings" size={17} /> เพิ่มเติม</button>
   </div>
 
   {#if tab === "mods"}
-    {#if marketplaceError}<p class="small" role="alert">Installed mod metadata: {marketplaceError}</p>{/if}
+    {#if marketplaceError}<p class="small" role="alert">ข้อมูลของ mod ที่ติดตั้ง: {marketplaceError}</p>{/if}
     {#if installedMods.length}
       <div class="mods-layout">
         <aside class="mods-rail">
-          <div class="mods-list" role="listbox" aria-label="Installed mods">
+          <div class="mods-list" role="listbox" aria-label="mod ที่ติดตั้งอยู่">
             {#each installedMods as m (m.id)}
               {@const active = m.id === selectedId}
               <button type="button" class="mod-item" class:active role="option" aria-selected={active}
@@ -253,13 +253,13 @@
                   <span class="mod-ver muted">{m.version}</span>
                 </span>
                 {#if dirtyMods[m.id]}
-                  <span class="unsaved-dot" title="Unsaved changes" aria-label="Unsaved changes"></span>
+                  <span class="unsaved-dot" title="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก" aria-label="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก"></span>
                 {/if}
               </button>
             {/each}
           </div>
           <button class="add-mods" onclick={() => openInstall("install")} disabled={!!app.busy}>
-            <Icon name="puzzle" size={17} /> Add or remove mods
+            <Icon name="puzzle" size={17} /> เพิ่มหรือลบ mod
           </button>
         </aside>
         <div class="mods-detail">
@@ -275,10 +275,10 @@
     {:else}
       <div class="card empty">
         <span class="ico"><Icon name="puzzle" size={24} /></span>
-        <h3>No mods installed yet</h3>
-        <p class="muted">Only the core services are installed. Add a mod to see it here.</p>
+        <h3>ยังไม่ได้ติดตั้ง mod</h3>
+        <p class="muted">ตอนนี้ติดตั้งไว้แค่บริการหลัก เพิ่ม mod แล้วจะเห็นที่นี่</p>
       </div>
-      <div><button onclick={() => openInstall("install")} disabled={!!app.busy}><Icon name="puzzle" size={18} /> Add or remove mods</button></div>
+      <div><button onclick={() => openInstall("install")} disabled={!!app.busy}><Icon name="puzzle" size={18} /> เพิ่มหรือลบ mod</button></div>
     {/if}
   {:else if tab === "logs"}
     <Logs />
@@ -287,24 +287,24 @@
       <div class="card">
         <div class="row between">
           <div class="stack tight">
-            <h3>Developer mode</h3>
-            <p class="muted small">A root terminal, the goggles' screen with remote buttons, raw status, experimental mods.</p>
+            <h3>โหมดนักพัฒนา</h3>
+            <p class="muted small">terminal สิทธิ์ root, หน้าจอของแว่นพร้อมปุ่มกดจากเครื่องนี้, สถานะดิบ, mod ทดลอง</p>
           </div>
-          <label class="switch"><input type="checkbox" role="switch" checked={app.devMode} onchange={(e) => app.setDevMode(e.currentTarget.checked)} /> <span class="small">{app.devMode ? "On" : "Off"}</span></label>
+          <label class="switch"><input type="checkbox" role="switch" checked={app.devMode} onchange={(e) => app.setDevMode(e.currentTarget.checked)} /> <span class="small">{app.devMode ? "เปิด" : "ปิด"}</span></label>
         </div>
       </div>
       {#if app.devMode}<Developer />{/if}
       <SystemStats {info} />
       <div class="card danger-zone">
-        <h3>Uninstall</h3>
-        <p class="muted small">Removes tinkerglass from the goggles and brings back their normal menu. Settings and pictures stay unless you remove them too.</p>
+        <h3>ถอนการติดตั้ง</h3>
+        <p class="muted small">ลบ tinkerglass ออกจากแว่นและคืนเมนูปกติ การตั้งค่าและรูปภาพยังอยู่ เว้นแต่คุณเลือกลบด้วย</p>
         {#if !confirmRemove}
-          <div><button class="danger" onclick={() => (confirmRemove = true)} disabled={!!app.busy}><Icon name="trash" size={18} /> Uninstall…</button></div>
+          <div><button class="danger" onclick={() => (confirmRemove = true)} disabled={!!app.busy}><Icon name="trash" size={18} /> ถอนการติดตั้ง…</button></div>
         {:else}
           <div class="row">
-            <button class="danger" onclick={() => app.remove(false)} disabled={!!app.busy}>Uninstall, keep settings</button>
-            <button class="danger" onclick={() => app.remove(true)} disabled={!!app.busy}>Uninstall and remove settings</button>
-            <button class="ghost" onclick={() => (confirmRemove = false)}>Cancel</button>
+            <button class="danger" onclick={() => app.remove(false)} disabled={!!app.busy}>ถอนการติดตั้ง เก็บการตั้งค่าไว้</button>
+            <button class="danger" onclick={() => app.remove(true)} disabled={!!app.busy}>ถอนการติดตั้งและลบการตั้งค่า</button>
+            <button class="ghost" onclick={() => (confirmRemove = false)}>ยกเลิก</button>
           </div>
         {/if}
       </div>

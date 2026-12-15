@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack, type Component } from "svelte";
+  import { modText } from "#web/mod-th.ts";
   import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
   import { needsReload, parseConfig, settingShown, type Manifest } from "#core/mod/manifest.ts";
@@ -98,7 +99,7 @@
   async function upload(slot: { file: string; max_kb: number }, input: HTMLInputElement) {
     const f = input.files?.[0];
     if (!f) return;
-    if (f.size > slot.max_kb * 1024) { app.error = `${f.name} is larger than ${slot.max_kb} KB`; return; }
+    if (f.size > slot.max_kb * 1024) { app.error = `${f.name} ใหญ่เกิน ${slot.max_kb} KB`; return; }
     await app.setData(id, slot.file, new Uint8Array(await f.arrayBuffer()));
     input.value = "";
   }
@@ -108,7 +109,7 @@
   detailHref={resolve("/mod/installed/[id]", { id })}
   local={!!installed?.local}>
   {#if manifest?.links?.companions?.length}
-    <p class="small">Works with: {#each manifest.links.companions as c, i (c.url)}{i ? ", " : ""}{#if safeModLink(c.url)}<a href={safeModLink(c.url) ?? undefined}>{c.label}</a>{:else}{c.label}{/if}{/each}</p>
+    <p class="small">ใช้ร่วมกับ: {#each manifest.links.companions as c, i (c.url)}{i ? ", " : ""}{#if safeModLink(c.url)}<a href={safeModLink(c.url) ?? undefined}>{modText(c.label)}</a>{:else}{modText(c.label)}{/if}{/each}</p>
   {/if}
 
   <hr class="mod-divider" />
@@ -116,15 +117,15 @@
   {#if !hasPanel && !loadingPanel}
     <div class="save-pill">
       {#if saveMode === "dirty"}
-        <span class="pill warn">Unsaved changes</span>
+        <span class="pill warn">ยังไม่ได้บันทึก</span>
       {:else if justSaved}
-        <span class="pill ok"><Icon name="check" size={14} /> Saved</span>
+        <span class="pill ok"><Icon name="check" size={14} /> บันทึกแล้ว</span>
       {:else if saveMode === "auto"}
-        <span class="pill ok">Auto-saves</span>
+        <span class="pill ok">บันทึกอัตโนมัติ</span>
       {:else if saveMode === "manual"}
-        <span class="pill idle">Manual save</span>
+        <span class="pill idle">บันทึกเอง</span>
       {:else}
-        <span class="pill idle">Session only</span>
+        <span class="pill idle">เฉพาะครั้งนี้</span>
       {/if}
     </div>
   {/if}
@@ -138,13 +139,13 @@
   {:else if legacyPanel && panel && manifest}
     <panel.default {manifest} />
   {:else if panelError}
-    <p class="small" role="alert">The panel failed to load: {panelError} Generic settings are shown instead.</p>
+    <p class="small" role="alert">โหลดหน้าตั้งค่าของ mod ไม่ได้: {panelError} จึงแสดงการตั้งค่าแบบทั่วไปแทน</p>
   {:else if panelDeclared && !loadingPanel}
-    <p class="small muted">This mod's panel is not stored on the goggles; install it again to use it. Generic settings are shown instead.</p>
+    <p class="small muted">หน้าตั้งค่าของ mod นี้ไม่ได้เก็บไว้บนแว่น ติดตั้ง mod อีกครั้งเพื่อใช้งาน ตอนนี้แสดงการตั้งค่าแบบทั่วไปแทน</p>
   {/if}
 
   {#if loadingPanel}
-    <p class="small muted" role="status">Loading…</p>
+    <p class="small muted" role="status">กำลังโหลด…</p>
   {/if}
 
   {#if !hasPanel && !loadingPanel && manifest && fields.length}
@@ -152,32 +153,32 @@
       {#each fields.filter(([, f]) => settingShown(manifest.config!, f, values)) as [key, f] (key)}
         <div class="field">
           {#if f.type === "bool"}
-            <label class="check"><input type="checkbox" id="{id}-{key}" checked={!!values[key]} onchange={(e) => edit(key, e.currentTarget.checked)} /> {f.label}</label>
+            <label class="check"><input type="checkbox" id="{id}-{key}" checked={!!values[key]} onchange={(e) => edit(key, e.currentTarget.checked)} /> {modText(f.label)}</label>
           {:else if f.type === "enum"}
-            <label class="small">{f.label}
+            <label class="small">{modText(f.label)}
               <select id="{id}-{key}" value={String(values[key] ?? f.default)} onchange={(e) => edit(key, e.currentTarget.value)}>
-                {#each f.options ?? [] as o (o)}<option>{o}</option>{/each}
+                {#each f.options ?? [] as o (o)}<option value={o}>{modText(o)}</option>{/each}
               </select></label>
           {:else if f.type === "int"}
-            <label class="small">{f.label} <span class="muted">{values[key] ?? f.default}{f.unit ?? ""}</span>
+            <label class="small">{modText(f.label)} <span class="muted">{values[key] ?? f.default}{f.unit ?? ""}</span>
               <input id="{id}-{key}" type="range" min={f.min ?? 0} max={f.max ?? 100} step={f.step ?? 1}
                 value={Number(values[key] ?? f.default)} oninput={(e) => edit(key, Number(e.currentTarget.value), false)}
                 onchange={(e) => edit(key, Number(e.currentTarget.value))} /></label>
           {:else}
-            <label class="small">{f.label}
+            <label class="small">{modText(f.label)}
               <input id="{id}-{key}" type={f.secret ? "password" : "text"} value={String(values[key] ?? f.default)} oninput={(e) => edit(key, e.currentTarget.value, false)}
                 onchange={(e) => edit(key, e.currentTarget.value)} /></label>
           {/if}
-          {#if f.help}<span class="small muted">{f.help}</span>{/if}
+          {#if f.help}<span class="small muted">{modText(f.help)}</span>{/if}
         </div>
       {/each}
 
       {#if dirty}
         <div class="save-bar dirty">
-          <span class="small">You have unsaved changes.{reload ? " Saving restarts the mods." : ""}</span>
+          <span class="small">คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก{reload ? " เมื่อบันทึก mod จะเริ่มใหม่" : ""}</span>
           <div class="row">
-            <button type="button" class="ghost" onclick={discard} disabled={!!app.busy}>Discard</button>
-            <button class="primary" disabled={!!app.busy}>{reload ? "Save and restart mods" : "Save"}</button>
+            <button type="button" class="ghost" onclick={discard} disabled={!!app.busy}>ทิ้งการเปลี่ยนแปลง</button>
+            <button class="primary" disabled={!!app.busy}>{reload ? "บันทึกแล้วเริ่ม mod ใหม่" : "บันทึก"}</button>
           </div>
         </div>
       {/if}
@@ -187,7 +188,7 @@
   {#if !hasPanel && !loadingPanel && !legacyPanel && manifest?.data}
     <div class="stack tight">
       {#each Object.entries(manifest.data) as [key, slot] (key)}
-        <label class="small">{slot.label}
+        <label class="small">{modText(slot.label)}
           <input id="{id}-data-{key}" type="file" accept={slot.accept} onchange={(e) => upload(slot, e.currentTarget)} /></label>
       {/each}
     </div>
@@ -196,9 +197,9 @@
   {#if !hasPanel && !loadingPanel && (saveMode === "auto" || (saveMode === "manual" && !dirty))}
     <p class="small muted save-hint">
       {#if saveMode === "auto"}
-        Changes apply and save to the goggles immediately.
+        การเปลี่ยนแปลงมีผลและบันทึกลงแว่นทันที
       {:else}
-        Changes are saved only when you click Save.
+        การเปลี่ยนแปลงจะบันทึกเมื่อคุณกดบันทึกเท่านั้น
       {/if}
     </p>
   {/if}

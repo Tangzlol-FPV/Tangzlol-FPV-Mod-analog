@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { modText } from "#web/mod-th.ts";
   import { resolve } from "$app/paths";
   import { goto } from "$app/navigation";
   import AuthorLinks from "./AuthorLinks.svelte";
@@ -29,7 +30,7 @@
     const options = versionOptions(detail.versions, (release) => !!detail?.installedVariants?.includes(modVariantKey(release)));
     const current = modVariantKey({ tag: detail.tag, sha256: detail.digest });
     return options.some((option) => option.value === current)
-      ? options : [{ value: current, label: `${detail.tag} (not compatible)`, disabled: true }, ...options];
+      ? options : [{ value: current, label: `${detail.tag} (ใช้กับแว่นนี้ไม่ได้)`, disabled: true }, ...options];
   });
   const homepage = $derived(safeModLink(manifest?.links?.homepage));
   const issues = $derived(safeModLink(manifest?.links?.issues));
@@ -75,31 +76,31 @@
 <svelte:head>
   <title
     >{manifest
-      ? `${manifest.name} — tinkerglass`
-      : "Mod details — tinkerglass"}</title
+      ? `${manifest.name} — TinkerGlass Mod Tangzlol_FPV`
+      : "รายละเอียด mod — TinkerGlass Mod Tangzlol_FPV"}</title
   >
 </svelte:head>
 
 <section class="wrap stack page">
   <div>
     <a href={installed ? resolve("/app") : resolve("/mods")}>
-      ← {installed ? "Back to app" : "All mods"}
+      ← {installed ? "กลับไปหน้าแอป" : "mod ทั้งหมด"}
     </a>
   </div>
   {#if loading}
-    <p role="status" class="muted">Loading mod details…</p>
+    <p role="status" class="muted">กำลังโหลดรายละเอียด mod…</p>
   {:else if error}
     <div class="card">
       <p role="alert">{error}</p>
-      <div><button onclick={() => retry++}>Retry</button></div>
+      <div><button onclick={() => retry++}>ลองอีกครั้ง</button></div>
     </div>
   {:else if detail && manifest}
     <header class="card hero">
       <div class="title">
         <h1>{manifest.name}</h1>
-        {#if manifest.authors?.length}<p class="muted byline">by <AuthorLinks authors={manifest.authors} /></p>{/if}
+        {#if manifest.authors?.length}<p class="muted byline">โดย <AuthorLinks authors={manifest.authors} /></p>{/if}
       </div>
-      <p class="lead">{manifest.summary}</p>
+      <p class="lead">{modText(manifest.summary)}</p>
       {#if detail.source && detail.tag && detail.digest && detail.versions?.length}
         <div class="version-box"><VersionSelect options={versionChoices} value={modVariantKey({ tag: detail.tag, sha256: detail.digest })} onchange={(value) => {
           if (!detail?.source) return;
@@ -113,35 +114,35 @@
       {/if}
       <ModFacts {manifest} source={detail.source} tag={detail.tag} stars={detail.stars} downloads={detail.downloads} attestations={detail.attestations} trust={detail.trust} />
       {#if detail.yanked !== undefined}<p class="note warn" role="alert">
-          Yanked{detail.yanked ? `: ${detail.yanked}` : ""}
+          ถูกถอนออกจากคลัง mod{detail.yanked ? `: ${detail.yanked}` : ""}
         </p>{/if}
     </header>
 
     {#if manifest.description}
       <section class="card section">
-        <h2>About</h2>
-        <p class="description">{manifest.description}</p>
+        <h2>เกี่ยวกับ mod นี้</h2>
+        <p class="description">{modText(manifest.description)}</p>
       </section>
     {/if}
     <section class="card section">
-      <h2>Mod details</h2>
+      <h2>รายละเอียด mod</h2>
       <dl>
         <div>
-          <dt>Mod ID</dt>
+          <dt>ID ของ mod</dt>
           <dd><code>{manifest.id}</code></dd>
         </div>
         <div>
-          <dt>Manifest schema</dt>
+          <dt>schema ของ manifest</dt>
           <dd>{manifest.schema}</dd>
         </div>
         {#if manifest.authors?.length}<div>
-            <dt>Authors</dt>
+            <dt>ผู้สร้าง</dt>
             <dd>
               <AuthorLinks authors={manifest.authors} />
             </dd>
           </div>{/if}
         {#if manifest.license}<div>
-            <dt>License</dt>
+            <dt>สัญญาอนุญาต (license)</dt>
             <dd>
               {#if licenseUrl}<a href={licenseUrl}>
                   {manifest.license}
@@ -149,57 +150,57 @@
             </dd>
           </div>{/if}
         {#if manifest.schema === 3}<div>
-            <dt>SDK compatibility</dt>
+            <dt>SDK ที่ใช้ได้</dt>
             <dd><code>{manifest.sdk}</code></dd>
           </div>{/if}
         {#if manifest.schema === 3}<div>
-            <dt>Compatible platforms / firmware</dt>
+            <dt>แพลตฟอร์ม / firmware ที่ใช้ได้</dt>
             <dd>{Object.entries(manifest.platforms).map(([platform, range]) => `${platform} ${range}`).join(", ")}</dd>
           </div>
         {:else if manifest.firmware?.length}<div>
-            <dt>Tested firmware</dt>
+            <dt>firmware ที่ทดสอบแล้ว</dt>
             <dd>{manifest.firmware.join(", ")}</dd>
           </div>{/if}
         {#if detail.tag}<div>
-            <dt>Release tag</dt>
+            <dt>tag ของรุ่น</dt>
             <dd><code>{detail.tag}</code></dd>
           </div>{/if}
         {#if detail.digest}<div>
-            <dt>Archive SHA-256</dt>
+            <dt>SHA-256 ของไฟล์</dt>
             <dd><code>{detail.digest}</code></dd>
           </div>{/if}
         {#if homepage}<div>
-            <dt>Homepage</dt>
+            <dt>หน้าเว็บ</dt>
             <dd><a href={homepage}>{homepage}</a></dd>
           </div>{/if}
         {#if issues}<div>
-            <dt>Issues</dt>
+            <dt>แจ้งปัญหา</dt>
             <dd><a href={issues}>{issues}</a></dd>
           </div>{/if}
         {#if manifest.links?.companions?.length}
           <div>
-            <dt>Companions</dt>
+            <dt>ใช้ร่วมกับ</dt>
             <dd>
               {#each manifest.links.companions as companion, i}{i
                   ? ", "
                   : ""}{#if safeModLink(companion.url)}<a
                     href={safeModLink(companion.url) ?? undefined}
                   >
-                    {companion.label}
-                  </a>{:else}{companion.label}{/if}{/each}
+                    {modText(companion.label)}
+                  </a>{:else}{modText(companion.label)}{/if}{/each}
             </dd>
           </div>
         {/if}
       </dl>
       <details class="manifest">
-        <summary>Complete manifest</summary>
-        <p class="small muted">Includes build, settings, data slots, menu entries and declared links.</p>
+        <summary>manifest ฉบับเต็ม</summary>
+        <p class="small muted">รวมข้อมูล build การตั้งค่า ช่องใส่ไฟล์ข้อมูล รายการเมนู และลิงก์ที่ระบุไว้</p>
         <pre><code>{#each highlightJson(manifest) as token}<span class={token.kind}>{token.text}</span>{/each}</code></pre>
       </details>
     </section>
     {#if manifest.capabilities?.length}
       <section class="card section">
-        <h2>Declared behavior</h2>
+        <h2>สิ่งที่ mod ระบุว่าทำ</h2>
         <ul>
           {#each manifest.capabilities as capability}<li>
               {capability}
@@ -209,9 +210,9 @@
     {/if}
     {#if (manifest.requires && Object.keys(manifest.requires).length) || (manifest.conflicts && Object.keys(manifest.conflicts).length)}
       <section class="card section">
-        <h2>Compatibility</h2>
+        <h2>การใช้ร่วมกับ mod อื่น</h2>
         {#if manifest.requires && Object.keys(manifest.requires).length}
-          <h3>Requires</h3>
+          <h3>ต้องมี</h3>
           <ul>
             {#each manifest.schema === 3 ? Object.entries(manifest.requires) : manifest.requires.map( (id) => [id, ""], ) as [id, range]}<li>
                 <code>{id}</code>{range ? ` ${range}` : ""}
@@ -219,7 +220,7 @@
           </ul>
         {/if}
         {#if manifest.conflicts && Object.keys(manifest.conflicts).length}
-          <h3>Conflicts</h3>
+          <h3>ใช้ร่วมกันไม่ได้กับ</h3>
           <ul>
             {#each manifest.schema === 3 ? Object.entries(manifest.conflicts) : manifest.conflicts.map( (id) => [id, ""], ) as [id, range]}<li>
                 <code>{id}</code>{range ? ` ${range}` : ""}

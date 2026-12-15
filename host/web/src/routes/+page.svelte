@@ -78,6 +78,18 @@
 </section>
 
 <section class="wrap block">
+  <div class="card need">
+    <h3>รุ่นนี้ต่างจาก tinkerglass ต้นฉบับอย่างไร</h3>
+    <ul>
+      <li><b>ภาษาไทยบนแว่น</b>: ฟอนต์ไทย การตัดบรรทัด และคำแปลเมนูของ TinkerGlass กับ mod</li>
+      <li><b>เว็บติดตั้งภาษาไทย</b> และ mod ที่ build จากโค้ดของรุ่นนี้เอง</li>
+      <li><b>Analog FPV</b>: เครื่องมืออัดสัญญาณดิบสำหรับพัฒนาการรับภาพ และกำลังพัฒนาเรื่องความหน่วง</li>
+    </ul>
+    <p class="small muted">พัฒนาและแก้ไขโดย Tangzlol_FPV บนฐาน tinkerglass 0.5.0 · <a href={resolve("/about")}>รายละเอียดและเครดิต</a></p>
+  </div>
+</section>
+
+<section class="wrap block">
   <h2>สามขั้นตอน</h2>
   <ol class="steps">
     <li><span class="n">1</span><div><h3>เชื่อมต่อ</h3><p class="muted">เปิดแว่น แล้วเสียบเข้าคอมพิวเตอร์ด้วยสาย USB-C</p></div></li>

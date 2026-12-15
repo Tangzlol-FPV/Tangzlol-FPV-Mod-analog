@@ -4,10 +4,10 @@
 
 <div class="note warn" data-testid="experimental-warning">
   <Icon name="alert" />
-  <strong>Experimental software.</strong>
+  <strong>ซอฟต์แวร์ทดลอง</strong>
   <span>
-    tinkerglass is early and not made or supported by DJI. It has been tested with firmware 01.00.1600
-    only. Installing it can have unexpected effects on your goggles, and you use it at your own risk. Repeated crashes
-    or an unhealthy start fall back to the stock menu, and stock system files are never changed.
+    tinkerglass ยังอยู่ในช่วงเริ่มต้น และ DJI ไม่ได้เป็นผู้ทำหรือดูแล ทดสอบกับ firmware 01.00.1600
+    เท่านั้น การติดตั้งอาจมีผลที่ไม่คาดคิดกับแว่นของคุณ และคุณต้องรับความเสี่ยงเอง ถ้าล่มซ้ำ ๆ
+    หรือเริ่มทำงานไม่ปกติ แว่นจะกลับไปเมนูเดิมของ DJI และไฟล์ระบบของ DJI ไม่ถูกแก้ไขเลย
   </span>
 </div>

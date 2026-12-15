@@ -18,7 +18,7 @@
   });
 </script>
 
-<svelte:head><title>tinkerglass — install mods</title></svelte:head>
+<svelte:head><title>TinkerGlass Mod Tangzlol_FPV — ติดตั้ง mod</title></svelte:head>
 
 <svelte:document onpointerdowncapture={blockedPress} />
 

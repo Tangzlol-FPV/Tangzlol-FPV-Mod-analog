@@ -12,34 +12,34 @@
     endsTry?: boolean;
   } = $props();
   const platform = $derived(platformAction(currentVersion, prepared.plan.version, downgrade));
-  const platformLabels = { install: "Install", keep: "Keep", update: "Update", downgrade: "Downgrade" };
+  const platformLabels = { install: "ติดตั้ง", keep: "คงเดิม", update: "อัปเดต", downgrade: "ถอยรุ่น" };
   const warnings = $derived(reviewWarnings(prepared, trustedIds));
   const names = $derived(new Map(prepared.plan.mods.map(({ manifest }) => [manifest.id, manifest.name])));
   const labels: Record<LocalPlan["changes"][number]["action"] | MarketplaceChange["action"] | "downgrade", string> = {
-    keep: "Keep", add: "Add", update: "Update", "replace-source": "Change source", migrate: "Migrate",
-    remove: "Remove", downgrade: "Downgrade", "add-local": "Add local", "replace-with-local": "Use local",
+    keep: "คงเดิม", add: "เพิ่ม", update: "อัปเดต", "replace-source": "เปลี่ยนแหล่งที่มา", migrate: "ย้ายเข้าคลัง mod",
+    remove: "ลบออก", downgrade: "ถอยรุ่น", "add-local": "เพิ่มจากเครื่องนี้", "replace-with-local": "ใช้ตัวในเครื่องนี้",
   };
   const changed = $derived(prepared.changes.filter((change) => changeAction(change) !== "keep"));
   const kept = $derived(prepared.changes.filter((change) => changeAction(change) === "keep"));
   const unchangedSummary = $derived.by(() => {
     const parts: string[] = [];
     if (platform === "keep") parts.push("tinkerglass");
-    if (kept.length) parts.push(`${kept.length} ${kept.length === 1 ? "mod" : "mods"}`);
-    return `Unchanged (${parts.join(" + ")})`;
+    if (kept.length) parts.push(`mod ${kept.length} ตัว`);
+    return `ไม่เปลี่ยน (${parts.join(" + ")})`;
   });
 </script>
 
 {#snippet platformCard()}
   <li class="change">
     <div class="change-head">
-      <div class="title"><strong>tinkerglass</strong><span class="small muted">platform</span></div>
+      <div class="title"><strong>tinkerglass</strong><span class="small muted">ระบบหลัก</span></div>
       <span class="pill" class:idle={platform === "keep"} class:warn={platform === "downgrade"}
         class:accent={platform === "install" || platform === "update"}>{platformLabels[platform]}</span>
     </div>
     <div class="versions">
-      <span><span class="muted small">Current</span> {currentVersion ?? "Not installed"}</span>
+      <span><span class="muted small">ตอนนี้</span> {currentVersion ?? "ยังไม่ได้ติดตั้ง"}</span>
       <span aria-hidden="true">→</span>
-      <span><span class="muted small">Planned</span> {prepared.plan.version}</span>
+      <span><span class="muted small">จะเป็น</span> {prepared.plan.version}</span>
     </div>
   </li>
 {/snippet}
@@ -53,25 +53,25 @@
         class:accent={action !== "keep" && action !== "remove" && action !== "downgrade"}>{labels[action]}</span>
     </div>
     <div class="versions">
-      <span><span class="muted small">Current</span> {change.from?.version ?? "Not installed"}</span>
+      <span><span class="muted small">ตอนนี้</span> {change.from?.version ?? "ยังไม่ได้ติดตั้ง"}</span>
       <span aria-hidden="true">→</span>
-      <span><span class="muted small">Planned</span> {change.to?.version ?? "Removed"}</span>
+      <span><span class="muted small">จะเป็น</span> {change.to?.version ?? "ถูกลบออก"}</span>
     </div>
-    {#if change.to?.capabilities.length}<p class="small"><strong>Declared behavior:</strong> {change.to.capabilities.join("; ")}</p>{/if}
-    {#if change.to?.panel}<p class="small muted">Includes a web panel</p>{/if}
+    {#if change.to?.capabilities.length}<p class="small"><strong>สิ่งที่ mod แจ้งว่าจะทำ:</strong> {change.to.capabilities.join("; ")}</p>{/if}
+    {#if change.to?.panel}<p class="small muted">มีหน้าตั้งค่าบนเว็บมาด้วย</p>{/if}
     <details>
-      <summary>Source and verification</summary>
-      {#each [{ label: "Current", value: change.from }, { label: "Planned", value: change.to }] as item (item.label)}
+      <summary>แหล่งที่มาและการตรวจสอบ</summary>
+      {#each [{ label: "Current", text: "ตอนนี้", value: change.from }, { label: "Planned", text: "จะเป็น", value: change.to }] as item (item.label)}
         {#if item.value}
           <div class="source">
-            <strong>{item.label}</strong>
+            <strong>{item.text}</strong>
             {#if item.value.identity}
               <span>{item.value.identity.source} · {item.value.identity.tag}</span>
               <code>sha256:{item.value.identity.sha256}</code>
             {:else if item.value.localSha256}
-              <span>{item.label === "Planned" && localIds.includes(change.id) ? "Local directory" : "Local archive"}</span><code>sha256:{item.value.localSha256}</code>
+              <span>{item.label === "Planned" && localIds.includes(change.id) ? "โฟลเดอร์ในเครื่องนี้" : "ไฟล์ ZIP ในเครื่องนี้"}</span><code>sha256:{item.value.localSha256}</code>
             {:else}
-              <span>{item.label === "Current" ? "Legacy or local source unknown" : "Local directory"}</span>
+              <span>{item.label === "Current" ? "ติดตั้งแบบเก่าหรือจากเครื่อง ไม่ทราบแหล่งที่มา" : "โฟลเดอร์ในเครื่องนี้"}</span>
             {/if}
           </div>
         {/if}
@@ -82,35 +82,35 @@
 
 <div class="review">
   <div class="review-header">
-    <div><span class="eyebrow">Prepared plan</span><h3>Confirm changes</h3></div>
+    <div><span class="eyebrow">รายการที่เตรียมไว้</span><h3>ยืนยันสิ่งที่จะเปลี่ยน</h3></div>
     <span class="small muted mono">{prepared.plan.dir}</span>
   </div>
   {#if warnings.experimental.length}
     <div class="note warn" role="alert">
       <Icon name="alert" />
-      <strong>Experimental mods</strong>
-      <span>{warnings.experimental.join(", ")} {warnings.experimental.length === 1 ? "is" : "are"} marked experimental and may behave unexpectedly.</span>
+      <strong>mod ทดลอง</strong>
+      <span>{warnings.experimental.join(", ")} ถูกระบุว่าเป็น mod ทดลอง อาจทำงานไม่เป็นไปตามที่คาด</span>
     </div>
   {/if}
   {#if warnings.untrusted.length}
     <div class="note warn" role="alert">
       <Icon name="shield" />
-      <strong>Review third-party mods</strong>
-      <span>{warnings.untrusted.join(", ")} {warnings.untrusted.length === 1 ? "does" : "do"} not come from the tinkerglass organization or a maintainer. Review their sources; mods run with device privileges.</span>
+      <strong>ตรวจดู mod จากผู้พัฒนาภายนอก</strong>
+      <span>{warnings.untrusted.join(", ")} ไม่ได้มาจากทีม tinkerglass หรือผู้ดูแลโครงการ ตรวจดูแหล่งที่มาก่อน เพราะ mod ทำงานด้วยสิทธิ์ระดับเครื่องของแว่น</span>
     </div>
   {/if}
   {#if endsTry || platform !== "keep" || changed.length}
-    <ul class="changes" aria-label="Planned changes">
+    <ul class="changes" aria-label="สิ่งที่จะเปลี่ยน">
       {#if endsTry}
         <li class="change">
           <div class="change-head">
-            <div class="title"><strong>Temporary install</strong><span class="small muted">first step</span></div>
-            <span class="pill warn">End</span>
+            <div class="title"><strong>ติดตั้งชั่วคราว</strong><span class="small muted">ขั้นแรก</span></div>
+            <span class="pill warn">เลิกลอง</span>
           </div>
           <p class="small muted">
-            Installing persistently first ends the running temporary install: the stock UI returns,
-            then this plan is installed. If the install fails, the goggles keep what was on them
-            before the temporary install.
+            การติดตั้งถาวรจะเลิกการติดตั้งชั่วคราวที่กำลังทำงานอยู่ก่อน: แว่นกลับไปเมนูเดิมของ DJI
+            แล้วจึงติดตั้งตามรายการนี้ ถ้าติดตั้งไม่สำเร็จ แว่นจะยังมีสิ่งที่เคยมีอยู่
+            ก่อนการติดตั้งชั่วคราว
           </p>
         </li>
       {/if}
@@ -118,12 +118,12 @@
       {#each changed as change (change.id)}{@render modChange(change)}{/each}
     </ul>
   {:else}
-    <p class="small muted">No changes.</p>
+    <p class="small muted">ไม่มีอะไรเปลี่ยน</p>
   {/if}
   {#if platform === "keep" || kept.length}
     <details class="unchanged">
       <summary>{unchangedSummary}</summary>
-      <ul class="changes" aria-label="Unchanged items">
+      <ul class="changes" aria-label="รายการที่ไม่เปลี่ยน">
         {#if platform === "keep"}{@render platformCard()}{/if}
         {#each kept as change (change.id)}{@render modChange(change)}{/each}
       </ul>

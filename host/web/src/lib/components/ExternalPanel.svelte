@@ -40,7 +40,7 @@
 
   function current() {
     if (!connection || app.g !== connection || app.status?.dir !== snapshot.dir || app.status.ram !== ram)
-      throw new Error("the installed mod or connection changed");
+      throw new Error("mod ที่ติดตั้งหรือการเชื่อมต่อเปลี่ยนไปแล้ว");
     return connection;
   }
 
@@ -88,7 +88,7 @@
       if (destroyed || token !== request) return;
       current();
       const bytes = downloaded.files.get(downloaded.entry);
-      if (!bytes) throw new Error("release has no panel entry");
+      if (!bytes) throw new Error("mod นี้ไม่มีไฟล์ panel");
       html = panelDocument(new TextDecoder("utf-8", { fatal: true }).decode(bytes), appCss);
       release = downloaded;
     } catch (e) {
@@ -225,7 +225,7 @@
   function loaded() {
     if (!release || !frame?.contentWindow) return;
     if (initialized) {
-      error = "Panel navigated away; its device access was closed.";
+      error = "panel เปลี่ยนไปหน้าอื่น จึงปิดการเข้าถึงแว่นของ panel แล้ว";
       if (!liveMod) onerror?.(error);
       void close().catch((e) => { error = String(e); });
       return;
@@ -282,19 +282,19 @@
 
 <div class="stack tight">
   {#if loading || (html !== null && !measured)}
-    <p class="small muted" role="status">Loading panel…</p>
+    <p class="small muted" role="status">กำลังโหลด panel…</p>
   {/if}
   {#if !loading && html !== null}
-    <iframe bind:this={frame} class:pending={!measured} title="{mod.id} panel" sandbox="allow-scripts" allow="display-capture"
+    <iframe bind:this={frame} class:pending={!measured} title="panel ของ {mod.id}" sandbox="allow-scripts" allow="display-capture"
       srcdoc={html} onload={loaded} style:height="{height}px"></iframe>
   {/if}
   {#if restartConfirm}
     <div class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="panel-restart-title">
-      <strong id="panel-restart-title">Restart the goggles' UI?</strong>
-      <span class="small muted">Restart to apply {release?.manifest.name ?? mod.id}'s saved data.</span>
+      <strong id="panel-restart-title">เริ่ม UI ของแว่นใหม่?</strong>
+      <span class="small muted">เริ่มใหม่เพื่อใช้ข้อมูลที่บันทึกไว้ของ {release?.manifest.name ?? mod.id}</span>
       <div class="row">
-        <button bind:this={cancelRestartButton} onclick={() => restartDecision?.(false)}>Cancel</button>
-        <button class="primary" onclick={() => restartDecision?.(true)}>Restart UI</button>
+        <button bind:this={cancelRestartButton} onclick={() => restartDecision?.(false)}>ยกเลิก</button>
+        <button class="primary" onclick={() => restartDecision?.(true)}>เริ่ม UI ใหม่</button>
       </div>
     </div>
   {/if}

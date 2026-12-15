@@ -7,19 +7,19 @@ const str = (value: unknown) => typeof value === "string" && value ? value : und
 export function predicateLabel(type: string | undefined): string {
   switch (type) {
     case "https://slsa.dev/provenance/v1":
-    case "https://slsa.dev/provenance/v0.2": return "Build provenance";
+    case "https://slsa.dev/provenance/v0.2": return "ที่มาของการ build";
     case "https://spdx.dev/Document": return "SBOM (SPDX)";
     case "https://cyclonedx.org/bom": return "SBOM (CycloneDX)";
-    case "https://tinkerglass.org/attestation/vouch/v1": return "Maintainer vouch";
-    default: return type ?? "Attestation";
+    case "https://tinkerglass.org/attestation/vouch/v1": return "ผู้ดูแลรับรอง";
+    default: return type ?? "การรับรอง (attestation)";
   }
 }
 
 export function predicateNote(type: string | undefined): string | undefined {
   switch (type) {
     case "https://slsa.dev/provenance/v1":
-    case "https://slsa.dev/provenance/v0.2": return "Where and how this archive was built.";
-    case "https://tinkerglass.org/attestation/vouch/v1": return "A person signed in with their own account and vouched for this archive.";
+    case "https://slsa.dev/provenance/v0.2": return "ไฟล์นี้ถูก build ที่ไหนและอย่างไร";
+    case "https://tinkerglass.org/attestation/vouch/v1": return "มีคนลงชื่อเข้าใช้ด้วยบัญชีของตัวเอง แล้วรับรองไฟล์นี้";
     default: return undefined;
   }
 }
@@ -43,8 +43,8 @@ export interface ProvenanceView {
 const ISSUERS: Record<string, string> = { "https://token.actions.githubusercontent.com": "GitHub Actions" };
 // GitHub's runner_environment values; the certificate carries the same two
 const RUNNERS: Record<string, { label: string; selfHosted: boolean }> = {
-  "github-hosted": { label: "GitHub-hosted runner", selfHosted: false },
-  "self-hosted": { label: "Self-hosted runner", selfHosted: true },
+  "github-hosted": { label: "เครื่องของ GitHub", selfHosted: false },
+  "self-hosted": { label: "เครื่องของผู้พัฒนาเอง (self-hosted)", selfHosted: true },
 };
 
 export function refInfo(ref: string): NonNullable<ProvenanceView["ref"]> {

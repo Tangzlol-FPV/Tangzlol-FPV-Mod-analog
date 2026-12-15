@@ -9,12 +9,12 @@ import type { SessionProgress } from "#core/session.ts";
 export type StepKey = "check" | "prepare" | "upload" | "commit" | "start" | "health";
 
 export const STEPS: { key: StepKey; label: string }[] = [
-  { key: "check", label: "Check the goggles" },
-  { key: "prepare", label: "Prepare" },
-  { key: "upload", label: "Upload the mods" },
-  { key: "commit", label: "Install" },
-  { key: "start", label: "Start the mods" },
-  { key: "health", label: "Check the mods stay up" },
+  { key: "check", label: "ตรวจแว่น" },
+  { key: "prepare", label: "เตรียม" },
+  { key: "upload", label: "อัปโหลด mod" },
+  { key: "commit", label: "ติดตั้ง" },
+  { key: "start", label: "เริ่ม mod" },
+  { key: "health", label: "ตรวจว่า mod ทำงานได้ต่อเนื่อง" },
 ];
 
 /** Seconds the short steps usually take (a few shell round trips each); `finish` comes after
@@ -124,7 +124,7 @@ export function estimate(t: Timeline, now: number): Estimate {
           const left = t.upload.total ? t.upload.total - t.upload.done : total;
           add(left !== null && useRate ? left / useRate : null);
           if (t.upload.total)
-            detail = `${bytes(t.upload.done)} of ${bytes(t.upload.total)}${rate ? ` · ${bytes(rate)}/s` : " · measuring speed…"}`;
+            detail = `${bytes(t.upload.done)} จาก ${bytes(t.upload.total)}${rate ? ` · ${bytes(rate)}/s` : " · กำลังวัดความเร็ว…"}`;
         } else add(total && useRate ? total / useRate : null);
         break;
       }
@@ -132,15 +132,15 @@ export function estimate(t: Timeline, now: number): Estimate {
         // tgd's start: the stock UI's settle wait (logged, or due after a stop), then the swap
         const left = settle();
         add(left + (now_ ? Math.max(0.5, TYPICAL.start - inStep) : TYPICAL.start));
-        if (now_ && left > 1) detail = `the goggles' menu just restarted: ${Math.ceil(left)} s to settle`;
+        if (now_ && left > 1) detail = `เมนูของแว่นเพิ่งเริ่มใหม่: รออีก ${Math.ceil(left)} วินาทีให้นิ่ง`;
         break;
       }
       case "health": {
-        if (t.step === "finish") { add(Math.max(0.5, TYPICAL.finish - inStep)); detail = "finishing up"; break; }
+        if (t.step === "finish") { add(Math.max(0.5, TYPICAL.finish - inStep)); detail = "กำลังเก็บงานขั้นสุดท้าย"; break; }
         const h = toHealthy();
         add((h ?? HEALTH_S + POLL_S) + TYPICAL.finish);
-        if (now_) detail = runningEarly && h !== null ? `the mods are running · final check in ${Math.ceil(h)} s`
-          : "the goggles' menu is starting with the mods";
+        if (now_) detail = runningEarly && h !== null ? `mod กำลังทำงาน · ตรวจครั้งสุดท้ายในอีก ${Math.ceil(h)} วินาที`
+          : "เมนูของแว่นกำลังเริ่มพร้อม mod";
         break;
       }
     }
@@ -157,7 +157,7 @@ export function estimate(t: Timeline, now: number): Estimate {
 export function formatRemaining(s: number | null): string | null {
   if (s === null) return null;
   const r = Math.max(1, Math.round(s));
-  if (r < 60) return `${r} s`;
+  if (r < 60) return `${r} วินาที`;
   const m = Math.floor(r / 60), sec = Math.round((r % 60) / 5) * 5;
-  return sec ? `${m} min ${sec} s` : `${m} min`;
+  return sec ? `${m} นาที ${sec} วินาที` : `${m} นาที`;
 }

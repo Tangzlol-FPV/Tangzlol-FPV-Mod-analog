@@ -9,22 +9,22 @@
 <div class="scrim" role="presentation">
   <div class="card dialog" role="alertdialog" aria-labelledby="fw-title" aria-describedby="fw-body" aria-modal="true">
     <span class="ico"><Icon name="alert" size={28} /></span>
-    <h2 id="fw-title">{q.fw.version ? `Firmware ${q.fw.version} is not tested` : "This firmware could not be identified"}</h2>
+    <h2 id="fw-title">{q.fw.version ? `Firmware ${q.fw.version} ยังไม่ได้ทดสอบ` : "ระบุ firmware นี้ไม่ได้"}</h2>
     <div id="fw-body" class="stack tight">
       <p>
-        tinkerglass is tested on firmware <strong>{q.fw.latest}</strong> only. On other versions the mods can crash the
-        goggles' menu (it comes back by itself), and parts may not work.
+        tinkerglass ทดสอบแล้วเฉพาะบน firmware <strong>{q.fw.latest}</strong> บนรุ่นอื่น mod อาจทำให้เมนูของแว่นล่ม
+        (เมนูจะกลับมาเอง) และบางส่วนอาจใช้ไม่ได้
       </p>
-      <p><strong>The safe choice:</strong> update the goggles to {q.fw.latest} with DJI Fly, then come back.</p>
+      <p><strong>ทางที่ปลอดภัย:</strong> อัปเดตแว่นเป็น {q.fw.latest} ด้วย DJI Fly แล้วกลับมาใหม่</p>
       {#if q.when === "connect"}
-        <p class="small muted">Continuing only turns on the goggles' developer access over USB; nothing else changes until you install.</p>
+        <p class="small muted">การทำต่อจะเปิดแค่การเข้าถึงสำหรับนักพัฒนาผ่าน USB ของแว่น อย่างอื่นไม่เปลี่ยนจนกว่าคุณจะติดตั้ง</p>
       {:else}
-        <p class="small muted">If the mods misbehave, switching the goggles off and on again brings back their normal menu.</p>
+        <p class="small muted">ถ้า mod ทำงานผิดปกติ ปิดแล้วเปิดแว่นใหม่ เมนูปกติจะกลับมา</p>
       {/if}
     </div>
     <div class="row">
-      <button class="primary" onclick={() => app.answerFirmware(false)}>Stop here</button>
-      <button class="danger" onclick={() => app.answerFirmware(true)}>{q.when === "connect" ? "Continue anyway" : "Install anyway"}</button>
+      <button class="primary" onclick={() => app.answerFirmware(false)}>หยุดแค่นี้</button>
+      <button class="danger" onclick={() => app.answerFirmware(true)}>{q.when === "connect" ? "ยังไงก็ทำต่อ" : "ยังไงก็ติดตั้ง"}</button>
     </div>
   </div>
 </div>

@@ -96,7 +96,7 @@
 
 <div class="remote">
   <div class="frame" bind:this={frame}>
-    <button class="screen" onclick={() => refresh()} aria-label="Goggles screen: click to refresh; then arrows, Enter = press, Backspace = back">
+    <button class="screen" onclick={() => refresh()} aria-label="หน้าจอแว่น: กดเพื่อโหลดภาพใหม่ จากนั้นใช้ปุ่มลูกศร, Enter = กด, Backspace = กลับ">
       <canvas bind:this={canvas} width="960" height="540" class:dim={!!note}></canvas>
     </button>
 
@@ -104,39 +104,39 @@
       <div class="empty">
         <p>{note}</p>
         <div class="row">
-          <button onclick={() => refresh()}>Try again</button>
-          {#if !app.status?.session.running}<button class="primary" onclick={app.restart} disabled={!!app.busy}>Start the mods</button>{/if}
+          <button onclick={() => refresh()}>ลองอีกครั้ง</button>
+          {#if !app.status?.session.running}<button class="primary" onclick={app.restart} disabled={!!app.busy}>เริ่ม mod</button>{/if}
         </div>
       </div>
     {/if}
 
     <div class="bar">
-      <button class="chip" class:on={live} onclick={toggleLive} aria-pressed={live} title="Refresh about once a second">
-        <span class="dot" class:pulse={live}></span>{live ? "Live" : "Paused"}
+      <button class="chip" class:on={live} onclick={toggleLive} aria-pressed={live} title="โหลดภาพใหม่ประมาณวินาทีละครั้ง">
+        <span class="dot" class:pulse={live}></span>{live ? "สด" : "หยุดชั่วคราว"}
       </button>
-      <button class="chip" onclick={() => refresh()} disabled={busy} title="Refresh now" aria-label="Refresh">
+      <button class="chip" onclick={() => refresh()} disabled={busy} title="โหลดภาพใหม่ตอนนี้" aria-label="โหลดภาพใหม่">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
       </button>
-      <button class="chip" onclick={save} title="Save a full-size PNG" aria-label="Save PNG">
+      <button class="chip" onclick={save} title="บันทึกภาพ PNG ขนาดเต็ม" aria-label="บันทึก PNG">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
       </button>
       {#if age}<span class="meta">{age}</span>{/if}
     </div>
 
     <div class="controls">
-      <button class="back" class:hit={pressed === "BACK"} onclick={() => press("BACK")} aria-label="Back" title="Back (Backspace)">
+      <button class="back" class:hit={pressed === "BACK"} onclick={() => press("BACK")} aria-label="กลับ" title="กลับ (Backspace)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
       </button>
-      <div class="pad" aria-label="Joystick">
-        <button class="dir up" class:hit={pressed === "UP"} onclick={() => press("UP")} aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
-        <button class="dir right" class:hit={pressed === "RIGHT"} onclick={() => press("RIGHT")} aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
-        <button class="dir down" class:hit={pressed === "DOWN"} onclick={() => press("DOWN")} aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
-        <button class="dir left" class:hit={pressed === "LEFT"} onclick={() => press("LEFT")} aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
-        <button class="ok" class:hit={pressed === "OK"} onclick={() => press("OK")} aria-label="Press (OK)" title="Press (Enter)"></button>
+      <div class="pad" aria-label="จอยสติ๊ก">
+        <button class="dir up" class:hit={pressed === "UP"} onclick={() => press("UP")} aria-label="ขึ้น"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
+        <button class="dir right" class:hit={pressed === "RIGHT"} onclick={() => press("RIGHT")} aria-label="ขวา"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+        <button class="dir down" class:hit={pressed === "DOWN"} onclick={() => press("DOWN")} aria-label="ลง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+        <button class="dir left" class:hit={pressed === "LEFT"} onclick={() => press("LEFT")} aria-label="ซ้าย"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
+        <button class="ok" class:hit={pressed === "OK"} onclick={() => press("OK")} aria-label="กด (OK)" title="กด (Enter)"></button>
       </div>
     </div>
   </div>
-  <p class="small muted">The goggles' menu layer as the UI draws it (the video plane is not captured). Click into the picture to use the keyboard: arrows, Enter = press, Backspace = back. Agents use the same calls: <code>./tg key DOWN OK --snap=ui.png</code>.</p>
+  <p class="small muted">ภาพเมนูของแว่นตามที่ UI วาด (ไม่รวมภาพวิดีโอ) กดที่ภาพเพื่อใช้คีย์บอร์ด: ปุ่มลูกศร, Enter = กด, Backspace = กลับ Agent ใช้คำสั่งเดียวกัน: <code>./tg key DOWN OK --snap=ui.png</code>.</p>
 </div>
 
 <style>

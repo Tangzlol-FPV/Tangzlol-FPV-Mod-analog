@@ -33,7 +33,7 @@
   });
 </script>
 
-<svelte:head><title>tinkerglass — app</title></svelte:head>
+<svelte:head><title>TinkerGlass Mod Tangzlol_FPV — แอป</title></svelte:head>
 
 <svelte:document onpointerdowncapture={blockedPress} />
 
@@ -62,21 +62,21 @@
       <p class="muted">เปิดหน้านี้ใน <strong>Chrome</strong>, <strong>Edge</strong>, Brave หรือ Opera บนคอมพิวเตอร์ Windows, macOS หรือ Linux
         หรือใน Chrome บนโทรศัพท์ Android เสียบแว่นแล้วกดเชื่อมต่อ ไม่ต้องติดตั้งอะไร</p>
 
-      <h2>No such browser? Install with the command line</h2>
-      <p class="muted">The same install is available as a command, <code>tg</code>, from the
-        <a href="https://github.com/tinkerglass-org/tinkerglass">source repository</a>. You need
-        <a href="https://nodejs.org">Node.js</a> 24 or newer, <a href="https://pnpm.io">pnpm</a>, git and Android's
-        <code>adb</code> on a computer:</p>
+      <h2>ไม่มีเบราว์เซอร์แบบนั้น? ติดตั้งด้วย command line</h2>
+      <p class="muted">การติดตั้งแบบเดียวกันทำได้ด้วยคำสั่ง <code>tg</code> จาก
+        <a href="https://github.com/tinkerglass-org/tinkerglass">source repository</a> ต้องมี
+        <a href="https://nodejs.org">Node.js</a> 24 ขึ้นไป, <a href="https://pnpm.io">pnpm</a>, git และ
+        <code>adb</code> ของ Android บนคอมพิวเตอร์:</p>
       <pre class="cmd">git clone https://github.com/tinkerglass-org/tinkerglass
 cd tinkerglass
 pnpm install
 ./tg doctor     # checks this computer's tools and the goggles
 ./tg adb        # turns on ADB over USB (the goggles on, plugged in)
 ./tg install    # installs tinkerglass with its default mods</pre>
-      <p class="small muted">On Windows use <code>.\tg</code> instead of <code>./tg</code>. <code>tg status</code> shows what is
-        installed, and <code>tg logs -f</code> follows the goggles' log. The CLI installs, updates and removes tinkerglass,
-        starts and stops the mods and sets their options (<code>tg config</code>); the app in the browser stays the nicer way to
-        manage and set up mods. Details: <a href="https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/dev.md">docs/dev.md</a>.</p>
+      <p class="small muted">บน Windows ใช้ <code>.\tg</code> แทน <code>./tg</code> คำสั่ง <code>tg status</code> แสดงสิ่งที่
+        ติดตั้งอยู่ และ <code>tg logs -f</code> แสดง log ของแว่นต่อเนื่อง CLI ใช้ติดตั้ง อัปเดต และลบ tinkerglass
+        เริ่มและหยุด mod และตั้งค่าตัวเลือกของ mod (<code>tg config</code>) ส่วนแอปในเบราว์เซอร์ยังเป็นวิธีที่สะดวกกว่า
+        ในการจัดการและตั้งค่า mod รายละเอียด: <a href="https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/dev.md">docs/dev.md</a></p>
     </div>
   {:else if app.screen === "start" || app.screen === "connecting"}
     <Connect />

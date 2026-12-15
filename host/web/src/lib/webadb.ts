@@ -13,7 +13,7 @@ const filters = [{ vendorId: contract.usb.vid }];
 
 function manager() {
   const m = AdbDaemonWebUsbDeviceManager.BROWSER;
-  if (!m) throw new Error("WebUSB is not available in this browser (use Chrome or Edge)");
+  if (!m) throw new Error("เบราว์เซอร์นี้ใช้ WebUSB ไม่ได้ (ใช้ Chrome หรือ Edge)");
   return m;
 }
 
@@ -40,9 +40,9 @@ async function claim(d: AdbDaemonWebUsbDevice): Promise<AdbDaemonWebUsbConnectio
     return await d.connect();
   } catch (e) {
     if (e instanceof AdbDaemonWebUsbDevice.DeviceBusyError)
-      throw new Error("The goggles' ADB is in use by another program; close it, then Connect again:\n" +
-        "- an adb server: run adb kill-server (Android Studio and scrcpy start one)\n" +
-        "- another tab or window with this app");
+      throw new Error("ADB ของแว่นถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นแล้วกดเชื่อมต่ออีกครั้ง:\n" +
+        "- adb server: รัน adb kill-server (Android Studio และ scrcpy เปิดไว้ให้เอง)\n" +
+        "- แท็บหรือหน้าต่างอื่นที่เปิดแอปนี้อยู่");
     throw e;
   }
 }
@@ -81,7 +81,7 @@ async function open(d: AdbDaemonWebUsbDevice): Promise<Adb> {
   } catch (e) {
     if (!(e instanceof HandshakeTimeout)) throw e;
     await d.raw.close().catch(() => {});
-    throw new Error("The goggles' ADB did not answer; unplug the goggles, plug them in again, then Connect");
+    throw new Error("ADB ของแว่นไม่ตอบ ถอดสายแว่นแล้วเสียบใหม่ จากนั้นกดเชื่อมต่อ");
   }
 }
 
@@ -104,7 +104,7 @@ export class WebAdbDevice implements Device {
   static async connect(pick: boolean, expected?: USBDevice): Promise<WebAdbDevice> {
     let d = await grantedAdbDevice(expected);
     if (!d && pick && !expected) d = await manager().requestDevice({ filters });
-    if (!d) throw new Error(expected ? "the connected goggles are not in ADB mode" : "no goggles in ADB mode");
+    if (!d) throw new Error(expected ? "แว่นที่เชื่อมต่ออยู่ไม่ได้อยู่ในโหมด ADB" : "ไม่พบแว่นในโหมด ADB");
     const dev = new WebAdbDevice(await open(d), d.serial, d.raw);
     try { await connected(dev); } catch (e) { await dev.close(); throw e; }
     return dev;
@@ -163,7 +163,7 @@ export class WebAdbDevice implements Device {
     this.permissive = false;
     this.firmware = undefined;
     try { await this.adb.close(); } catch { /* already gone */ }
-    let last: unknown = new Error("the goggles did not come back over USB");
+    let last: unknown = new Error("แว่นไม่กลับมาเชื่อมต่อผ่าน USB");
     for (let i = 0; i < 10; i++) {
       const d = await grantedAdbDevice(this.usb);
       if (d) {

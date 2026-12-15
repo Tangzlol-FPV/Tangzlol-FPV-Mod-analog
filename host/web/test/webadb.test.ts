@@ -71,6 +71,6 @@ test("an ADB handshake that gets no answer is tried once more on a reset connect
   const second = WebAdbDevice.connect(false);
   await unanswered(1);
   await unanswered(2);
-  await assert.rejects(second, /did not answer/);
+  await assert.rejects(second, /ADB ของแว่นไม่ตอบ/);
   assert.equal(calls.at(-1), "close");
 });

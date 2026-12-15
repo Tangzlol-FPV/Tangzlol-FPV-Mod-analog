@@ -10,6 +10,7 @@
   import { IS_DEV, PREVIEW_PR, SOURCE } from "#web/site.ts";
   import Icon, { type IconName } from "./Icon.svelte";
   import MarketplaceInstall from "./MarketplaceInstall.svelte";
+  import { modText } from "#web/mod-th.ts";
   import ExperimentalWarning from "./ExperimentalWarning.svelte";
 
   const preview = SOURCE === "preview";
@@ -53,14 +54,14 @@
   {#if app.legacy?.running}
     <div class="note warn">
       <Icon name="alert" />
-      <strong>The older mod framework natartos is running.</strong>
-      <span>Restart the goggles (it doesn't start by itself), then connect again.</span>
+      <strong>natartos ซึ่งเป็นระบบ mod รุ่นเก่ากำลังทำงานอยู่</strong>
+      <span>ปิดแล้วเปิดแว่นใหม่ (natartos ไม่เริ่มเอง) แล้วเชื่อมต่ออีกครั้ง</span>
     </div>
   {:else if app.legacy?.present}
     <div class="note plain">
       <Icon name="info" />
-      <strong>natartos{app.legacy.version ? ` ${app.legacy.version}` : ""} is on the goggles.</strong>
-      <span>Installing tinkerglass replaces it. Trying first leaves it alone.</span>
+      <strong>มี natartos{app.legacy.version ? ` ${app.legacy.version}` : ""} อยู่บนแว่น</strong>
+      <span>การติดตั้ง tinkerglass จะแทนที่ natartos ส่วนการลองก่อนจะไม่แตะ natartos</span>
     </div>
   {/if}
 
@@ -71,22 +72,22 @@
   <div class="card main">
     <div class="row between head">
       <div class="stack tight">
-        <span class="eyebrow">{reinstall ? "Your mods" : "Ready to install"}</span>
-        <h2>{reinstall ? "Choose your mods" : "Install tinkerglass"} <span class="ver">{app.bundle?.meta.version ?? ""}</span></h2>
+        <span class="eyebrow">{reinstall ? "mod ของคุณ" : "พร้อมติดตั้ง"}</span>
+        <h2>{reinstall ? "เลือก mod ของคุณ" : "ติดตั้ง tinkerglass"} <span class="ver">{app.bundle?.meta.version ?? ""}</span></h2>
       </div>
     </div>
     <p class="muted">
       {#if preview}
-        {IS_DEV ? "This development build may be unstable." : "This is a preview of unreviewed code."} "Try" runs it until the goggles restart; nothing stays on them.
+        {IS_DEV ? "รุ่นพัฒนานี้อาจไม่เสถียร" : "นี่คือรุ่นตัวอย่างของโค้ดที่ยังไม่ผ่านการตรวจ"} "ลอง" จะรันจนกว่าจะปิดแล้วเปิดแว่นใหม่ ไม่มีอะไรค้างอยู่บนแว่น
       {:else if reinstall}
-        The goggles' menu restarts once with the new choice. Your settings stay.
+        เมนูของแว่นจะเริ่มใหม่หนึ่งครั้งตามที่เลือกใหม่ การตั้งค่าของคุณยังอยู่
       {:else}
-        The mods start right away and appear in the goggles' menu. They run until you switch the goggles off; you can
-        make them start by themselves afterwards.
+        mod จะเริ่มทันทีและขึ้นในเมนูของแว่น ทำงานจนกว่าคุณจะปิดแว่น
+        แล้วค่อยตั้งให้เริ่มเองภายหลังได้
       {/if}
     </p>
 
-    <ul class="mods" aria-label="Mods">
+    <ul class="mods" aria-label="Mod">
       {#each mods as m (m.manifest.id)}
         {@const x = m.manifest}
         {@const needed = required.get(x.id)}
@@ -97,14 +98,14 @@
             <span class="mico"><Icon name={icon(x)} size={22} /></span>
             <span class="body">
               <span class="name"><strong>{x.name}</strong>
-                {#if x.default}<span class="pill accent">Recommended</span>{/if}
+                {#if x.default}<span class="pill accent">แนะนำ</span>{/if}
                 {#if modMaturity(x) !== "stable"}<span class="pill warn">{modMaturity(x).toUpperCase()}</span>{/if}</span>
-              <span class="muted small">{x.summary}</span>
-              {#if needed}<span class="small">Required by {needed}: installed with it.</span>{/if}
+              <span class="muted small">{modText(x.summary)}</span>
+              {#if needed}<span class="small">{needed} ต้องใช้: ติดตั้งไปพร้อมกัน</span>{/if}
               {#if x.schema === 3 && (!app.fw?.version || !supportsFirmware(x, device.platform, app.fw.version))}
-                <span class="small warn">Requires platform / firmware: {Object.entries(x.platforms).map(([platform, range]) => `${platform} ${range}`).join(", ")}.</span>
+                <span class="small warn">ต้องใช้ platform / firmware: {Object.entries(x.platforms).map(([platform, range]) => `${platform} ${range}`).join(", ")}</span>
               {:else if x.schema === 2 && x.firmware && app.fw?.status === "supported" && app.fw.version && !x.firmware.includes(app.fw.version)}
-                <span class="small warn">Tested on firmware {x.firmware.join(", ")} only.</span>
+                <span class="small warn">ทดสอบแล้วเฉพาะ firmware {x.firmware.join(", ")}</span>
               {/if}
             </span>
             <span class="tick" aria-hidden="true"><Icon name="check" size={16} /></span>
@@ -115,8 +116,8 @@
 
     {#if hidden}
       <p class="muted small" data-testid="hidden-selection">
-        {hidden} chosen alpha mod{hidden === 1 ? " is" : "s are"} not listed while Developer mode is off, and
-        {hidden === 1 ? "is" : "are"} installed with the rest.
+        mod ระดับ Alpha ที่เลือกไว้ {hidden} ตัวไม่แสดงในรายการขณะปิดโหมดนักพัฒนา
+        และจะถูกติดตั้งไปพร้อมกับตัวอื่น
       </p>
     {/if}
 
@@ -124,18 +125,18 @@
     {#if !app.legacy?.running}
     <div class="row actions">
       <button class="primary big" onclick={() => go(false)} disabled={blocked}>
-        <Icon name="download" /> {reinstall ? `Install ${selected} mod${selected === 1 ? "" : "s"}` : "Install"}
+        <Icon name="download" /> {reinstall ? `ติดตั้ง ${selected} mod` : "ติดตั้ง"}
       </button>
-      {#if reinstall}<button class="ghost" onclick={() => { app.screen = "overview"; void goto(resolve("/app")); }} disabled={!!app.busy}>Cancel</button>{/if}
+      {#if reinstall}<button class="ghost" onclick={() => { app.screen = "overview"; void goto(resolve("/app")); }} disabled={!!app.busy}>ยกเลิก</button>{/if}
       <!-- not when installed (outside previews): a try would hide the installed mods until the next restart -->
-      {#if !reinstall || preview}<button class="big ghost" onclick={() => go(true)} disabled={blocked}>Just try it (until restart)</button>{/if}
+      {#if !reinstall || preview}<button class="big ghost" onclick={() => go(true)} disabled={blocked}>แค่ลองดู (จนกว่าจะปิดแล้วเปิดแว่นใหม่)</button>{/if}
     </div>
     {/if}
-    <p class="small muted">{selected - hidden} of {mods.length} selected. The display and menu services come with every install.</p>
+    <p class="small muted">เลือกแล้ว {selected - hidden} จาก {mods.length} บริการจอภาพและเมนูมาพร้อมทุกการติดตั้ง</p>
   </div>
 
   {#if app.lines.length}
-    <details class="small"><summary>Connection details</summary><pre class="log">{app.lines.join("\n")}</pre></details>
+    <details class="small"><summary>รายละเอียดการเชื่อมต่อ</summary><pre class="log">{app.lines.join("\n")}</pre></details>
   {/if}
 </div>
 {/if}

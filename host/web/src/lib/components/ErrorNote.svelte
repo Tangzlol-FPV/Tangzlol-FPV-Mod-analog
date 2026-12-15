@@ -5,7 +5,7 @@
   import Icon from "./Icon.svelte";
   import Message from "./Message.svelte";
 
-  let { text, title = "Something went wrong", onretry, ondismiss, scroll = false, children }: {
+  let { text, title = "เกิดข้อผิดพลาด", onretry, ondismiss, scroll = false, children }: {
     text: string;
     title?: string;
     onretry?: () => void;
@@ -24,8 +24,8 @@
   {@render children?.()}
   {#if onretry || ondismiss}
     <div class="row">
-      {#if onretry}<button onclick={onretry}><Icon name="refresh" size={16} /> Retry</button>{/if}
-      {#if ondismiss}<button class="link" onclick={ondismiss}>Dismiss</button>{/if}
+      {#if onretry}<button onclick={onretry}><Icon name="refresh" size={16} /> ลองอีกครั้ง</button>{/if}
+      {#if ondismiss}<button class="link" onclick={ondismiss}>ปิดข้อความ</button>{/if}
     </div>
   {/if}
 </div>

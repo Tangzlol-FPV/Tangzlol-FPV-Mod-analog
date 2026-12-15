@@ -41,8 +41,8 @@ test("version options mark the latest and installed releases and append the loca
   const [newest, installedRelease, old] = [release("2.0.0", "a"), release("1.5.0", "b"), release("1.0.0", "c")];
   const installed = [{ id: "alpha", version: "1.5.0", release: { identity: { source: source.url, tag: "v1.5.0", sha256: "b".repeat(64) } } }] as never;
   assert.deepEqual(versionOptions([newest, installedRelease, old], (release) => isInstalledRelease({ ...newest, ...release }, installed), { manifest: manifest("alpha", "3.0.0") }).map((o) => o.label),
-    ["v2.0.0 (latest)", "v1.5.0 (installed)", "v1.0.0", "v3.0.0 (local)"]);
-  assert.deepEqual(versionOptions([newest], () => false).map((o) => o.label), ["v2.0.0 (latest)"]);
+    ["v2.0.0 (ล่าสุด)", "v1.5.0 (ติดตั้งอยู่)", "v1.0.0", "v3.0.0 (ในเครื่อง)"]);
+  assert.deepEqual(versionOptions([newest], () => false).map((o) => o.label), ["v2.0.0 (ล่าสุด)"]);
   const origin: ListedMod = { kind: "remote", mod: newest, local: { id: "alpha", directory: "alpha" } };
   assert.equal(filterMods([origin], "", "local", "all", "name").length, 1);
   assert.equal(filterMods([origin], "", "remote", "all", "name").length, 1);
@@ -118,7 +118,7 @@ test("catalog groups cached releases by source and selects compatible non-yanked
   assert.equal(compatibleManifest(sdk2.manifest, "zv902", "1.0.1600", false, "1.0.0"), false);
   assert.equal(compatibleManifest(validateManifest({ schema: 2, id: "legacy", name: "Legacy", version: "1",
     summary: "test", build: { preload: { src: ["main.c"] } } }), "zv902", "invalid"), true);
-  assert.throws(() => compatibleReleases(versions, "zv902", "invalid"), /invalid firmware version/);
+  assert.throws(() => compatibleReleases(versions, "zv902", "invalid"), /เลขรุ่น firmware ไม่ถูกต้อง/);
 });
 
 test("installed versions stay selected, can be removed, and untrusted variants stay hidden", () => {
@@ -200,7 +200,7 @@ test("mod details reject route parameters no link produces", async () => {
     { kind: "remote", source: "https://github.com/a/b", tag: "v1/escape" },
     { kind: "remote", source: "https://github.com/a/b", sha256: "invalid" },
   ];
-  for (const target of targets) await assert.rejects(loadModDetails(target, deps), /Invalid|expected/, JSON.stringify(target));
+  for (const target of targets) await assert.rejects(loadModDetails(target, deps), /ไม่ถูกต้อง|expected/, JSON.stringify(target));
 });
 
 test("catalog and details preserve same-tag variant digests", async () => {
@@ -226,7 +226,7 @@ test("catalog and details preserve same-tag variant digests", async () => {
   assert.equal((await loadModDetails({ ...target, sha256: first.sha256 }, deps)).digest, first.sha256);
   const all = await loadModDetails({ ...target, sha256: second.sha256 }, { ...deps, listKnownMods: async () => [first, second] });
   assert.deepEqual(all.versions?.map((version) => version.sha256), [first.sha256, second.sha256]);
-  await assert.rejects(loadModDetails({ ...target, sha256: "c".repeat(64) }, deps), /not in the marketplace/);
+  await assert.rejects(loadModDetails({ ...target, sha256: "c".repeat(64) }, deps), /ไม่อยู่ในคลัง mod/);
   const other = { ...second, id: "beta", manifest: manifest("beta", second.version), sha256: "c".repeat(64) };
   const multi = { ...deps, listKnownMods: async () => [first, second, other] };
   const unqualified = await loadModDetails({ kind: "remote", source: source.url, tag: first.tag }, multi);
@@ -267,11 +267,11 @@ test("mod details resolve the exact source, checkout, or installed version", asy
   const otherDetails = await loadModDetails({ kind: "remote", source: source.url, tag: "v3.0.0" }, deps);
   assert.equal(otherDetails.manifest.version, "3.0.0");
   assert.deepEqual(otherDetails.versions?.map(({ tag }) => tag), ["v2.0.0", "v1.0.0"]);
-  await assert.rejects(loadModDetails({ kind: "remote", source: source.url, tag: "v4.0.0" }, deps), /not in the marketplace/);
+  await assert.rejects(loadModDetails({ kind: "remote", source: source.url, tag: "v4.0.0" }, deps), /ไม่อยู่ในคลัง mod/);
   assert.equal((await loadModDetails({ kind: "local", directory: "checkout-name" }, deps)).manifest.version, "1.0.0");
   assert.equal((await loadModDetails({ kind: "installed", id: "alpha" }, deps)).manifest.version, "1.0.0");
-  await assert.rejects(loadModDetails({ kind: "remote", source: "https://github.com/other/example" }, deps), /not in the marketplace/);
-  await assert.rejects(loadModDetails({ kind: "local", directory: "alpha" }, deps), /not available/);
+  await assert.rejects(loadModDetails({ kind: "remote", source: "https://github.com/other/example" }, deps), /ไม่อยู่ในคลัง mod/);
+  await assert.rejects(loadModDetails({ kind: "local", directory: "alpha" }, deps), /ไม่มีบนเซิร์ฟเวอร์นี้/);
   const rootDeps = { ...deps, locals: [{ id: "alpha", directory: "" }] };
   assert.equal((await loadModDetails({ kind: "local", directory: "" }, rootDeps)).manifest.version, "1.0.0");
   snapshot = { ...snapshot, mods: [{ id: "alpha", version: "2.0.0", release: {
@@ -282,9 +282,9 @@ test("mod details resolve the exact source, checkout, or installed version", asy
   assert.equal(installed.manifest.version, "2.0.0");
   assert.equal(installed.tag, "v2.0.0");
   snapshot = { ...snapshot, mods: [{ id: "alpha", version: "2.0.0", release: null }] };
-  await assert.rejects(loadModDetails({ kind: "installed", id: "alpha" }, deps), /No metadata/);
+  await assert.rejects(loadModDetails({ kind: "installed", id: "alpha" }, deps), /ไม่มีข้อมูล/);
   snapshot = null;
-  await assert.rejects(loadModDetails({ kind: "installed", id: "alpha" }, deps), /not installed/);
+  await assert.rejects(loadModDetails({ kind: "installed", id: "alpha" }, deps), /ไม่ได้ติดตั้ง/);
 });
 
 test("review warns for unverified releases and local archives, not verified releases or removals", () => {

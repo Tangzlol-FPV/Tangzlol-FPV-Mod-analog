@@ -37,27 +37,27 @@
 
 <section class="card options" aria-labelledby="repository-heading">
   <div>
-    <h3 id="repository-heading">Add a Mod from a Git Repository</h3>
-    <p class="small muted">Enter one GitHub repository URL with the "tinkerglass-mod" topic to add its latest release.</p>
+    <h3 id="repository-heading">เพิ่ม mod จาก Git repository</h3>
+    <p class="small muted">ใส่ URL ของ GitHub repository หนึ่งรายการที่มี topic "tinkerglass-mod" เพื่อเพิ่มรุ่นล่าสุดของ mod นั้น</p>
   </div>
   <form onsubmit={add}>
-    <label>Repository URL
+    <label>URL ของ repository
       <input type="text" inputmode="url" bind:value={url} disabled={disabled || busy} required
         placeholder="https://github.com/owner/repository" />
     </label>
-    <button type="submit" disabled={disabled || busy}>Add mod</button>
+    <button type="submit" disabled={disabled || busy}>เพิ่ม mod</button>
   </form>
-  {#if busy}<p class="small muted" role="status">Fetching and verifying the release…</p>{/if}
-  {#if error}<ErrorNote title="Could not add the mod" text={error} ondismiss={() => { error = ""; }} />{/if}
+  {#if busy}<p class="small muted" role="status">กำลังดาวน์โหลดและตรวจสอบรุ่นนี้…</p>{/if}
+  {#if error}<ErrorNote title="เพิ่ม mod ไม่ได้" text={error} ondismiss={() => { error = ""; }} />{/if}
   {#if sources.length}
     <div>
-      <h4>Selected repositories</h4>
+      <h4>repository ที่เลือกไว้</h4>
       <ul class="sources">
         {#each sources as source (source)}
           <li>
             <span class="mono">{source}</span>
             <button type="button" class="ghost" disabled={disabled || busy} onclick={() => onremove(source)}
-              aria-label={`Remove ${source}`}>Remove</button>
+              aria-label={`ลบ ${source} ออก`}>ลบออก</button>
           </li>
         {/each}
       </ul>

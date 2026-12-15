@@ -22,11 +22,11 @@ export function versionOptions(
 ): VersionOption[] {
   const latest = releases.find((mod) => mod.yanked === undefined && !prerelease(mod.version));
   const options = releases.map((mod): VersionOption => {
-    const notes = [mod === latest ? "latest" : "", isInstalled(mod) ? "installed" : ""].filter(Boolean);
+    const notes = [mod === latest ? "ล่าสุด" : "", isInstalled(mod) ? "ติดตั้งอยู่" : ""].filter(Boolean);
     const variant = releases.filter((other) => other.tag === mod.tag).length > 1 ? ` · ${mod.sha256}` : "";
     return { value: modVariantKey(mod), label: `v${mod.version}${notes.length ? ` (${notes.join(", ")})` : ""}${variant}` };
   });
-  if (local) options.push({ value: LOCAL_VERSION, label: local.manifest ? `v${local.manifest.version} (local)` : "Local checkout" });
+  if (local) options.push({ value: LOCAL_VERSION, label: local.manifest ? `v${local.manifest.version} (ในเครื่อง)` : "โค้ดในเครื่อง" });
   return options;
 }
 
@@ -80,7 +80,7 @@ export function compatibleManifest(manifest: Manifest, platform: string, firmwar
   if (manifest.schema === 2) return !manifest.firmware || manifest.firmware.includes(firmware);
   if (!satisfies(sdk, manifest.sdk)) return false;
   const normalized = firmware.split(".").map((part) => String(Number(part))).join(".");
-  if (!valid(normalized)) throw new Error("The connected goggles have an invalid firmware version.");
+  if (!valid(normalized)) throw new Error("แว่นที่เชื่อมต่อมีเลขรุ่น firmware ไม่ถูกต้อง");
   return supportsFirmware(manifest, platform, firmware);
 }
 
@@ -185,7 +185,7 @@ export function filterMods(
 }
 
 export const maturityLabel = (maturity: ModMaturity) =>
-  maturity === "eol" ? "End of Life" : maturity[0].toUpperCase() + maturity.slice(1);
+  maturity === "eol" ? "สิ้นสุดการดูแล" : maturity === "stable" ? "เสถียร" : maturity[0].toUpperCase() + maturity.slice(1);
 
 /** Repositories of the mods preselected on the first installation. */
 export const DEFAULT_MODS = [

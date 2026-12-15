@@ -9,11 +9,11 @@ export interface FirmwareWarning {
 }
 
 export function firmwareWarning(fw: FirmwareInfo | null, connected: boolean, enforcing: string | null = null): FirmwareWarning | null {
-  if (connected && enforcing) return { title: "SELinux stays enforcing", body: `${enforcing}.` };
+  if (connected && enforcing) return { title: "SELinux ยังเป็น enforcing", body: `${enforcing}.` };
   if (!connected || !fw || fw.status === "supported") return null;
   return {
-    title: fw.version ? `Untested firmware ${fw.version}` : "Unknown firmware",
-    body: `tinkerglass is tested on firmware ${fw.latest} only. Mods may crash the goggles' menu (it comes back by itself) ` +
-      `or not work at all. Updating the goggles to ${fw.latest} with DJI Fly is the safe choice.`,
+    title: fw.version ? `firmware ${fw.version} ยังไม่ได้ทดสอบ` : "ไม่รู้จัก firmware นี้",
+    body: `tinkerglass ทดสอบกับ firmware ${fw.latest} เท่านั้น mod อาจทำให้เมนูของแว่นล่ม (เมนูจะกลับมาเอง) ` +
+      `หรือใช้ไม่ได้เลย ทางที่ปลอดภัยคืออัปเดตแว่นเป็น ${fw.latest} ด้วย DJI Fly`,
   };
 }

@@ -179,8 +179,8 @@ class App {
 
   private sessionFailed(r: SessionResult): never {
     throw new Error(r.status?.session.running
-      ? "The mods did not pass their health check (see Logs)."
-      : `The mods stopped${r.status?.last_crash ? `: ${r.status.last_crash}` : " (see Logs)."}`);
+      ? "mod ไม่ผ่านการตรวจสถานะหลังเริ่ม (ดูที่ Log)"
+      : `mod หยุดทำงาน${r.status?.last_crash ? `: ${r.status.last_crash}` : " (ดูที่ Log)"}`);
   }
 
   /** A session operation (restart, applying settings) with the progress view's timeline. */
@@ -204,11 +204,11 @@ class App {
     if (this.bundle) return this.bundle;
     // the bundle is copied into static/ at build time (./tg web, CI), so it is not a typed asset
     const r = await fetch((asset as (p: string) => string)(BUNDLE_PATH));
-    if (!r.ok) throw new Error("this site has no mod bundle (run ./tg web, or the release build)");
+    if (!r.ok) throw new Error("เว็บนี้ไม่มีชุด mod (รัน ./tg web หรือใช้ release build)");
     const zip = new Uint8Array(await r.arrayBuffer());
     // app and bundle are one pair: never install a bundle of another deploy with this code
     if (BUNDLE_SHA256 && (await sha256Hex(zip)) !== BUNDLE_SHA256)
-      throw new Error("this page and the mod bundle on the server are from different versions of the site (it was just updated): reload the page");
+      throw new Error("หน้านี้กับชุด mod บนเซิร์ฟเวอร์มาจากคนละรุ่นของเว็บ (เว็บเพิ่งอัปเดต): โหลดหน้านี้ใหม่");
     this.bundle = await readBundle(zip, SOURCE);
     return this.bundle;
   }
@@ -353,7 +353,7 @@ class App {
 
   /** Connect: the control link when the goggles are in the tinkerglass mode and the mods run;
    *  else a granted ADB device, else enable ADB over DUML first. */
-  connect = () => this.guard("Connecting", async () => {
+  connect = () => this.guard("กำลังเชื่อมต่อ", async () => {
     this.disconnected = false;
     this.lost = false;
     this.screen = "connecting";
@@ -390,7 +390,7 @@ class App {
   });
 
   /** Second click after enabling (some systems need a fresh permission). */
-  pickDevice = () => this.guard("Connecting", async () => {
+  pickDevice = () => this.guard("กำลังเชื่อมต่อ", async () => {
     this.dev = await WebAdbDevice.connect(true);
     this.needClick = false;
     this.screen = "connecting";
@@ -580,7 +580,7 @@ class App {
   }
 
   /** The Reconnect button after a lost connection. */
-  reconnect = () => this.guard("Reconnecting", () => this.restore());
+  reconnect = () => this.guard("กำลังเชื่อมต่อใหม่", () => this.restore());
 
   /** Bytes an install of `mods` uploads (for the time estimate before the upload starts). */
   private uploadBytes(bundle: Bundle, mods: string[]): number {
@@ -593,12 +593,12 @@ class App {
   private async previewSnapshot(goggles: Goggles, link: ControlLink | null, dev: Device | null): Promise<InstalledMods | null> {
     if (link) return readInstalledModsFrom(() => goggles.status(), async (path, limit) => {
       const bytes = await link.readWhole(path, limit + 1);
-      if (!bytes) throw new Error(`installed file missing: ${path}`);
-      if (bytes.length > limit) throw new Error(`installed file exceeds size limit: ${path}`);
+      if (!bytes) throw new Error(`ไม่พบไฟล์ที่ติดตั้งไว้: ${path}`);
+      if (bytes.length > limit) throw new Error(`ไฟล์ที่ติดตั้งไว้ใหญ่เกินกำหนด: ${path}`);
       return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     });
     if (dev) return readInstalledMods(dev);
-    throw new Error("installed metadata is unavailable");
+    throw new Error("อ่านข้อมูล mod ที่ติดตั้งไว้ไม่ได้");
   }
 
   /** ADB that ensureGoggles took for the marketplace page because no way to the goggles was up. */
@@ -626,35 +626,35 @@ class App {
   async installedSnapshot(): Promise<InstalledMods | null> {
     await this.ensureGoggles();
     const goggles = this.g;
-    if (!goggles) throw new Error("Connect the goggles in the app to view installed mod details.");
+    if (!goggles) throw new Error("เชื่อมต่อแว่นในแอปก่อน เพื่อดูรายละเอียด mod ที่ติดตั้งไว้");
     const snapshot = await this.previewSnapshot(goggles, this.link, this.dev);
-    if (this.g !== goggles) throw new Error("goggles disconnected while reading installed mods");
+    if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างอ่าน mod ที่ติดตั้งไว้");
     return snapshot;
   }
 
   async localRelease(snapshot: InstalledMods, mod: InstalledMod) {
     const goggles = this.g, link = this.link;
-    if (!goggles) throw new Error("goggles disconnected");
+    if (!goggles) throw new Error("แว่นไม่ได้เชื่อมต่ออยู่");
     const release = await readInstalledLocalMod(snapshot, mod, (path, limit) =>
       link ? link.readWhole(path, limit + 1) : goggles.readFile(path, limit + 1));
-    if (this.g !== goggles) throw new Error("goggles disconnected while reading local mod");
+    if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างอ่าน mod ที่ติดตั้งจากเครื่อง");
     return release;
   }
 
   async installedPanel(snapshot: InstalledMods, mod: InstalledMod) {
     const goggles = this.g, link = this.link;
-    if (!goggles) throw new Error("goggles disconnected");
+    if (!goggles) throw new Error("แว่นไม่ได้เชื่อมต่ออยู่");
     const panel = await readInstalledPanel(snapshot, mod, (path, limit) =>
       link ? link.readWhole(path, limit + 1) : goggles.readFile(path, limit + 1));
-    if (this.g !== goggles) throw new Error("goggles disconnected while reading panel");
+    if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างอ่าน panel ของ mod");
     return panel;
   }
 
   private previewDowngrade(snapshot: InstalledMods | null, bundle: Bundle): Update | null {
     if (snapshot && this.status?.version !== snapshot.version)
-      throw new Error("installed version changed; refresh the status and preview again");
+      throw new Error("รุ่นที่ติดตั้งเปลี่ยนไปแล้ว อ่านสถานะใหม่แล้วดูก่อนติดตั้งอีกครั้ง");
     const downgrade = snapshot ? platformDowngradeFor({ version: snapshot.version, mods: this.status?.mods }, bundle) : null;
-    if (downgrade && !this.devMode) throw new Error("platform downgrades require Developer mode");
+    if (downgrade && !this.devMode) throw new Error("การลดรุ่นของระบบต้องเปิดโหมดนักพัฒนาก่อน");
     return downgrade;
   }
 
@@ -665,10 +665,10 @@ class App {
       throw new Error("local mods are only available from the local development server");
     await this.ensureGoggles();
     const goggles = this.g, link = this.link, dev = this.dev;
-    if (!goggles) throw new Error("goggles disconnected");
+    if (!goggles) throw new Error("แว่นไม่ได้เชื่อมต่ออยู่");
     const snapshot = await this.previewSnapshot(goggles, link, dev);
     if (expected !== undefined && (snapshot?.dir !== expected?.dir || !!snapshot?.ram !== !!expected?.ram))
-      throw new Error("installed set changed; reopen the mod catalogue");
+      throw new Error("mod ที่ติดตั้งไว้เปลี่ยนไปแล้ว เปิดคลัง mod ใหม่อีกครั้ง");
     let bundle: Bundle;
     let bundleRevision: string | undefined;
     if (localIds.length && import.meta.env.DEV && import.meta.env.VITE_TG_LIVE_BUNDLE) {
@@ -691,14 +691,14 @@ class App {
       noteTrust(await downloadBrowserMod(source, identity.tag, allowUntrusted, { sha256: identity.sha256 }));
     const latest = async (source: Parameters<typeof downloadBrowserMod>[0],
       selection?: Pick<MarketplaceModSelection, "id"> & Partial<Pick<MarketplaceModSelection, "tag" | "sha256">>) => {
-      if (!selection?.id) throw new Error(`Select a marketplace variant for ${source.url}.`);
-      if (!selection.tag || !selection.sha256) throw new Error(`Select a marketplace version for ${selection.id}.`);
+      if (!selection?.id) throw new Error(`เลือกแบบของ mod จากคลัง mod สำหรับ ${source.url}`);
+      if (!selection.tag || !selection.sha256) throw new Error(`เลือกรุ่นจากคลัง mod สำหรับ ${selection.id}`);
       return noteTrust(await downloadSelectedMod({ source, ...selection, tag: selection.tag, sha256: selection.sha256 }, allowUntrusted));
     };
-    if (files.length && !allowUntrusted) throw new Error("mod ZIPs require the Developer setting for untrusted mods");
+    if (files.length && !allowUntrusted) throw new Error("ไฟล์ ZIP ของ mod ต้องเปิดการตั้งค่า mod ที่ยังไม่ได้รับการยืนยันในโหมดนักพัฒนาก่อน");
     const local = [];
     for (const file of files) {
-      if (file.size > device.limits.ram_bytes) throw new Error(`${file.name}: mod archive exceeds size limit`);
+      if (file.size > device.limits.ram_bytes) throw new Error(`${file.name}: ไฟล์ mod ใหญ่เกินกำหนด`);
       const archive = new Uint8Array(await file.arrayBuffer());
       local.push(await readLocalModRelease(archive));
     }
@@ -708,14 +708,14 @@ class App {
       local.push(await localBuildRelease(bundle, mod));
     }
     const readLocal = (mod: InstalledMod) => {
-      if (!snapshot) throw new Error("installed snapshot unavailable");
-      if (!allowUntrusted && !localModIds.includes(mod.id)) throw new Error(`${mod.id}: installed locally; uncheck it to remove it, select a marketplace release to replace it, or enable untrusted mods in Developer settings`);
+      if (!snapshot) throw new Error("อ่านข้อมูล mod ที่ติดตั้งไว้ไม่ได้");
+      if (!allowUntrusted && !localModIds.includes(mod.id)) throw new Error(`${mod.id}: ติดตั้งจากเครื่องไว้ เอาเครื่องหมายเลือกออกเพื่อลบออก เลือกรุ่นจากคลัง mod เพื่อแทนที่ หรือเปิดใช้ mod ที่ยังไม่ได้รับการยืนยันในการตั้งค่าของโหมดนักพัฒนา`);
       return this.localRelease(snapshot, mod);
     };
     const prepared = await planMarketplace(platform, snapshot, selections, remove, this.fw?.version ?? null, exact, latest, local, readLocal);
-    if (this.g !== goggles) throw new Error("goggles disconnected while preparing the preview");
+    if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างเตรียมดูก่อนติดตั้ง");
     const bootStart = !!(await goggles.status())?.armed;
-    if (this.g !== goggles) throw new Error("goggles disconnected while preparing the preview");
+    if (this.g !== goggles) throw new Error("แว่นหลุดการเชื่อมต่อระหว่างเตรียมดูก่อนติดตั้ง");
     return { snapshot, prepared, bootStart, downgrade, localBuild: localIds.length > 0,
       trustedIds: [...trustedIds], bundleRevision };
   }
@@ -740,7 +740,7 @@ class App {
    *  `ram`: a try, gone after the goggles restart. */
   install = (mods: string[], opts: { ram: boolean; downgrade?: boolean; marketplace?: MarketplacePreview }) => {
     const update = !!this.status?.installed && !opts.ram;
-    return this.guard(opts.ram ? "Trying" : opts.downgrade ? "Downgrading" : update ? "Updating" : "Installing", () => this.withAdb(async () => {
+    return this.guard(opts.ram ? "กำลังลอง" : opts.downgrade ? "กำลังลดรุ่น" : update ? "กำลังอัปเดต" : "กำลังติดตั้ง", () => this.withAdb(async () => {
       const fw = this.fw ?? firmwareInfo(null);
       if (fw.status !== "supported" && !this.fwAccepted && !(await this.askFirmware(fw, "install"))) return;
       let snapshot = await readInstalledMods(this.dev!);
@@ -748,20 +748,20 @@ class App {
       // a persistent install made from a reviewed plan ends the temporary install as its first step
       const endsTry = !opts.ram && !!snapshot?.ram;
       if (endsTry && !confirmed?.snapshot?.ram)
-        throw new Error("preview the plan first: installing persistently ends the temporary install");
+        throw new Error("ดูก่อนติดตั้งก่อน: การติดตั้งถาวรจะจบการติดตั้งชั่วคราว");
       if (confirmed?.downgrade && (!this.devMode || !opts.downgrade))
-        throw new Error("platform downgrades require Developer mode and an explicit downgrade confirmation");
+        throw new Error("การลดรุ่นของระบบต้องเปิดโหมดนักพัฒนาและยืนยันการลดรุ่นก่อน");
       if (confirmed?.localBuild && (!opts.ram || !localModIds.length)) throw new Error("local previews are only valid for temporary installs");
       if (confirmed?.localBuild) await this.checkLocalRevision(confirmed);
       if (confirmed) {
         if (JSON.stringify(snapshot) !== JSON.stringify(confirmed.snapshot))
-          throw new Error("installed set changed; preview the marketplace plan again");
+          throw new Error("mod ที่ติดตั้งไว้เปลี่ยนไปแล้ว ดูก่อนติดตั้งอีกครั้ง");
         if (!!(await tgdStatus(this.dev!))?.armed !== confirmed.bootStart)
-          throw new Error("boot start changed; preview the marketplace plan again");
+          throw new Error("การตั้งค่าเริ่มเองตอนเปิดแว่นเปลี่ยนไปแล้ว ดูก่อนติดตั้งอีกครั้ง");
         const selected = confirmed.prepared.plan.mods.filter((mod) => !isCore(mod.manifest.id)).map((mod) => mod.manifest.id);
-        if (JSON.stringify(mods) !== JSON.stringify(selected)) throw new Error("selection changed; preview the plan again");
+        if (JSON.stringify(mods) !== JSON.stringify(selected)) throw new Error("รายการที่เลือกเปลี่ยนไปแล้ว ดูก่อนติดตั้งอีกครั้ง");
       } else if (snapshot?.mods.length) {
-        throw new Error("installed mods require an explicit marketplace preview; open Add or remove mods");
+        throw new Error("มี mod ติดตั้งอยู่แล้ว ต้องดูก่อนติดตั้งจากคลัง mod ก่อน: เปิดหน้าเพิ่มหรือลบ mod");
       }
       const bundle = confirmed?.prepared.bundle ?? await this.loadBundle();
       if (endsTry) {
@@ -772,7 +772,7 @@ class App {
       }
       this.op = {
         kind: opts.ram ? "try" : opts.downgrade ? "downgrade" : update ? "update" : "install",
-        title: opts.ram ? "Trying the mods" : opts.downgrade ? `Downgrading to ${bundle.meta.version}` : update ? `Updating to ${bundle.meta.version}` : "Installing tinkerglass",
+        title: opts.ram ? "กำลังลอง mod" : opts.downgrade ? `กำลังลดรุ่นเป็น ${bundle.meta.version}` : update ? `กำลังอัปเดตเป็น ${bundle.meta.version}` : "กำลังติดตั้ง tinkerglass",
       };
       this.progress = timeline(["check", "prepare", "upload", "commit", "start", "health"], Date.now(), {
         totalHint: this.uploadBytes(bundle, mods), priorRate: storedNumber("tg.rate"),
@@ -787,9 +787,9 @@ class App {
           preflight: async () => {
             if (confirmed?.localBuild) await this.checkLocalRevision(confirmed);
             if (JSON.stringify(snapshot) !== JSON.stringify(await readInstalledMods(this.dev!)))
-              throw new Error("installed set changed before installation");
+              throw new Error("mod ที่ติดตั้งไว้เปลี่ยนไปก่อนเริ่มติดตั้ง");
             if (confirmed && !!(await tgdStatus(this.dev!))?.armed !== confirmed.bootStart)
-              throw new Error("boot start changed before installation");
+              throw new Error("การตั้งค่าเริ่มเองตอนเปิดแว่นเปลี่ยนไปก่อนเริ่มติดตั้ง");
           },
           // the session was stopped (no in-place switch): its stock UI settles from here
           stopped: () => { if (this.progress) this.progress.stoppedAt = Date.now(); },
@@ -819,8 +819,8 @@ class App {
         }
         if (!res.ok)
           this.error = this.finalCheck && res.suspect !== undefined
-            ? `The mods started, but stopped before their final check${res.suspect ? ` (most likely ${res.suspect})` : ""}.${res.rolledBack ? " The previous version is back." : ""}${res.rollbackError ? ` ${res.rollbackError}.` : ""}`
-            : `${res.error}${res.rolledBack ? ". The previous version is back." : ""}`;
+            ? `mod เริ่มทำงานแล้ว แต่หยุดก่อนการตรวจครั้งสุดท้าย${res.suspect ? ` (น่าจะเป็นเพราะ ${res.suspect})` : ""}${res.rolledBack ? " กลับไปใช้รุ่นก่อนหน้าแล้ว" : ""}${res.rollbackError ? ` ${res.rollbackError}` : ""}`
+            : `${res.error}${res.rolledBack ? " · กลับไปใช้รุ่นก่อนหน้าแล้ว" : ""}`;
       } finally {
         this.progress = null;
         this.op = null;
@@ -853,10 +853,10 @@ class App {
     return { ok: !!s && isHealthy(s), status: s };
   }
 
-  restart = () => this.guard("Restarting", () => this.watched("restart", "Restarting the mods",
+  restart = () => this.guard("กำลังเริ่มใหม่", () => this.watched("restart", "กำลังเริ่ม mod ใหม่",
     () => this.link && this.status?.session.running ? this.reloadOverLink() : this.withAdb((dev) => reloadSession(dev, this.session()))));
 
-  stop = () => this.guard("Stopping", () => this.withAdb(async (dev) => {
+  stop = () => this.guard("กำลังหยุด", () => this.withAdb(async (dev) => {
     const r = await tgd(dev, "stop");
     if (!r.ok) throw new Error(r.error);
     this.status = await new AdbGoggles(dev).status();
@@ -864,7 +864,7 @@ class App {
 
   /** End a temporary install now, as a restart would: the stock UI is back and the version on
    *  /vendor (if any) is current again. */
-  endTry = () => this.guard("Ending the try", () => this.withAdb(async (dev) => {
+  endTry = () => this.guard("กำลังเลิกลอง", () => this.withAdb(async (dev) => {
     const r = await tgd(dev, "leave-ram");
     if (!r.ok) throw new Error(r.error);
     this.status = await new AdbGoggles(dev).status();
@@ -872,16 +872,16 @@ class App {
 
   /** Change some settings of a mod. A change that is not live reloads the UI: over the link the
    *  goggles start that themselves, over ADB the session is reloaded from here. */
-  setConfig = (mod: string, values: Record<string, string>) => this.guard("Saving", async () => {
+  setConfig = (mod: string, values: Record<string, string>) => this.guard("กำลังบันทึก", async () => {
     const before = this.status?.session.info ?? "";
     const r = await this.g!.setConfig(mod, values);
     if (!r.reload || !this.status?.session.running) return;
-    await this.watched("save", "Applying the settings",
+    await this.watched("save", "กำลังใช้การตั้งค่า",
       () => this.link ? this.reloaded(before) : reloadSession(this.dev!, this.session()));
   }).then(() => { if (!this.error) this.flashSaved(mod); });
 
   /** A mod's data file (the background picture): the mod sees it at once, no restart. */
-  setData = (mod: string, file: string, data: Uint8Array) => this.guard("Uploading", async () => {
+  setData = (mod: string, file: string, data: Uint8Array) => this.guard("กำลังอัปโหลด", async () => {
     await this.g!.writeFile(dataPath(mod, file), data);
   }).then(() => { if (!this.error) this.flashSaved(mod); });
 
@@ -893,7 +893,7 @@ class App {
     this.savedTimer = setTimeout(() => { this.savedFor = null; }, 500);
   }
 
-  removeData = (mod: string, file: string) => this.guard("Deleting", async () => {
+  removeData = (mod: string, file: string) => this.guard("กำลังลบ", async () => {
     await this.g!.removeFile(dataPath(mod, file));
   });
 
@@ -937,7 +937,7 @@ class App {
     if (connection.enforcing) this.log(connection.enforcing);
   }
 
-  switchUsb = () => this.guard("Switching USB", async () => {
+  switchUsb = () => this.guard("กำลังสลับโหมด USB", async () => {
     await this.withAdb(async (dev) => {
       const d = await enterUsbMode(dev, { ...this.session(), reconnect: this.usbReconnect(), release: this.usbRelease() });
       if (d !== dev) this.adopt(d as WebAdbDevice);
@@ -959,12 +959,12 @@ class App {
     return this.bootStartNow(on);
   };
 
-  private bootStartNow = (on: boolean) => this.guard(on ? "Turning on start at power-on" : "Turning off start at power-on", async () => {
+  private bootStartNow = (on: boolean) => this.guard(on ? "กำลังเปิดเริ่มเองตอนเปิดแว่น" : "กำลังปิดเริ่มเองตอนเปิดแว่น", async () => {
     // an install from before boot.rc was always installed: reinstall once, then arm
     if (on && !this.status?.boot_start_installed) {
       if (this.status?.mods?.some((mod) => mod.kind !== "core")) {
         this.screen = "install";
-        throw new Error("preview and install the current mod set before enabling boot start");
+        throw new Error("ดูก่อนติดตั้งและติดตั้งชุด mod ปัจจุบันก่อน แล้วจึงเปิดเริ่มเองตอนเปิดแว่น");
       }
       await this.install(this.selection(), { ram: false });
       if (this.error) throw new Error(this.error);
@@ -977,19 +977,19 @@ class App {
 
   /** The running session does it, asked over the link. The page loses USB and picks the
    *  goggles up again once they are back. */
-  reboot = () => this.guard("Rebooting", async () => {
+  reboot = () => this.guard("กำลังปิดแล้วเปิดแว่นใหม่", async () => {
     await this.link!.power(false);
     this.log("the goggles are rebooting");
   });
 
   /** They stay off until the power button. */
-  powerOff = () => this.guard("Switching off", async () => {
+  powerOff = () => this.guard("กำลังปิดแว่น", async () => {
     await this.link!.power(true);
     this.log("the goggles are switching off");
   });
 
   /** Start the mods (they are stopped: no link). */
-  start = () => this.guard("Starting", () => this.watched("restart", "Starting the mods",
+  start = () => this.guard("กำลังเริ่ม", () => this.watched("restart", "กำลังเริ่ม mod",
     () => this.withAdb(async (dev) => {
       let d: Device = dev;
       if (this.usbStock) {
@@ -999,13 +999,13 @@ class App {
       return startSession(d, this.session());
     })));
 
-  safeMode = (on: boolean) => this.guard(on ? "Pausing mods" : "Resuming mods", () => this.withAdb(async (dev) => {
+  safeMode = (on: boolean) => this.guard(on ? "กำลังพัก mod" : "กำลังให้ mod ทำงานต่อ", () => this.withAdb(async (dev) => {
     await setSafeMode(dev, on);
-    if (!on) await this.watched("restart", "Starting the mods", () => startSession(dev, this.session()));
+    if (!on) await this.watched("restart", "กำลังเริ่ม mod", () => startSession(dev, this.session()));
     else this.status = await new AdbGoggles(dev).status();
   }));
 
-  remove = (purge: boolean) => this.guard("Uninstalling", () => this.withAdb(async (dev) => {
+  remove = (purge: boolean) => this.guard("กำลังถอนการติดตั้ง", () => this.withAdb(async (dev) => {
     await uninstall(dev, purge, this.log);
     this.status = await new AdbGoggles(dev).status();
     this.screen = "install";

@@ -23,7 +23,7 @@
   const left = $derived(formatRemaining(est?.remainingS ?? null));
   const R = 52, C = 2 * Math.PI * R;
   let showLog = $state(false);
-  const verb = $derived(({ try: "Trying", update: "Updating", downgrade: "Downgrading", install: "Installing", restart: "Restarting", save: "Applying" } as const)[app.op?.kind ?? "install"]);
+  const verb = $derived(({ try: "กำลังลอง", update: "กำลังอัปเดต", downgrade: "กำลังลดรุ่น", install: "กำลังติดตั้ง", restart: "กำลังเริ่มใหม่", save: "กำลังนำไปใช้" } as const)[app.op?.kind ?? "install"]);
 
   // a press on a control this operation disabled (app.nudges): the progress and its time left
   // flash twice
@@ -43,14 +43,14 @@
 {#if tl && est && slim}
   <div class="slim" role="status" bind:this={box}>
     <span class="spin"></span>
-    <strong>Making sure the mods stay up</strong>
-    <span class="time" bind:this={time}>{left ? `about ${left} left` : "estimating…"}</span>
+    <strong>กำลังตรวจว่า mod ทำงานได้ต่อเนื่อง</strong>
+    <span class="time" bind:this={time}>{left ? `เหลือประมาณ ${left}` : "กำลังประมาณเวลา…"}</span>
     <span class="bar-s"><span style="width: {Math.round(fraction * 100)}%"></span></span>
-    <span class="why">The buttons unlock when this is done. If a mod crashes before then, {app.op?.kind === "update" || app.op?.kind === "downgrade" ? "the previous version comes back by itself" : "the goggles go back to their normal menu"}.</span>
+    <span class="why">ปุ่มต่าง ๆ จะกดได้เมื่อขั้นตอนนี้เสร็จ ถ้า mod ล่มก่อนหน้านั้น {app.op?.kind === "update" || app.op?.kind === "downgrade" ? "รุ่นก่อนหน้าจะกลับมาเอง" : "แว่นจะกลับไปเมนูปกติ"}</span>
   </div>
 {:else if tl && est}
   <div class="working card" class:compact aria-busy="true" bind:this={card}>
-    <div class="ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label="Progress">
+    <div class="ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label="ความคืบหน้า">
       <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
         <circle cx="60" cy="60" r={R} class="track" />
         <circle cx="60" cy="60" r={R} class="bar" stroke-dasharray={C} stroke-dashoffset={C * (1 - fraction)} />
@@ -58,15 +58,15 @@
       </svg>
       <div class="center">
         <span class="pct">{Math.round(fraction * 100)}<small>%</small></span>
-        <span class="left">{left ? `about ${left} left` : "estimating…"}</span>
+        <span class="left">{left ? `เหลือประมาณ ${left}` : "กำลังประมาณเวลา…"}</span>
       </div>
     </div>
 
     <div class="side">
       <div class="stack tight">
         <span class="eyebrow">{verb}</span>
-        <h2>{app.op?.title ?? app.busy ?? "Working"}…</h2>
-        {#if !compact}<p class="muted small">Keep the goggles plugged in. Their screen goes dark for a moment while the menu restarts.</p>{/if}
+        <h2>{app.op?.title ?? app.busy ?? "กำลังทำงาน"}…</h2>
+        {#if !compact}<p class="muted small">เสียบแว่นค้างไว้ หน้าจอของแว่นจะดับครู่หนึ่งระหว่างที่เมนูเริ่มใหม่</p>{/if}
       </div>
       <ol class="steps">
         {#each steps as s (s.key)}
@@ -92,7 +92,7 @@
       </ol>
       {#if !compact}
         <div>
-          <button class="link small" onclick={() => (showLog = !showLog)} aria-expanded={showLog}>{showLog ? "Hide" : "Show"} details</button>
+          <button class="link small" onclick={() => (showLog = !showLog)} aria-expanded={showLog}>{showLog ? "ซ่อน" : "แสดง"}รายละเอียด</button>
         </div>
         {#if showLog}<pre class="log">{app.lines.slice(-30).join("\n")}</pre>{/if}
       {/if}

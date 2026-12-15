@@ -61,7 +61,7 @@
       a.href = URL.createObjectURL(new Blob([data as BlobPart]));
       a.download = path.split("/").pop() || "file";
       a.click();
-    } catch (e) { app.error = `pull ${path}: ${e instanceof Error ? e.message : e}`; }
+    } catch (e) { app.error = `ดาวน์โหลด ${path} ไม่สำเร็จ: ${e instanceof Error ? e.message : e}`; }
   }
   function setScan(on: boolean) { scan = on; try { localStorage.setItem("tg.scan", on ? "1" : "0"); } catch { /* ignore */ } }
   import { TRUST_POLICY } from "#core/mod/trust.ts";
@@ -69,45 +69,45 @@
 
 <div class="card dev">
   <div class="row between">
-    <h3><Icon name="terminal" size={18} /> Developer</h3>
-    <span class="small muted mono">tgd {app.status?.tgd} · {app.dev?.label}{app.status?.ram ? " · temporary install" : ""}</span>
+    <h3><Icon name="terminal" size={18} /> นักพัฒนา</h3>
+    <span class="small muted mono">tgd {app.status?.tgd} · {app.dev?.label}{app.status?.ram ? " · ติดตั้งชั่วคราว" : ""}</span>
   </div>
-  <p class="small muted">Installs go to <code>/vendor/tinkerglass</code> (a try: a RAM overlay over it), settings and data to
-    <code>/data/tinkerglass</code>. Sessions run in the stock UI's SELinux domain, permissive (connecting switches goggles that booted stock).</p>
+  <p class="small muted">ไฟล์ที่ติดตั้งอยู่ที่ <code>/vendor/tinkerglass</code> (การลอง: RAM overlay ทับอยู่ด้านบน) การตั้งค่าและข้อมูลอยู่ที่
+    <code>/data/tinkerglass</code> session ทำงานใน SELinux domain ของเมนูเดิมของ DJI แบบ permissive (ถ้าแว่นเปิดมาเป็นเมนูเดิม การเชื่อมต่อจะสลับให้)</p>
 
   <label class="check small">
     <input type="checkbox" id="dev-scan" checked={scan} onchange={(e) => setScan(e.currentTarget.checked)} />
-    When enabling ADB, also try unknown DJI command ids (only for untested firmware; their effect is unknown)
+    ตอนเปิด ADB ให้ลองรหัสคำสั่ง DJI ที่ไม่รู้จักด้วย (เฉพาะ firmware ที่ยังไม่ได้ทดสอบ ไม่ทราบว่าจะมีผลอย่างไร)
   </label>
   <label class="check small">
     <input type="checkbox" bind:checked={app.allowUntrusted} />
-    Show and install untrusted mods: not built in the {TRUST_POLICY.org} organization or trusted by maintainers, including ZIPs and local checkouts (not recommended; this page session only)
+    แสดงและติดตั้ง mod ที่ยังไม่ได้รับการยืนยัน: ไม่ได้ build ในองค์กร {TRUST_POLICY.org} หรือไม่ได้รับความเชื่อถือจากผู้ดูแล รวมถึงไฟล์ ZIP และ checkout ในเครื่อง (ไม่แนะนำ มีผลเฉพาะการเปิดหน้านี้ครั้งนี้)
   </label>
 
   {#if app.link}
     <div class="power">
       <div class="row between">
         <div class="stack tight">
-          <strong class="small">Goggles power</strong>
-          <span class="small muted">As with the power button: the mods stop on the way.</span>
+          <strong class="small">เปิดปิดแว่น</strong>
+          <span class="small muted">เหมือนกดปุ่มเปิดปิดของแว่น: mod จะหยุดก่อน</span>
         </div>
         <div class="row">
-          <button onclick={() => (confirm = "reboot")} disabled={!!app.busy}><Icon name="reboot" size={18} /> Reboot</button>
-          <button onclick={() => (confirm = "off")} disabled={!!app.busy}><Icon name="power" size={18} /> Power off</button>
+          <button onclick={() => (confirm = "reboot")} disabled={!!app.busy}><Icon name="reboot" size={18} /> ปิดแล้วเปิดแว่นใหม่</button>
+          <button onclick={() => (confirm = "off")} disabled={!!app.busy}><Icon name="power" size={18} /> ปิดแว่น</button>
         </div>
       </div>
       {#if confirm}
         <div class="note warn">
           <Icon name={confirm === "off" ? "power" : "reboot"} />
-          <strong>{confirm === "off" ? "Switch the goggles off?" : "Reboot the goggles?"}</strong>
+          <strong>{confirm === "off" ? "ปิดแว่นเลยไหม?" : "ปิดแล้วเปิดแว่นใหม่เลยไหม?"}</strong>
           <span>{confirm === "off"
-            ? "They switch off as with the power button. The connection drops; the power button turns them on again, with the mods as they are."
-            : "They restart with the mods as they are now (about a minute). The connection drops in the meantime; this page picks them up again by itself."}</span>
+            ? "แว่นจะปิดเหมือนกดปุ่มเปิดปิด การเชื่อมต่อจะหลุด กดปุ่มเปิดปิดเพื่อเปิดอีกครั้ง โดย mod ยังเหมือนเดิม"
+            : "แว่นจะเริ่มใหม่พร้อม mod แบบที่เป็นอยู่ตอนนี้ (ประมาณหนึ่งนาที) ระหว่างนั้นการเชื่อมต่อจะหลุด แล้วหน้านี้จะเชื่อมต่อกลับเอง"}</span>
           <div class="row">
             <button class="primary" disabled={!!app.busy}
               onclick={() => { const c = confirm; confirm = null; if (c === "off") app.powerOff(); else app.reboot(); }}>
-              {confirm === "off" ? "Switch off now" : "Reboot now"}</button>
-            <button class="ghost" onclick={() => (confirm = null)}>Cancel</button>
+              {confirm === "off" ? "ปิดแว่นเดี๋ยวนี้" : "ปิดแล้วเปิดใหม่เดี๋ยวนี้"}</button>
+            <button class="ghost" onclick={() => (confirm = null)}>ยกเลิก</button>
           </div>
         </div>
       {/if}
@@ -115,47 +115,47 @@
   {/if}
 
   <details bind:open={remoteOpen}>
-    <summary>Remote (screen + buttons)</summary>
+    <summary>รีโมต (หน้าจอ + ปุ่ม)</summary>
     {#if remoteOpen}<Remote />{/if}
   </details>
 
   <details>
-    <summary>Root terminal</summary>
+    <summary>Terminal สิทธิ์ root</summary>
     {#if !rootOk}
       <div class="note bad root-warn" role="alert">
         <Icon name="alert" />
-        <strong>A root shell can brick the goggles for good.</strong>
-        <span>Every command runs as root, with nothing in between to check it or undo it. A wrong
-          command can damage the goggles permanently, with no known way to repair them, not even by DJI's
-          own update. In particular:</span>
+        <strong>shell สิทธิ์ root ทำให้แว่นพังถาวรได้</strong>
+        <span>ทุกคำสั่งทำงานด้วยสิทธิ์ root ไม่มีอะไรคอยตรวจหรือย้อนกลับให้ คำสั่งที่ผิด
+          อาจทำให้แว่นเสียหายถาวร โดยไม่มีวิธีซ่อมที่รู้จัก แม้แต่การอัปเดตของ DJI เอง
+          ก็ช่วยไม่ได้ โดยเฉพาะ:</span>
         <ul>
-          <li><strong>Never write to <code>/system</code></strong> (no remount, no new files): its integrity check
-            reboots the goggles on any change, again and again.</li>
-          <li>Don't <code>dd</code> to partitions in <code>/dev/block</code>, don't remount <code>/vendor</code>
-            (only tinkerglass' installer changes it), don't format or delete things in <code>/data</code> or <code>/cache</code>.</li>
-          <li>Don't run DJI's test scripts (<code>test_fan*.sh</code>, <code>*production_check*</code>,
-            <code>*temperature*.sh</code>): they drive the fan and sensors outside their limits.</li>
-          <li>Be careful with <code>setprop</code>, <code>kill</code> and anything in <code>/sys</code> or <code>/proc</code>:
-            they change the running system.</li>
+          <li><strong>ห้ามเขียนลง <code>/system</code> เด็ดขาด</strong> (ห้าม remount ห้ามสร้างไฟล์ใหม่): ระบบตรวจความถูกต้อง
+            จะรีบูตแว่นซ้ำไปเรื่อย ๆ เมื่อมีอะไรเปลี่ยน</li>
+          <li>ห้าม <code>dd</code> ลง partition ใน <code>/dev/block</code> ห้าม remount <code>/vendor</code>
+            (มีแค่ตัวติดตั้งของ tinkerglass ที่แก้ได้) ห้าม format หรือลบของใน <code>/data</code> หรือ <code>/cache</code></li>
+          <li>ห้ามรันสคริปต์ทดสอบของ DJI (<code>test_fan*.sh</code>, <code>*production_check*</code>,
+            <code>*temperature*.sh</code>): สคริปต์พวกนี้สั่งพัดลมและเซนเซอร์เกินขีดจำกัด</li>
+          <li>ระวัง <code>setprop</code>, <code>kill</code> และทุกอย่างใน <code>/sys</code> หรือ <code>/proc</code>:
+            มันเปลี่ยนระบบที่กำลังทำงานอยู่</li>
         </ul>
-        <span>Use it only if you know exactly what each command does. Reading (<code>ls</code>, <code>cat</code>,
-          <code>ps</code>) is safe.</span>
-        <div><button class="danger" onclick={() => (rootOk = true)}>I understand the risk</button></div>
+        <span>ใช้เฉพาะเมื่อคุณรู้แน่ชัดว่าแต่ละคำสั่งทำอะไร การอ่านอย่างเดียว (<code>ls</code>, <code>cat</code>,
+          <code>ps</code>) ปลอดภัย</span>
+        <div><button class="danger" onclick={() => (rootOk = true)}>ฉันเข้าใจความเสี่ยง</button></div>
       </div>
     {:else}
-      <p class="small muted">Runs as root in the ADB shell's SELinux domain. <code>exit</code> ends it.</p>
+      <p class="small muted">ทำงานด้วยสิทธิ์ root ใน SELinux domain ของ ADB shell พิมพ์ <code>exit</code> เพื่อจบ</p>
       <div class="term" bind:this={termEl}></div>
-      {#if !term || ended}<div><button class="danger" onclick={openTerminal}><Icon name="terminal" size={18} /> {ended ? "Open a new root terminal" : "Open root terminal"}</button></div>{/if}
+      {#if !term || ended}<div><button class="danger" onclick={openTerminal}><Icon name="terminal" size={18} /> {ended ? "เปิด terminal สิทธิ์ root ใหม่" : "เปิด terminal สิทธิ์ root"}</button></div>{/if}
     {/if}
   </details>
 
   <details>
-    <summary>Download a file</summary>
-    <div class="row"><input type="text" id="dev-path" bind:value={path} size="44" /><button onclick={pull}>Download</button></div>
+    <summary>ดาวน์โหลดไฟล์</summary>
+    <div class="row"><input type="text" id="dev-path" bind:value={path} size="44" /><button onclick={pull}>ดาวน์โหลด</button></div>
   </details>
 
   <details>
-    <summary>Raw status</summary>
+    <summary>สถานะดิบ</summary>
     <pre class="log">{JSON.stringify(app.status, null, 2)}</pre>
   </details>
 </div>

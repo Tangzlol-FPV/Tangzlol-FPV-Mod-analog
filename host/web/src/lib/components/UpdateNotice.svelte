@@ -7,12 +7,12 @@
 {#if (updates.waiting || updates.stale) && !updates.dismissed}
   <div class="update" role="status">
     <p>
-      <strong>{updates.stale ? "tinkerglass was updated in another tab." : "A new version of tinkerglass is ready."}</strong>
-      {#if app.busy}Reload when “{app.busy}” is done.{:else if updates.blocked}Another tinkerglass tab is busy; reload when it is done.{:else if app.dev}Reloading disconnects the goggles; connect again afterwards.{/if}
+      <strong>{updates.stale ? "tinkerglass ถูกอัปเดตในแท็บอื่นแล้ว" : "tinkerglass รุ่นใหม่พร้อมแล้ว"}</strong>
+      {#if app.busy}โหลดหน้าใหม่เมื่อ “{app.busy}” เสร็จ{:else if updates.blocked}แท็บ tinkerglass อีกแท็บกำลังทำงานอยู่ โหลดหน้าใหม่เมื่อแท็บนั้นเสร็จ{:else if app.dev}การโหลดหน้าใหม่จะตัดการเชื่อมต่อกับแว่น ต้องเชื่อมต่ออีกครั้งหลังจากนั้น{/if}
     </p>
     <div class="row">
-      <button class="primary" onclick={() => updates.reload()} disabled={!!app.busy}>Reload</button>
-      <button class="link" onclick={() => (updates.dismissed = true)}>Later</button>
+      <button class="primary" onclick={() => updates.reload()} disabled={!!app.busy}>โหลดหน้าใหม่</button>
+      <button class="link" onclick={() => (updates.dismissed = true)}>ไว้ทีหลัง</button>
     </div>
   </div>
   <!-- room to scroll the end of the page out from under the notice -->

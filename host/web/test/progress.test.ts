@@ -38,7 +38,7 @@ test("upload: time from measured bytes per second", () => {
   assert.equal(uploadRate(t, 5000), 500_000);
   const e = estimate(t, 5000);
   assert.equal(e.states.upload, "now");
-  assert.match(e.detail!, /500 KB of 1\.0 MB · 500 KB\/s/);
+  assert.match(e.detail!, /500 KB จาก 1\.0 MB · 500 KB\/s/);
   assert.equal(e.remainingS, 1 + TYPICAL.commit + TYPICAL.start + H + 1 + TYPICAL.finish);
 });
 
@@ -54,7 +54,7 @@ test("start: the stock UI's settle wait counts once a session was stopped, and a
   const e = estimate(t, 15_000);
   assert.equal(e.current, "start");
   assert.equal(e.states.start, "now");
-  assert.match(e.detail!, /: 8 s to settle/);
+  assert.match(e.detail!, /: รออีก 8 วินาทีให้นิ่ง/);
 });
 
 test("health: from the modded UI's age to health_check_s; the early report says running", () => {
@@ -68,16 +68,16 @@ test("health: from the modded UI's age to health_check_s; the early report says 
   t.session = sess({ phase: "running", uiAgeMs: 11_000 }); t.sessionAt = 12_000;
   const r = estimate(t, 13_000);
   assert.equal(r.runningEarly, true);
-  assert.match(r.detail!, new RegExp(`final check in ${H - 12 + 1} s`));
+  assert.match(r.detail!, new RegExp(`ตรวจครั้งสุดท้ายในอีก ${H - 12 + 1} วินาที`));
   assert.ok(r.fraction > e.fraction);
 });
 
 test("formatting", () => {
   assert.equal(formatRemaining(null), null);
-  assert.equal(formatRemaining(0.2), "1 s");
-  assert.equal(formatRemaining(42.4), "42 s");
-  assert.equal(formatRemaining(80), "1 min 20 s");
-  assert.equal(formatRemaining(120), "2 min");
+  assert.equal(formatRemaining(0.2), "1 วินาที");
+  assert.equal(formatRemaining(42.4), "42 วินาที");
+  assert.equal(formatRemaining(80), "1 นาที 20 วินาที");
+  assert.equal(formatRemaining(120), "2 นาที");
   assert.equal(bytes(420), "1 KB");
   assert.equal(bytes(840_000), "840 KB");
   assert.equal(bytes(3_200_000), "3.2 MB");
@@ -85,11 +85,11 @@ test("formatting", () => {
 
 test("firmware warning: whenever connected goggles run anything but the tested firmware, or stay enforcing", () => {
   assert.equal(firmwareWarning(firmwareInfo("01.00.1600"), true), null);
-  assert.match(firmwareWarning(firmwareInfo("01.00.1500"), true)!.title, /Untested firmware 01\.00\.1500/);
-  assert.match(firmwareWarning(firmwareInfo(null), true)!.title, /Unknown firmware/);
+  assert.match(firmwareWarning(firmwareInfo("01.00.1500"), true)!.title, /firmware 01\.00\.1500 ยังไม่ได้ทดสอบ/);
+  assert.match(firmwareWarning(firmwareInfo(null), true)!.title, /ไม่รู้จัก firmware นี้/);
   assert.equal(firmwareWarning(firmwareInfo("01.00.1500"), false), null, "not connected: no warning");
   assert.equal(firmwareWarning(null, true), null, "not read yet");
-  assert.match(firmwareWarning(firmwareInfo("01.00.1600"), true, "SELinux stays enforcing: …")!.title, /SELinux stays enforcing/);
+  assert.match(firmwareWarning(firmwareInfo("01.00.1600"), true, "SELinux stays enforcing: …")!.title, /SELinux ยังเป็น enforcing/);
 });
 
 test("a restart (no steps from the core) moves on with the session's phase", () => {

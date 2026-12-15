@@ -41,7 +41,7 @@
   }
   async function copy() {
     try { await navigator.clipboard.writeText(await report()); copied = true; setTimeout(() => (copied = false), 2000); }
-    catch { app.error = "copy failed; use Download instead"; }
+    catch { app.error = "คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดรายงานแทน"; }
   }
   async function download() {
     try {
@@ -50,34 +50,34 @@
       a.download = `tinkerglass-report-${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
-    } catch (e) { app.error = `report: ${e instanceof Error ? e.message : e}`; }
+    } catch (e) { app.error = `สร้างรายงานไม่สำเร็จ: ${e instanceof Error ? e.message : e}`; }
   }
 </script>
 
 <div class="card">
   <div class="row">
     <select id="log-source" bind:value={source} aria-label="Log">
-      <option value="tinkerglass">tinkerglass log</option>
-      <option value="bridge">PC Display bridge</option>
-      <option value="pc">this computer</option>
+      <option value="tinkerglass">log ของ tinkerglass</option>
+      <option value="bridge">bridge ของ PC Display</option>
+      <option value="pc">คอมพิวเตอร์เครื่องนี้</option>
     </select>
     {#if source === "tinkerglass"}
-      <select id="log-comp" bind:value={comp} aria-label="Component">
-        <option value="all">all components</option>
+      <select id="log-comp" bind:value={comp} aria-label="ส่วนประกอบ">
+        <option value="all">ทุกส่วนประกอบ</option>
         {#each comps as c (c)}<option>{c}</option>{/each}
       </select>
-      <select id="log-level" bind:value={level} aria-label="Level">
-        <option value="all">all levels</option>
-        <option value="warn">warnings and errors</option>
+      <select id="log-level" bind:value={level} aria-label="ระดับ">
+        <option value="all">ทุกระดับ</option>
+        <option value="warn">คำเตือนและข้อผิดพลาด</option>
       </select>
     {/if}
-    <label class="check small"><input type="checkbox" id="log-follow" bind:checked={follow} disabled={source === "pc"} /> follow</label>
-    <button onclick={load}>Reload</button>
+    <label class="check small"><input type="checkbox" id="log-follow" bind:checked={follow} disabled={source === "pc"} /> ติดตามต่อเนื่อง</label>
+    <button onclick={load}>โหลดใหม่</button>
   </div>
-  <pre class="log">{shown.join("\n") || "(empty)"}</pre>
+  <pre class="log">{shown.join("\n") || "(ว่างเปล่า)"}</pre>
   <div class="row">
-    <button onclick={copy}>{copied ? "Copied" : "Copy report"}</button>
-    <button onclick={download}>Download report</button>
-    <span class="small muted">The report has the status, the goggles' logs and this computer's log in full (all components and levels, not just what is shown here); it contains no serial numbers.</span>
+    <button onclick={copy}>{copied ? "คัดลอกแล้ว" : "คัดลอกรายงาน"}</button>
+    <button onclick={download}>ดาวน์โหลดรายงาน</button>
+    <span class="small muted">รายงานมีสถานะ log ของแว่น และ log ของคอมพิวเตอร์เครื่องนี้แบบครบถ้วน (ทุกส่วนประกอบและทุกระดับ ไม่ใช่แค่ที่แสดงตรงนี้) ไม่มีหมายเลขประจำเครื่อง (serial number)</span>
   </div>
 </div>
