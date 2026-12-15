@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { app, localModIds, localMods } from "#web/app.svelte.ts";
+  import { OWN_MODS } from "#web/site.ts";
   import ModCatalog from "#web/components/ModCatalog.svelte";
 
   let localError = $state("");
@@ -26,10 +27,10 @@
   });
 </script>
 
-<svelte:head><title>TinkerGlass Mod Tangzlol_FPV — คลัง mod</title></svelte:head>
+<svelte:head><title>TinkerGlass Mod Tangzlol_FPV — {OWN_MODS ? "mod ของรุ่นนี้" : "คลัง mod"}</title></svelte:head>
 
 <section class="wrap stack page">
-  <h1>{localMods.length ? "mod ของรุ่นนี้" : "คลัง mod"}</h1>
+  <h1>{OWN_MODS ? "mod ของรุ่นนี้" : "คลัง mod"}</h1>
   {#if localError}<div>
       <p role="alert">รายละเอียด mod ในเครื่อง: {localError}</p>
       <button onclick={loadLocalMods}>ลองอีกครั้ง</button>

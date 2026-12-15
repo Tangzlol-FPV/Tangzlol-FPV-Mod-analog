@@ -5,11 +5,13 @@
   import { app, localMods, type MarketplacePreview } from "#web/app.svelte.ts";
   import { fitsRamInstall } from "#core/plan.ts";
   import { OWN_MODS } from "#web/site.ts";
+  import { device } from "#core/contract.ts";
   import type { KnownMod } from "#core/mod/proxy.ts";
   import type { InstalledMods } from "#core/mod/installed.ts";
   import {
     DEFAULT_MODS,
     isLegacyMod,
+    compatibleManifest,
     marketplaceSelection,
     modSelectionKey,
     modVariantKey,
@@ -70,7 +72,10 @@
     if (!OWN_MODS || defaultsDone || snapshotLoading || snapshotError || !app.bundle) return;
     defaultsDone = true;
     if (installed.length || app.status?.installed) return;
-    selectedLocal = locals.filter((mod) => mod.manifest?.default || mod.id === "analog").map((mod) => mod.id);
+    // only what the list below shows for this firmware
+    selectedLocal = locals.filter((mod) => !!mod.manifest && (mod.manifest.default || mod.id === "analog")
+      && compatibleManifest(mod.manifest, device.platform, app.fw?.version ?? "", false, app.bundle?.meta.sdk ?? device.sdk))
+      .map((mod) => mod.id);
   });
   onMount(() => {
     void loadInstalled();

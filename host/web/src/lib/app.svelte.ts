@@ -247,8 +247,13 @@ class App {
 
   /** Hello on control 0, then the status and settings events. Throws when nothing answers
    *  (the mods are not running). */
+  /** The link could not be opened again right after a step that used ADB: the page shows the mods as stopped
+   *  although they may run (seen on Windows; a replug clears it). Overview says so. */
+  linkStuck = $state(false);
+
   private async openLink(d: USBDevice) {
     const link = await connectControl(d, 0, Role.WEB_APP, `tinkerglass web app ${SOURCE}`);
+    this.linkStuck = false;
     this.discardOtherAdb(d);
     this.usb = d;
     this.link = link;
@@ -346,6 +351,7 @@ class App {
       this.status = await this.g!.status();
     } catch (e) {
       this.log(`control link: ${e instanceof Error ? e.message : String(e)}; retrying while the page is open`);
+      this.linkStuck = true;
       if (this.status) this.status = { ...this.status, session: { running: false, info: null, health: null } };
       void this.findLink();
     }
@@ -697,17 +703,21 @@ class App {
     };
     if (files.length && !allowUntrusted) throw new Error("ไฟล์ ZIP ของ mod ต้องเปิดการตั้งค่า mod ที่ยังไม่ได้รับการยืนยันในโหมดนักพัฒนาก่อน");
     const local = [];
+    const fileIds: string[] = [];
     for (const file of files) {
       if (file.size > device.limits.ram_bytes) throw new Error(`${file.name}: ไฟล์ mod ใหญ่เกินกำหนด`);
       const archive = new Uint8Array(await file.arrayBuffer());
-      local.push(await readLocalModRelease(archive));
+      const release = await readLocalModRelease(archive);
+      fileIds.push(release.mod.meta.manifest.id);
+      local.push(release);
     }
     // A site with its own mods: every installed mod it carries is planned from its bundle, not kept as it is on the
     // goggles and not fetched from where it came from. The planner then keeps the same build, updates a changed
     // one, and replaces a marketplace or legacy install of that mod with the site's.
     const ownIds = OWN_MODS
       ? (snapshot?.mods ?? []).map((mod) => mod.id).filter((id) => localModIds.includes(id) && !localIds.includes(id)
-        && !remove.includes(id) && !selections.some((item) => item.id === id))
+        && !remove.includes(id) && !selections.some((item) => item.id === id)
+        && !fileIds.includes(id))
       : [];
     for (const id of [...localIds, ...ownIds]) {
       const mod = bundle.meta.mods.find((item) => item.manifest.id === id);
