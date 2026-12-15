@@ -37,5 +37,7 @@ export const FORK_REPO_URL: string = import.meta.env.VITE_TZ_REPO || "";
 /** this edition's language, and the base path of the edition in the other one ("": there is none) */
 export const SITE_LANG: "th" | "en" = import.meta.env.VITE_TZ_LANG === "en" ? "en" : "th";
 export const OTHER_LANG_BASE: string = import.meta.env.VITE_TZ_LANG_OTHER || "";
+/** the path this edition is built for ("": the root); the prerendered pages know their base only as a relative path */
+export const SITE_BASE: string = import.meta.env.VITE_TZ_BASE || "";
 /** where testers send feedback; empty until the Owner names one */
 export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";

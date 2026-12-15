@@ -56,6 +56,7 @@ export default defineConfig({
     "import.meta.env.VITE_TZ_LANG": JSON.stringify(process.env.TG_LANG === "en" ? "en" : "th"),
     // the base path of the other edition (TG_LANG_OTHER), for the language switch; empty: no switch
     "import.meta.env.VITE_TZ_LANG_OTHER": JSON.stringify(process.env.TG_LANG_OTHER ?? ""),
+    "import.meta.env.VITE_TZ_BASE": JSON.stringify(base),
   },
   // host/core, contract/ and mods/*/web live outside host/web
   server: { fs: { allow: [repo] }, port: 5173 },

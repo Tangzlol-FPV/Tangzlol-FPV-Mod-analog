@@ -9,7 +9,7 @@
   import { connection } from "#web/connection.svelte.ts";
   import { firmwareWarning } from "#web/firmware.ts";
   import { COLORS, DARK } from "#web/pwa.ts";
-  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_LANG, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
+  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_BASE, SITE_LANG, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
   import { updates } from "#web/update.svelte.ts";
   let { children } = $props();
 
@@ -22,7 +22,7 @@
   let explain = $state(typeof matchMedia === "undefined" || matchMedia("(min-width: 600px)").matches);
   const fwWarn = $derived(firmwareWarning(connection.fw, connection.connected, connection.enforcing));
   // the same page in the other language's edition (another build under its own path: a full page load)
-  const otherLang = $derived(OTHER_LANG_BASE ? `${OTHER_LANG_BASE}${page.url.pathname.slice(resolve("/").length - 1)}` : "");
+  const otherLang = $derived(OTHER_LANG_BASE ? `${OTHER_LANG_BASE}${page.url.pathname.slice(SITE_BASE.length)}` : "");
   const here = (p: string) => page.url.pathname.endsWith(p) ? "page" : undefined;
   // the app's state is in this bundle anyway (UpdateNotice); the header shows whether the mods run
   const running = $derived(connection.connected && app.running && !app.lost);
