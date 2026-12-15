@@ -79,7 +79,7 @@ pnpm install
       <p class="small muted">บน Windows ใช้ <code>.\tg</code> แทน <code>./tg</code> คำสั่ง <code>tg status</code> แสดงสิ่งที่
         ติดตั้งอยู่ และ <code>tg logs -f</code> แสดง log ของแว่นต่อเนื่อง CLI ใช้ติดตั้ง อัปเดต และลบ tinkerglass
         เริ่มและหยุด mod และตั้งค่าตัวเลือกของ mod (<code>tg config</code>) ส่วนแอปในเบราว์เซอร์ยังเป็นวิธีที่สะดวกกว่า
-        ในการจัดการและตั้งค่า mod รายละเอียด: <a href="{cliRepo}/blob/main/docs/dev.md">docs/dev.md</a></p>
+        ในการจัดการและตั้งค่า mod รายละเอียด: <a href="{cliRepo}/blob/HEAD/docs/dev.md">docs/dev.md</a></p>
     </div>
   {:else if app.screen === "start" || app.screen === "connecting"}
     <Connect />

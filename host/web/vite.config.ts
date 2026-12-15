@@ -36,7 +36,9 @@ export default defineConfig({
             `${base}/mod/:host/:owner/:repo/:tag ${base}/fallback 200\n${base}/mod/:host/:owner/:repo/:tag/ ${base}/fallback 200\n`);
           // under a path of a site that forbids WebUSB for itself: this part allows it for its own pages
           if (base) writeFileSync(fileURLToPath(new URL("build/_headers", import.meta.url)),
-            `${base}/*\n  Permissions-Policy: usb=(self)\n`);
+            `${base}/*\n  Permissions-Policy: camera=(), microphone=(), usb=(self), payment=(), geolocation=()\n` +
+            `  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n` +
+            `  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security: max-age=31536000\n`);
         },
       },
       paths: { base },

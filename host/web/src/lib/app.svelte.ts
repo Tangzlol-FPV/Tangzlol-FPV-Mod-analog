@@ -341,6 +341,7 @@ class App {
 
   /** Let go of ADB and use the link again (now, or once the mods run). */
   private async releaseAdb() {
+    const wasRunning = !!this.status?.session.running;
     await this.dev?.close().catch(() => {});
     this.dev = null;
     this.link = null;
@@ -351,7 +352,7 @@ class App {
       this.status = await this.g!.status();
     } catch (e) {
       this.log(`control link: ${e instanceof Error ? e.message : String(e)}; retrying while the page is open`);
-      this.linkStuck = true;
+      this.linkStuck = wasRunning;   // stopped on purpose: no link is expected
       if (this.status) this.status = { ...this.status, session: { running: false, info: null, health: null } };
       void this.findLink();
     }
@@ -945,6 +946,7 @@ class App {
   }
 
   private adopt(d: WebAdbDevice) {
+    this.linkStuck = false;
     this.dev = d;
     this.usb = d.usb;
     this.g = new AdbGoggles(d);
@@ -1046,6 +1048,7 @@ class App {
    *  every setting stay as they are. Other programs (adb, ./tg, eyepiece-pc) can use the goggles
    *  afterwards. A PC Display stream from this page ends with the connection. */
   disconnect = async () => {
+    this.linkStuck = false;
     this.disconnected = true;
     clearInterval(this.healthTimer);
     this.healthTimer = undefined;

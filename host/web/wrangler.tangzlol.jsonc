@@ -13,5 +13,9 @@
   // one origin only: the USB permission and the stored ADB key stay with tangzlol-fpv.com
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "tangzlol-fpv.com/TinkerGlassModTangzlolFPV*", "zone_name": "tangzlol-fpv.com" }]
+  // two routes, not one with "FPV*": that also took longer names from the main site
+  "routes": [
+    { "pattern": "tangzlol-fpv.com/TinkerGlassModTangzlolFPV", "zone_name": "tangzlol-fpv.com" },
+    { "pattern": "tangzlol-fpv.com/TinkerGlassModTangzlolFPV/*", "zone_name": "tangzlol-fpv.com" }
+  ]
 }

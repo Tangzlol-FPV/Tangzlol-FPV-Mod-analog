@@ -88,7 +88,7 @@
       {/if}
       {#if !mobile && app.claimError === null}
         <details>
-          <summary>Windows: ไม่เห็นแว่นในรายการ</summary>
+          <summary>Windows: ไม่เห็นแว่นในรายการ หรือ ADB ของแว่นไม่ตอบ</summary>
           <p class="small">ลง driver WinUSB หนึ่งครั้ง: เปิด <a href="https://zadig.akeo.ie">Zadig</a> ไปที่ Options → List All Devices เลือก
             <b>BULK Interface (Interface 4)</b> (USB ID 2CA3 0020 04) เลือก WinUSB แล้วกด Install หรือ Replace Driver ต้องทำเฉพาะ Interface 4 เท่านั้น
             จากนั้นถอดแล้วเสียบแว่นใหม่ และโหลดหน้านี้ใหม่</p>

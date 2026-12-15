@@ -1,4 +1,4 @@
-# ขึ้นเว็บ TinkerGlass Mod Tangzlol_FPV (ยังไม่ได้ทำ — ทุกขั้นต้องได้รับอนุญาตจาก Owner)
+# ขึ้นเว็บ TinkerGlass Mod Tangzlol_FPV (ขึ้นแล้ว 2026-12-15 — ทุก push และทุก deploy ต้องได้รับอนุญาตจาก Owner)
 
 ปลายทาง: `https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/`
 
@@ -8,8 +8,7 @@
   ผูก custom domain `tangzlol-fpv.com` และ `www.tangzlol-fpv.com`; มี Worker อื่นอีก 2 ตัว (`tangzlol-fpv-sim`, `molyn-go`)
   — header `usb=()` จึงน่าจะมาจาก Worker ของเว็บหลักเอง (INFERRED; ยังไม่ได้ดู Transform Rules ของโดเมน)
 - บัญชี Cloudflare ที่ connector ของ Claude เข้าถึงได้เป็นอีกบัญชี (มีแค่ `pea-banbueng-dashboard`) ใช้ deploy งานนี้ไม่ได้
-- `gh` ล็อกอินอยู่; repo นี้ยังไม่มี remote ของเราเอง (`upstream` push = DISABLED)
-- `wrangler` ยังไม่ได้ติดตั้ง (ต้องขอ Owner)
+- remote `origin` = repo สาธารณะของเรา (`upstream` push = DISABLED); `wrangler` อยู่ที่ `C:\Users\thani\tools\wrangler` (นอก repo)
 
 ## ลำดับ
 1. **เปิด source (AGPL-3.0-or-later ข้อ 13)**: สร้าง repo สาธารณะ แล้ว push เฉพาะ branch `tangzlol/main`
@@ -18,7 +17,9 @@
 2. **Build จาก commit ที่ push แล้ว** (working tree สะอาด):
    `VITE_TZ_REPO=<URL ของ repo> ./tg web --build --with-mods --base=/TinkerGlassModTangzlolFPV`
    (ใส่ `VITE_TZ_FEEDBACK=<URL>` ถ้ามีช่องทางรับปัญหา)
-3. **Deploy** ในโฟลเดอร์ `host/web` ด้วยบัญชี Cloudflare ที่มีโดเมน: `wrangler deploy --config wrangler.tangzlol.jsonc`
+3. **Deploy** ในโฟลเดอร์ `host/web` (Git Bash) ด้วยบัญชี Cloudflare ที่มีโดเมน — จัดโฟลเดอร์ `deploy/` ใหม่จาก `build/` **ทุกครั้ง** ไม่เช่นนั้นจะส่งของเก่า:
+   `rm -rf deploy && mkdir -p deploy/TinkerGlassModTangzlolFPV && cp -r build/. deploy/TinkerGlassModTangzlolFPV/ && mv deploy/TinkerGlassModTangzlolFPV/_headers deploy/TinkerGlassModTangzlolFPV/_redirects deploy/`
+   แล้ว `wrangler deploy --config wrangler.tangzlol.jsonc`
    - route `tangzlol-fpv.com/TinkerGlassModTangzlolFPV*` ทำให้ Worker นี้ตอบแทนเว็บหลักเฉพาะ path นี้
 4. **ตรวจหลัง deploy**
    - `curl -sI https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/app/` ต้องได้ 200 และ `Permissions-Policy: usb=(self)` **ค่าเดียว**
