@@ -73,3 +73,12 @@ Owner (REPORTED, 2026-12-15 หลังเที่ยวบินที่ 2):
 `stat -f`: `/mnt/media_rw` = tmpfs, `/mnt/media_rw/sdcard0` = 0x2011bab0 (มีการ์ด), `/data` = 0xef53
 คำขอ `3 /mnt/media_rw` → ปฏิเสธ ("is memory, not a card"); `3 /data` → ปฏิเสธ; `3` (ไม่ระบุโฟลเดอร์) → SD card 3.0 s, 5637 frames, 88 MB,
 0 left out; ไม่มีบรรทัด hangs/signal 9 ใน service.log; ไฟล์ทดสอบลบจากการ์ดแล้ว NOT RUN: แว่นที่ถอดการ์ดออก, อัดนานกว่า 5 s, อัดสัญญาณจริง
+
+### ไฟล์อัดสัญญาณจริงไฟล์แรก — 2026-12-15 (RAM install ของ `958c376`; `radio_20261215_baseline_clip.log`)
+VTX 25 mW (ตาม Owner) ที่ R8 5917 MHz วางนิ่ง, 20 MHz, สี่เสา, CP offload; เริ่มอัดโดยผมสั่งผ่าน adb
+radio.log: `60.0 s, 112721 frames, 1761 MB, 0 frames left out`; ระหว่างอัด synced 100%, noise 0.0%, fields/s 59.9-60.0,
+signal_db -52 ถึง -54, ring lost 0, pauses 0, restarts 0; viewer ไม่ถูก service ปิด; MemAvailable หลังอัด ~69 MB — CONFIRMED จาก log
+(ความลื่นของภาพที่ตาเห็นขณะอัด = ยังไม่ได้ถาม Owner)
+บน PC (`C:\Users\thani\tzmod-iq\good_R8_60s.iqp`, นอก repo, 1,846,820,864 bytes, SHA-256 `f4706067252e5b99d779a1481b5297fe1c4c9cbeb57160435b566f015bfd95e4`):
+112,721 frames ครบ, IQ8_MRC4 ทั้งหมด, n=8176, เลขลำดับต่อเนื่อง, 921,606,896 samples = 60.000 s, lost 0 — CONFIRMED; สำเนาบนการ์ดลบแล้ว
+NOT RUN: เล่นไฟล์ผ่านโค้ดถอดสัญญาณบน PC (ยังไม่มี harness), การวัดความหน่วง
