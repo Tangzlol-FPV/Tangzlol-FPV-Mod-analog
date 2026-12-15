@@ -319,7 +319,7 @@
   "                <h4>ไฟล์ที่ได้รับการรับรอง</h4>": "                <h4>Subject</h4>",
   "                {#if archiveUrl && subject.sha256 === digest}<a class=\"ref\" href={archiveUrl} title=\"ดาวน์โหลด\"><Icon name=\"file\" size={16} /> {subject.name ?? \"ไฟล์ ZIP\"}</a>": "                {#if archiveUrl && subject.sha256 === digest}<a class=\"ref\" href={archiveUrl} title=\"Download\"><Icon name=\"file\" size={16} /> {subject.name ?? \"archive\"}</a>",
   "                {:else}<span class=\"ref\"><Icon name=\"file\" size={16} /> {subject.name ?? \"ไฟล์ ZIP\"}</span>{/if}": "                {:else}<span class=\"ref\"><Icon name=\"file\" size={16} /> {subject.name ?? \"archive\"}</span>{/if}",
-  "                <h4>build โดย</h4>": "                <h4>Build by</h4>",
+  "                <h4>build โดย</h4>": "                <h4>Built by</h4>",
   "                  {#if view.trigger}<span class=\"chip\" title=\"เหตุการณ์ที่ทำให้เริ่ม build\"><span class=\"kind\">เริ่มโดย</span> {view.trigger}</span>{/if}": "                  {#if view.trigger}<span class=\"chip\" title=\"Triggering event\"><span class=\"kind\">trigger</span> {view.trigger}</span>{/if}",
   "                  {#if view.runner}<span class=\"chip\" class:warn={view.runner.selfHosted}><span class=\"kind\">เครื่องที่ build</span> {view.runner.label}</span>{/if}": "                  {#if view.runner}<span class=\"chip\" class:warn={view.runner.selfHosted}><span class=\"kind\">runner</span> {view.runner.label}</span>{/if}",
   "                  {#if view.buildType}<span class=\"chip\"><span class=\"kind\">ประเภท</span> {view.buildType}</span>{/if}": "                  {#if view.buildType}<span class=\"chip\"><span class=\"kind\">type</span> {view.buildType}</span>{/if}",
@@ -377,8 +377,6 @@
   "      <option value=\"author\">ผู้สร้าง</option>": "      <option value=\"author\">Author</option>",
   "    title=\"โหลดรายการ mod ไม่ได้\"": "    title=\"Could not load the mods\"",
   "    ไม่มี mod ให้เลือก": "    No mods available.",
-  "        <Icon name=\"filter\" size={16} /> แสดง {visible.length} จาก {available.length}": "        <Icon name=\"filter\" size={16} /> Showing {visible.length} of {available.length}",
-  "          เลือกแล้ว {selectedCount}": "          Selected: {selectedCount}",
   "          <Icon name=\"download\" size={16} /> อัปเดตทั้งหมด ({pendingUpdates.length})": "          <Icon name=\"download\" size={16} /> Update all ({pendingUpdates.length})",
   "          <Icon name=\"refresh\" size={16} /> ล้างตัวกรอง": "          <Icon name=\"refresh\" size={16} /> Reset filters",
   "          <Icon name=\"checks\" size={16} /> เลือกทั้งหมด": "          <Icon name=\"checks\" size={16} /> Select all",
@@ -391,7 +389,9 @@
   "                  มีรุ่นใหม่: {updates[0].version} (ติดตั้งอยู่: {previous.version})": "                  Update available: {updates[0].version} (installed: {previous.version})",
   "                    <Icon name=\"check\" size={16} /> ใช้ {previous.version} ต่อ": "                    <Icon name=\"check\" size={16} /> Keep {previous.version}",
   "                      <Icon name=\"download\" size={16} /> ติดตั้ง {updates[0]": "                      <Icon name=\"download\" size={16} /> Install {updates[0]",
-  "                    <span class=\"small\">เลือกรุ่นที่จะอัปเดตด้านบน</span>": "                    <span class=\"small\">Choose an update variant above.</span>"
+  "                    <span class=\"small\">เลือกรุ่นที่จะอัปเดตด้านบน</span>": "                    <span class=\"small\">Choose an update variant above.</span>",
+  "        <Icon name=\"filter\" size={16} /> แสดง {visible.length} จาก {available.length} mod": "        <Icon name=\"filter\" size={16} /> Showing {visible.length} of {available.length} mod(s)",
+  "          เลือกแล้ว {selectedCount} mod": "          Selected: {selectedCount} mod(s)"
  },
  "host/web/src/lib/components/ModDetail.svelte": {
   "      ? options : [{ value: current, label: `${detail.tag} (ใช้กับแว่นนี้ไม่ได้)`, disabled: true }, ...options];": "      ? options : [{ value: current, label: `${detail.tag} (not compatible with these goggles)`, disabled: true }, ...options];",
@@ -784,7 +784,6 @@
   "      <Icon name={connection.connected ? \"monitor\" : \"plug\"} size={18} /> แอป": "      <Icon name={connection.connected ? \"monitor\" : \"plug\"} size={18} /> App",
   "      {#if running}<span class=\"dot live\" title=\"mod กำลังทำงาน\"></span><span class=\"sr\">(mod กำลังทำงาน)</span>{/if}": "      {#if running}<span class=\"dot live\" title=\"The mods are running\"></span><span class=\"sr\">(the mods are running)</span>{/if}",
   "      <a class=\"hide-xs\" href={resolve(\"/about\")} aria-current={here(\"/about/\")}>เกี่ยวกับ</a>": "      <a class=\"hide-xs\" href={resolve(\"/about\")} aria-current={here(\"/about/\")}>About</a>",
-  "          title={app.dev ? \"เปลี่ยนภาษา: หน้าจะโหลดใหม่และต้องกดเชื่อมต่อแว่นอีกครั้ง\" : \"เปลี่ยนภาษาของเว็บ (เมนูบนแว่นยังเป็นภาษาไทย)\"}>{SITE_LANG === \"th\" ? \"English\" : \"ไทย\"}</a>": "          title={app.dev ? \"Change language: the page reloads and you have to connect the goggles again\" : \"Change the language of this site (the menu on the goggles stays Thai)\"}>{SITE_LANG === \"th\" ? \"English\" : \"ไทย\"}</a>",
   "          <li><a href={resolve(\"/app\")}>แอป</a></li>": "          <li><a href={resolve(\"/app\")}>App</a></li>",
   "          <li><a href={resolve(\"/about\")}>เกี่ยวกับ เครดิต และสัญญาอนุญาต</a></li>": "          <li><a href={resolve(\"/about\")}>About, credits and licenses</a></li>",
   "        <h3>ซอร์สโค้ด</h3>": "        <h3>Source</h3>",
@@ -798,7 +797,9 @@
   "        ดัดแปลงจาก <a class=\"plain\" href={SITE_URL}>tinkerglass</a> ซึ่งพัฒนาต่อจาก": "        modified from <a class=\"plain\" href={SITE_URL}>tinkerglass</a>, which is based on",
   "        toolya - <a class=\"plain\" href=\"https://toolya.dev\">https://toolya.dev</a> และ <a class=\"plain\" href=\"https://github.com/grom-labs/natartos\">natartos</a>": "        toolya - <a class=\"plain\" href=\"https://toolya.dev\">https://toolya.dev</a> and <a class=\"plain\" href=\"https://github.com/grom-labs/natartos\">natartos</a>.",
   "        ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับอนุญาต และไม่ได้รับการรับรองจาก DJI หรือ tinkerglass": "        Not affiliated with, authorized, or endorsed by DJI or tinkerglass.",
-  "        เว็บนี้เองไม่เก็บข้อมูลผู้ใช้ แต่โดเมน tangzlol-fpv.com ใช้ Cloudflare Web Analytics นับจำนวนการเข้าชม (ไม่ใช้ cookie)": "        This site itself collects no user data, but the tangzlol-fpv.com domain uses Cloudflare Web Analytics to count visits (no cookies)."
+  "        เว็บนี้เองไม่เก็บข้อมูลผู้ใช้ แต่โดเมน tangzlol-fpv.com ใช้ Cloudflare Web Analytics นับจำนวนการเข้าชม (ไม่ใช้ cookie)": "        This site itself collects no user data, but the tangzlol-fpv.com domain uses Cloudflare Web Analytics to count visits (no cookies).",
+  "          title={app.busy ? \"กำลังทำงานกับแว่นอยู่ รอให้เสร็จก่อนจึงเปลี่ยนภาษาได้\" : \"เปลี่ยนภาษาของเว็บ (เมนูบนแว่นและแผงตั้งค่าของ mod บางตัวยังเป็นภาษาไทย)\"}>{SITE_LANG === \"th\" ? \"English\" : \"ไทย\"}</a>": "          title={app.busy ? \"The goggles are busy. Wait for the step to finish before you change the language.\" : \"Change the language of this site (the menu on the goggles and some mods' settings panels stay Thai)\"}>{SITE_LANG === \"th\" ? \"English\" : \"ไทย\"}</a>",
+  "    if ((connection.connected || app.dev) && !confirm(\"เปลี่ยนภาษาแล้วหน้านี้จะโหลดใหม่ และต้องกดเชื่อมต่อแว่นอีกครั้ง เปลี่ยนเลยไหม\")) e.preventDefault();": "    if ((connection.connected || app.dev) && !confirm(\"Changing the language reloads this page, and you have to connect the goggles again. Change it now?\")) e.preventDefault();"
  },
  "host/web/src/routes/+page.svelte": {
   "    { icon: \"monitor\", title: \"เมนูภาษาไทยบนแว่น\", text: \"เมนูของ TinkerGlass บนแว่นแสดงเป็นภาษาไทย เลือกภาษาได้ในหน้าตั้งค่า\" },": "    { icon: \"monitor\", title: \"Thai menus on the goggles\", text: \"TinkerGlass's menus on the goggles can be shown in Thai. Choose the language on the settings page.\" },",
@@ -821,7 +822,7 @@
   "  <h2>สิ่งที่ได้</h2>": "  <h2>What you get</h2>",
   "    <h3>รุ่นนี้ต่างจาก tinkerglass ต้นฉบับอย่างไร</h3>": "    <h3>How this version differs from the original tinkerglass</h3>",
   "      <li><b>ภาษาไทยบนแว่น</b>: ฟอนต์ไทย การตัดบรรทัด และคำแปลเมนูของ TinkerGlass กับ mod</li>": "      <li><b>Thai on the goggles</b>: a Thai font, line breaking, and translations of the TinkerGlass menus and the mods</li>",
-  "      <li><b>เว็บติดตั้งภาษาไทย</b> และ mod ที่ build จากโค้ดของรุ่นนี้เอง</li>": "      <li><b>A Thai-language install site</b> and mods built from this version's own code</li>",
+  "      <li><b>เว็บติดตั้งภาษาไทย</b> และ mod ที่ build จากโค้ดของรุ่นนี้เอง</li>": "      <li><b>An install site in Thai and English</b> and mods built from this version's own code</li>",
   "      <li><b>Analog FPV</b>: เครื่องมืออัดสัญญาณดิบสำหรับพัฒนาการรับภาพ และกำลังพัฒนาเรื่องความหน่วง</li>": "      <li><b>Analog FPV</b>: a tool that records the raw signal, for developing reception. Latency work is in development</li>",
   "    <p class=\"small muted\">พัฒนาและแก้ไขโดย Tangzlol_FPV บนฐาน tinkerglass 0.5.0 · <a href={resolve(\"/about\")}>รายละเอียดและเครดิต</a></p>": "    <p class=\"small muted\">Developed and modified by Tangzlol_FPV, based on tinkerglass 0.5.0 · <a href={resolve(\"/about\")}>Details and credits</a></p>",
   "    <h3>ใช้ Windows? โหลด Zadig ก่อน (ทำครั้งเดียว)</h3>": "    <h3>On Windows? Get Zadig first (one time only)</h3>",
@@ -861,7 +862,7 @@
   "  <p>สิ่งที่ Tangzlol_FPV พัฒนาและแก้ไขเพิ่ม (ฐานคือ tinkerglass 0.5.0):</p>": "  <p>What Tangzlol_FPV developed and changed (based on tinkerglass 0.5.0):</p>",
   "    <li><strong>ภาษาไทยบนแว่น</strong> — เพิ่มฟอนต์ Noto Sans Thai การวางสระและวรรณยุกต์ การตัดบรรทัดภาษาไทย": "    <li><strong>Thai on the goggles</strong> — adds the Noto Sans Thai font, placement of Thai vowels and tone marks, Thai line breaking,",
   "      และคำแปลของเมนู TinkerGlass กับเมนูของ mod เลือกภาษาได้ในหน้าตั้งค่าบนแว่น</li>": "      and translations of the TinkerGlass menu and the mods' menus. You choose the language in the settings page on the goggles.</li>",
-  "    <li><strong>เว็บติดตั้งภาษาไทย</strong> — หน้าเว็บนี้ทั้งหมด พร้อม mod ที่ build จากโค้ดของรุ่นนี้เอง (จึงมีภาษาไทยครบ)</li>": "    <li><strong>A Thai web installer</strong> — this whole website, with mods built from this version's own code (so they are fully in Thai).</li>",
+  "    <li><strong>เว็บติดตั้งภาษาไทย</strong> — หน้าเว็บนี้ทั้งหมด พร้อม mod ที่ build จากโค้ดของรุ่นนี้เอง (จึงมีภาษาไทยครบ)</li>": "    <li><strong>A web installer in Thai and English</strong> — this whole website, with mods built from this version's own code (so they are fully in Thai).</li>",
   "    <li><strong>Analog FPV: เครื่องมืออัดสัญญาณดิบ</strong> — อัดสัญญาณที่วิทยุของแว่นรับได้ลง SD card เพื่อนำไปวิเคราะห์และปรับปรุงการรับภาพบน PC": "    <li><strong>Analog FPV: raw signal recording tool</strong> — records the signal that the goggles' radio receives to the SD card, so it can be analysed on a PC to work on the reception",
   "      (สำหรับนักพัฒนา ผู้ใช้ทั่วไปไม่ต้องใช้) และแก้ตัวเล่นไฟล์อัดให้อ่านรูปแบบสี่เสาได้ถูกต้อง</li>": "      (for developers; regular users do not need it), and fixes the recording player so that it reads the four-antenna format correctly.</li>",
   "    <li><strong>กำลังพัฒนา</strong> — ลดความหน่วงและปรับปรุงการรับภาพ analog</li>": "    <li><strong>In development</strong> — lower latency and better analog reception.</li>",

@@ -1,9 +1,8 @@
 // TinkerGlass Mod Tangzlol_FPV: the fork's site under a path of tangzlol-fpv.com.
 // Cloudflare Workers, static assets only. Wrangler runs in this folder, after
-//   VITE_TZ_REPO=<public source URL> ./tg web --build --with-mods --base=/TinkerGlassModTangzlolFPV
-// then the build is laid out under the path (assets.base_path served 404 for every file when tried, 2026-12-15):
-//   rm -rf deploy && mkdir -p deploy/TinkerGlassModTangzlolFPV && cp -r build/. deploy/TinkerGlassModTangzlolFPV/
-//   mv deploy/TinkerGlassModTangzlolFPV/_headers deploy/TinkerGlassModTangzlolFPV/_redirects deploy/
+//   VITE_TZ_REPO=<public source URL> sh host/web/build-tangzlol.sh     (from the repository root)
+// which builds the Thai edition and the English one (/en) and lays both out under the path in ./deploy
+// (assets.base_path served 404 for every file when tried, 2026-12-15).
 // _redirects and _headers carry the path and belong at the root of the assets folder.
 // Not deployed by CI: upstream's workflows (site.yml, dev-site.yml, preview.yml) are tinkerglass.org's.
 {

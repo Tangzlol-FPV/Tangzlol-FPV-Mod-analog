@@ -467,13 +467,11 @@
   <div class="list-head">
     <div class="chips">
       <span class="chip" aria-live="polite">
-        <Icon name="filter" size={16} /> แสดง {visible.length} จาก {available.length}
-        mod
+        <Icon name="filter" size={16} /> แสดง {visible.length} จาก {available.length} mod
       </span>
       {#if selectedCount}<span class="chip accent">
           <Icon name="check" size={16} />
-          เลือกแล้ว {selectedCount}
-          mod
+          เลือกแล้ว {selectedCount} mod
         </span>{/if}
       {#if pendingUpdates.length}
         <button

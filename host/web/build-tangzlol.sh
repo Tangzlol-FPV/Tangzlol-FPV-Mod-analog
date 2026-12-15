@@ -5,12 +5,14 @@
 #   VITE_TZ_REPO=<public source URL> sh host/web/build-tangzlol.sh
 # It deploys nothing.
 set -eu
+cd "$(dirname "$0")/../.."
 BASE=/TinkerGlassModTangzlolFPV
 [ -n "${VITE_TZ_REPO:-}" ] || { echo "VITE_TZ_REPO is not set (AGPL: the site must link its source)"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "the working tree is not clean"; exit 1; }
 WEB=host/web
 OUT=$WEB/deploy
 ZIP=$WEB/deploy-bundle.zip   # a path inside the repository: MSYS_NO_PATHCONV leaves /tmp paths unusable for node
+trap 'rm -f "$ZIP"' EXIT
 rm -rf "$OUT"; mkdir -p "$OUT$BASE/en"
 MSYS_NO_PATHCONV=1 ./tg web --build --with-mods --base=$BASE --lang=th --lang-other=$BASE/en
 cp "$WEB/static/bundle/tinkerglass.zip" "$ZIP"
@@ -22,5 +24,4 @@ cp -r "$WEB/build/." "$OUT$BASE/en/"
 cat "$OUT$BASE/en/_redirects" >> "$OUT/_redirects"
 rm "$OUT$BASE/en/_headers" "$OUT$BASE/en/_redirects"   # /TinkerGlassModTangzlolFPV/* in _headers covers /en
 cmp "$OUT$BASE/bundle/tinkerglass.zip" "$OUT$BASE/en/bundle/tinkerglass.zip"
-rm -f "$ZIP"
 echo "both editions in $OUT; deploy: (cd $WEB && wrangler deploy --config wrangler.tangzlol.jsonc)"

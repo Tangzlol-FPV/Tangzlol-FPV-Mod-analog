@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../app.css";
   import { onMount } from "svelte";
+  import { browser } from "$app/env";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { app } from "#web/app.svelte.ts";
@@ -22,7 +23,15 @@
   let explain = $state(typeof matchMedia === "undefined" || matchMedia("(min-width: 600px)").matches);
   const fwWarn = $derived(firmwareWarning(connection.fw, connection.connected, connection.enforcing));
   // the same page in the other language's edition (another build under its own path: a full page load)
-  const otherLang = $derived(OTHER_LANG_BASE ? `${OTHER_LANG_BASE}${page.url.pathname.slice(SITE_BASE.length)}` : "");
+  // (a prerendered page has no query; the mod pages of the fallback do)
+  const otherLang = $derived(OTHER_LANG_BASE && page.url.pathname.startsWith(SITE_BASE)
+    ? `${OTHER_LANG_BASE}${page.url.pathname.slice(SITE_BASE.length)}${browser ? page.url.search + page.url.hash : ""}` : "");
+  const otherCode = SITE_LANG === "th" ? "en" : "th";
+  // a switch loads a page: it would cut a running step short, and it drops the connection to the goggles
+  function switchLang(e: MouseEvent) {
+    if (app.busy) { e.preventDefault(); return; }
+    if ((connection.connected || app.dev) && !confirm("เปลี่ยนภาษาแล้วหน้านี้จะโหลดใหม่ และต้องกดเชื่อมต่อแว่นอีกครั้ง เปลี่ยนเลยไหม")) e.preventDefault();
+  }
   const here = (p: string) => page.url.pathname.endsWith(p) ? "page" : undefined;
   // the app's state is in this bundle anyway (UpdateNotice); the header shows whether the mods run
   const running = $derived(connection.connected && app.running && !app.lost);
@@ -92,8 +101,9 @@
       <a href={resolve("/mods")} aria-current={here("/mods/")}>Mod</a>
       <a class="hide-xs" href={resolve("/about")} aria-current={here("/about/")}>เกี่ยวกับ</a>
       {#if otherLang}
-        <a class="lang" href={otherLang} rel="external" data-sveltekit-reload lang={SITE_LANG === "th" ? "en" : "th"} hreflang={SITE_LANG === "th" ? "en" : "th"}
-          title={app.dev ? "เปลี่ยนภาษา: หน้าจะโหลดใหม่และต้องกดเชื่อมต่อแว่นอีกครั้ง" : "เปลี่ยนภาษาของเว็บ (เมนูบนแว่นยังเป็นภาษาไทย)"}>{SITE_LANG === "th" ? "English" : "ไทย"}</a>
+        <a class="lang" href={otherLang} rel="external alternate" data-sveltekit-reload lang={otherCode} hreflang={otherCode}
+          aria-disabled={app.busy ? "true" : undefined} onclick={switchLang}
+          title={app.busy ? "กำลังทำงานกับแว่นอยู่ รอให้เสร็จก่อนจึงเปลี่ยนภาษาได้" : "เปลี่ยนภาษาของเว็บ (เมนูบนแว่นและแผงตั้งค่าของ mod บางตัวยังเป็นภาษาไทย)"}>{SITE_LANG === "th" ? "English" : "ไทย"}</a>
       {/if}
     </nav>
   </div>
@@ -176,6 +186,7 @@
   nav a { color: var(--muted); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; transition: background-color 0.15s, color 0.15s; }
   nav a:hover { color: var(--ink); background: var(--accent-soft); }
   nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+  nav a.lang[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .app { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px 26px; border-radius: 999px; font-weight: 720; font-size: 16px; text-decoration: none;
     background: var(--accent) var(--grad); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), var(--glow);
     transition: box-shadow 0.2s, transform 0.15s, filter 0.15s; }

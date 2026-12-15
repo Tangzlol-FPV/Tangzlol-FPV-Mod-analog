@@ -6,7 +6,7 @@
 // build, so the English edition can never ship a half-translated page. TG_LANG_MISSING=<file> collects the
 // missing lines there instead of stopping (to write new entries from).
 import { readFileSync, writeFileSync } from "node:fs";
-import { relative } from "node:path";
+import { isAbsolute, relative } from "node:path";
 import type { Plugin } from "vite";
 
 export const THAI = /[\u0E00-\u0E7F]/;
@@ -35,7 +35,7 @@ export function langOverlay(repo: string, lang: string | undefined, table: URL):
     load(id) {
       if (!on || id.includes("?") || id.includes("\0") || id.includes("node_modules") || !/\.(svelte|ts|js)$/.test(id)) return null;
       const file = relative(repo, id).replaceAll("\\", "/");
-      if (file.startsWith("..")) return null;
+      if (file.startsWith("..") || isAbsolute(file)) return null;
       let code: string;
       try { code = readFileSync(id, "utf8"); } catch { return null; }
       if (!THAI.test(code)) return null;

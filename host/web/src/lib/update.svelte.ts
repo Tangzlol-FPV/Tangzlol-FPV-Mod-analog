@@ -37,21 +37,25 @@ class Updates {
       return;
     }
     const scope = new URL(resolve("/"), location.href);
+    const worker = new URL("service-worker.js", scope);
     let reg: ServiceWorkerRegistration;
     try {
-      reg = await sw.register(new URL("service-worker.js", scope), { scope: scope.pathname, type: "module" });
+      reg = await sw.register(worker, { scope: scope.pathname, type: "module" });
     } catch { return; }   // no service worker (private mode, unsupported): the site works online as before
 
-    let controlled = !!sw.controller;
+    // Tangzlol-FPV Mod: the English edition lives inside the Thai one's scope, so the first visit to it is controlled
+    // by the Thai worker until its own takes over: that is no update, and only our own worker counts as a controller
+    const own = () => sw.controller?.scriptURL === worker.href;
+    let controlled = own();
     sw.addEventListener("controllerchange", () => {
       if (this.switching) location.reload();
-      else if (controlled) this.stale = true;   // another tab switched; the first install only takes control
-      controlled = true;
+      else if (controlled && own()) this.stale = true;   // another tab switched; the first install only takes control
+      controlled = own();
     });
     const track = (w: ServiceWorker | null) => {
       if (!w) return;
       const check = () => {
-        if (w.state === "installed" && sw.controller) {
+        if (w.state === "installed" && own()) {
           this.waiting = w;
           this.dismissed = false;
           // at page load, with nothing connected, switch right away instead of asking

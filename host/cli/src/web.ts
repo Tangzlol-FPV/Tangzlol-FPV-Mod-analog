@@ -277,16 +277,23 @@ register("web", {
       if (!env.VITE_TZ_REPO) out("warning: VITE_TZ_REPO is not set: this site links no source of its own and must not be made public like this");
     }
 
+    delete env.TG_BASE;
     if (typeof a.flags.get("base") === "string") env.TG_BASE = String(a.flags.get("base"));
     // Tangzlol-FPV Mod: --lang=en builds the English edition (host/web/lang-overlay.ts); --lang-other=/path is the
     // base path of the other edition, for the language switch in the header
-    delete env.TG_LANG; delete env.TG_LANG_OTHER;
+    // TG_LANG_MISSING (lang-overlay.ts: collect the missing lines instead of failing) is for a shell that calls vite itself
+    delete env.TG_LANG; delete env.TG_LANG_OTHER; delete env.TG_LANG_MISSING;
+    if (a.flags.has("lang") && typeof a.flags.get("lang") !== "string") throw new Error("usage: tg web --lang=th|en");
     if (typeof a.flags.get("lang") === "string") {
       const lang = String(a.flags.get("lang"));
       if (lang !== "th" && lang !== "en") throw new Error("usage: tg web --lang=th|en");
       env.TG_LANG = lang;
     }
-    if (typeof a.flags.get("lang-other") === "string") env.TG_LANG_OTHER = String(a.flags.get("lang-other"));
+    if (a.flags.has("lang-other")) {
+      const other = a.flags.get("lang-other");
+      if (typeof other !== "string" || !/^\/[^?#]*[^/?#]$/.test(other)) throw new Error("usage: tg web --lang-other=/path (no trailing slash)");
+      env.TG_LANG_OTHER = other;
+    }
     if (typeof a.flags.get("source-pr") === "string") { env.VITE_TG_SOURCE = "preview"; env.VITE_TG_PR = String(a.flags.get("source-pr")); }
     // vite's own entry through this Node (node_modules/.bin/vite is a shell script, vite.cmd on Windows)
     const vite = [join(ROOT, "node_modules/vite/bin/vite.js")];
