@@ -13,8 +13,9 @@ Claude Code = Lead Developer · Owner: Tangzlol_FPV (เขียนไทย �
 |---|---|
 | 1 ไทยบน PC (ฟอนต์ + shaping + wrap ใน `device/lib/ui`) | ทำแล้ว; Antigravity รอบ 2 **PASS** บน `d4b3048` (รอบ 1 CONDITIONAL PASS บน `079ddcf`); Linux/แว่น = NOT RUN |
 | 2 ระบบแปล + คำแปล core + analog | ทำแล้ว: `draw.c` แปลตอนวาดจาก `device/lib/ui/lang/th.txt` (แก้คำแปลที่ไฟล์นี้แล้วรัน `gen_lang.py`); โปรแกรมยังเขียนอังกฤษ ไม่แก้ `settings.c`/`channels.c`/`quickbar.c`; ภาษาเลือกที่ `core.display` → Language; แถบซ้ายแสดง "TinkerGlass / mod Tangzlol_FPV thai" (ถ้อยคำ Owner); Antigravity: R1 CONDITIONAL PASS (`e40b530`) → R2 CONDITIONAL PASS (`9d104e4`) → R3 **PASS** บน **`622bb82`**; Windows: UI 22/22, ชุดเต็ม fail 72 ข้อเดิมของ upstream; Linux/แว่น = NOT RUN |
-| 3 ลองบนแว่น (RAM-only `tg dev push` ก่อน) — ต้องมี NDK/adb/Zadig + firmware 01.00.1600 | ยังไม่เริ่ม; ต้องอนุมัติแยก |
+| 3 ลองบนแว่น (RAM-only `tg dev push` ก่อน) — ต้องมี NDK/adb/Zadig + firmware 01.00.1600 | Owner อนุมัติ 2026-12-15; adb + NDK r27c ติดตั้งแล้ว, `tg dev build` ผ่านบน `622bb82` (`docs/tangzlol/evidence/phase3/`); บนแว่น = NOT RUN (รอ firmware/USB/WinUSB); ติดตั้งถาวรลง `/vendor` ต้องขอแยก |
 | 4 web ติดตั้งไทยบน `tangzlol-fpv.com` | ยังไม่เริ่ม; ต้องได้ข้อมูล hosting/DNS/สิทธิ์ |
+| 5 ปรับการรับสัญญาณ analog โดยนำงาน DSP ของ Project Falcon มาร่วม (Owner สั่ง 2026-12-15: ทำต่อเมื่อจบ Phase 3) | ยังไม่เริ่ม; เริ่มที่ `mods/analog/view` (demod/MRC/gain/picture) ไม่แตะ `hook/` และ `load.c` โดยไม่ขอ; ต้องให้ Owner กำหนด license ของโค้ด Falcon ที่จะนำเข้า (ที่นี่ต้องเป็น AGPL-3.0-or-later); repo Falcon และ baseline ของมันไม่ถูกแก้ |
 
 ## Git
 - branch งาน: `tangzlol/main`; `main` = upstream; remote `upstream` = GitHub ของ tinkerglass (**push ปิดไว้: `DISABLED`**) — ห้าม push ไป upstream
