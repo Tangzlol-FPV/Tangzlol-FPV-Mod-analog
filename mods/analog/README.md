@@ -264,8 +264,8 @@ For work on the reception on a PC: the frames as the radio sends them, one after
 for once, by a file.
 
 ```sh
-./tg adb shell 'echo 20 > /data/tinkerglass/data/analog/record_iq'      # the next picture records its first 20 s
-./tg adb shell 'echo "20 /mnt/media_rw/emulated" > /data/tinkerglass/data/analog/record_iq'   # into another folder
+adb shell "echo 20 > /data/tinkerglass/data/analog/record_iq"      # the next picture records its first 20 s
+adb shell "echo 20 /some/folder > /data/tinkerglass/data/analog/record_iq"   # into another folder (the SD card's path is not tried yet)
 ```
 
 The request is taken away when the picture starts, so one request gives one file, `iq-<date>-<time>-<MHz>.iqp` (1 to
