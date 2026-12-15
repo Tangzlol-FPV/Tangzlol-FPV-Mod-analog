@@ -34,6 +34,8 @@ export async function grantedAdbDevice(expected?: USBDevice): Promise<AdbDaemonW
 export const HANDSHAKE_MS = 5000;
 
 class HandshakeTimeout extends Error {}
+/** adbd answered neither handshake: the caller may try a new connect a little later. */
+export class AdbSilentError extends Error {}
 
 async function claim(d: AdbDaemonWebUsbDevice): Promise<AdbDaemonWebUsbConnection> {
   try {
@@ -81,7 +83,7 @@ async function open(d: AdbDaemonWebUsbDevice): Promise<Adb> {
   } catch (e) {
     if (!(e instanceof HandshakeTimeout)) throw e;
     await d.raw.close().catch(() => {});
-    throw new Error("ADB ของแว่นไม่ตอบ ถอดสายแว่นแล้วเสียบใหม่ จากนั้นกดเชื่อมต่อ");
+    throw new AdbSilentError("ADB ของแว่นไม่ตอบ ถอดสายแว่นแล้วเสียบใหม่ จากนั้นกดเชื่อมต่อ");
   }
 }
 

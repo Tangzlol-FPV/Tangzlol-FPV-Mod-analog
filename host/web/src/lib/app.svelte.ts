@@ -33,7 +33,7 @@ import { connection } from "./connection.svelte.ts";
 import { timeline, type Timeline } from "./progress.ts";
 import { BUNDLE_PATH, BUNDLE_SHA256, OWN_MODS, PREVIEW_PR, SOURCE } from "./site.ts";
 import { BUSY_LOCK } from "./update.svelte.ts";
-import { WebAdbDevice, grantedAdbDevice, sameUsbDevice } from "./webadb.ts";
+import { AdbSilentError, WebAdbDevice, grantedAdbDevice, sameUsbDevice } from "./webadb.ts";
 import { downloadBrowserMod, downloadSelectedMod, trustedMod } from "./mod-proxy.ts";
 
 export type MarketplacePreview = { snapshot: InstalledMods | null; prepared: MarketplacePlan; bootStart: boolean;
@@ -317,7 +317,19 @@ class App {
     const own = !this.dev;
     if (own) {
       this.log("connecting ADB for this step…");
-      const d = await WebAdbDevice.connect(false, this.usb ?? undefined);
+      // Seen on hardware (Windows, Chrome, goggles in the tinkerglass USB mode with the control link open): adbd
+      // answers neither handshake of the first connect, which closes the USB device and with it the link; a
+      // connect a few seconds later, the link down, is answered. So try again before giving up.
+      let d: WebAdbDevice | undefined;
+      for (let attempt = 0; !d; attempt++) {
+        try {
+          d = await WebAdbDevice.connect(false, this.usb ?? undefined);
+        } catch (e) {
+          if (attempt >= 2 || !(e instanceof AdbSilentError)) throw e;
+          this.log(`ADB did not answer (attempt ${attempt + 1} of 3); trying again in 3 s…`);
+          await sleep(3000);
+        }
+      }
       if (!this.link) this.adopt(d);
       else this.dev = d;
     }
