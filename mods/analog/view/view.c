@@ -748,7 +748,7 @@ static void beside_status(char *out, size_t n, const char *name) {
  * the radio's numbers, and every break of the stream as it happens. Wall time, so that it lines up with the flight.
  * Written by later.h's thread; a line that comes while the one before is still being written is dropped. */
 static int flight_log(const char *f, ...) {
-    char path[300], line[512];
+    char path[300], line[768];
     if (!g_status) return 0;
     beside_status(path, sizeof path, "radio.log");
     const time_t t = time(NULL);
@@ -797,15 +797,32 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     for (int a = 0; a < 4; a++) { ap[a] = g_antp[a]; at += ap[a]; g_antp[a] = 0; }
     pthread_mutex_unlock(&C.mu);
     char share[48] = "";
+    /* Tangzlol-FPV Mod: the viewer's own latency figures (report() prints them only when it runs by hand, without the
+     * service) into the 10 s line. `panel` is what pace.h measures per row while the panel follows the camera: from when
+     * the row was complete on the air to when the panel shows it, without the radio's constant delay before the samples
+     * reach us (not known here) and without the camera's and the panel's own (glass). When the panel does not follow,
+     * `field` is from a field's end to its buffer being handed to the display instead (not to the light). */
+    char lat[128] = "";
+    pthread_mutex_lock(&G.mu);
+    if (G.n) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s", G.sum / G.n / 1e3, G.max / 1e3,
+                      G.p.ahead / 1e3, 100.0 * G.tears / G.n, G.p.off ? ", whole fields" : "");
+    G.n = G.tears = 0; G.sum = G.max = 0;
+    pthread_mutex_unlock(&G.mu);
+    static unsigned shown0; static uint64_t lat0;
+    const unsigned shown = __atomic_load_n(&g_out.shown, __ATOMIC_RELAXED);
+    const uint64_t lat_sum = __atomic_load_n(&g_out.lat_sum, __ATOMIC_RELAXED);
+    if (!lat[0] && shown != shown0 && lat_sum != lat0)
+        snprintf(lat, sizeof lat, " | field %.1f ms", (double)(lat_sum - lat0) / 1e3 / (shown - shown0));
+    shown0 = shown; lat0 = lat_sum;
     if (at > 0) snprintf(share, sizeof share, " | antennas %.0f/%.0f/%.0f/%.0f %%", ap[0] * 100 / at, ap[1] * 100 / at, ap[2] * 100 / at, ap[3] * 100 / at);
     single0 += one; pair0 += two;
     flight_log("t=%.0f %d MHz bw=%s fields/s=%.1f synced=%u%% noise=%.1f%% signal_db=%d gain=%d | lost: decoder %.2f%% ring %.2f%% "
-               "pauses %u (%.0f ms) | gain changes %u, restarts %u | hook %.1f cycles/sample, usb %.1f | pairs %u%%%s",
+               "pauses %u (%.0f ms) | gain changes %u, restarts %u | hook %.1f cycles/sample, usb %.1f | pairs %u%%%s%s",
                (t - start) / 1e6, mhz, (g_flags & IQP_F_BW(15)) == IQP_F_BW(5) ? "20" : "10", f / s, f ? (V.synced - synced0) * 100 / f : 0,
                g_steps - steps0 ? (g_jumps - jumps0) * 100.0 / (g_steps - steps0) : 0, signal_db(pk, pk_gain), pk_gain,
                (g_lost - lost0) * 100.0 / rate, (r.ring_lost - r0.ring_lost) * 100.0 / rate, r.pauses - r0.pauses, (r.paused - r0.paused) * 1000.0 / RADIO_RATE,
                r.gains - r0.gains, r.restarts - r0.restarts, r.packed - r0.packed ? (double)(r.pack_cycles - r0.pack_cycles) / (r.packed - r0.packed) : 0,
-               r.packed - r0.packed ? (double)(r.usb_cycles - r0.usb_cycles) / (r.packed - r0.packed) : 0, one + two ? two * 100u / (one + two) : 0u, share);
+               r.packed - r0.packed ? (double)(r.usb_cycles - r0.usb_cycles) / (r.packed - r0.packed) : 0, one + two ? two * 100u / (one + two) : 0u, share, lat);
     last = t; lost0 = g_lost; jumps0 = g_jumps; steps0 = g_steps; fields0 = V.fields; synced0 = V.synced; r0 = r;
 }
 
