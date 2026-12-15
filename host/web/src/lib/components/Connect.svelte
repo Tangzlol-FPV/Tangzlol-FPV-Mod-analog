@@ -7,6 +7,7 @@
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const mobile = /iPhone|iPad|iPod|Android/.test(ua);
+  const windows = /Windows/.test(ua);
   const tap = mobile ? "tap" : "click";
   const stages: [ConnectStage, string][] = [
     ["usb", "กำลังเปิดการเข้าถึง USB ของแว่น"],
@@ -68,6 +69,24 @@
 
   {#if !connecting}
     <div class="help">
+      {#if windows && app.claimError === null}
+        <div class="zadig">
+          <strong>ใช้ Windows ครั้งแรก? ต้องลง driver ด้วย Zadig ก่อน (ทำครั้งเดียว)</strong>
+          <p class="small">ถ้ายังไม่ลง จะไม่เห็นแว่นในรายการตอนกดเชื่อมต่อ</p>
+          <div><a class="btn primary" href="https://zadig.akeo.ie" target="_blank" rel="noopener"><Icon name="download" size={18} /> ดาวน์โหลด Zadig</a></div>
+          <details>
+            <summary>วิธีลง driver ด้วย Zadig ทีละขั้น</summary>
+      <ol>
+              <li>ดาวน์โหลด Zadig จาก <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">zadig.akeo.ie</a> (ฟรี ไม่ต้องติดตั้ง เปิดไฟล์ได้เลย)</li>
+              <li>เปิดแว่น เสียบ USB แล้วเปิด Zadig ไปที่เมนู <b>Options → List All Devices</b></li>
+              <li>ในช่องรายการ เลือก <b>BULK Interface (Interface 4)</b> (USB ID <code>2CA3 0020 04</code>)</li>
+              <li>ช่องขวาของลูกศรเลือก <b>WinUSB</b> แล้วกด <b>Install Driver</b> หรือ <b>Replace Driver</b> รอจนขึ้นว่าสำเร็จ</li>
+              <li>ถอดสายแล้วเสียบใหม่ จากนั้นโหลดหน้านี้ใหม่</li>
+            </ol>
+            <p class="small">เลือกเฉพาะ Interface 4 เท่านั้น อย่าเปลี่ยน driver ของรายการอื่น และปิด DJI Assistant 2 ก่อนเชื่อมต่อ</p>
+          </details>
+        </div>
+      {/if}
       {#if !mobile && app.claimError === null}
         <details>
           <summary>Windows: ไม่เห็นแว่นในรายการ</summary>
@@ -114,6 +133,8 @@ sudo udevadm control --reload</pre>
   @keyframes spin { to { transform: rotate(360deg); } }
   .help { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
   .help p { padding: 6px 0 4px; }
+  .zadig { display: grid; gap: 6px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--warn-soft); }
+  .zadig ol { padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
   .cmd { margin: 6px 0 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
   @media (max-width: 600px) { .connect { padding: 20px; } .connect .big { width: 100%; } }
 </style>

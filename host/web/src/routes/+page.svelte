@@ -90,6 +90,23 @@
 </section>
 
 <section class="wrap block">
+  <div class="card need">
+    <h3>ใช้ Windows? โหลด Zadig ก่อน (ทำครั้งเดียว)</h3>
+    <p class="muted">Windows ต้องลง driver WinUSB ให้แว่นก่อน เบราว์เซอร์จึงจะมองเห็นแว่น ใช้โปรแกรมฟรีชื่อ Zadig ไม่ต้องติดตั้ง เปิดไฟล์ได้เลย</p>
+    <ol>
+      <li>ดาวน์โหลด Zadig จาก <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">zadig.akeo.ie</a> (ฟรี ไม่ต้องติดตั้ง เปิดไฟล์ได้เลย)</li>
+      <li>เปิดแว่น เสียบ USB แล้วเปิด Zadig ไปที่เมนู <b>Options → List All Devices</b></li>
+      <li>ในช่องรายการ เลือก <b>BULK Interface (Interface 4)</b> (USB ID <code>2CA3 0020 04</code>)</li>
+      <li>ช่องขวาของลูกศรเลือก <b>WinUSB</b> แล้วกด <b>Install Driver</b> หรือ <b>Replace Driver</b> รอจนขึ้นว่าสำเร็จ</li>
+      <li>ถอดสายแล้วเสียบใหม่ จากนั้นเปิดแอปแล้วกดเชื่อมต่อ</li>
+    </ol>
+    <p class="small">เลือกเฉพาะ Interface 4 เท่านั้น อย่าเปลี่ยน driver ของรายการอื่น และปิด DJI Assistant 2 ก่อนเชื่อมต่อ</p>
+    <div><a class="btn primary" href="https://zadig.akeo.ie" target="_blank" rel="noopener"><Icon name="download" size={18} /> ดาวน์โหลด Zadig</a></div>
+    <p class="small muted">macOS, Linux และ Android ไม่ต้องใช้ Zadig</p>
+  </div>
+</section>
+
+<section class="wrap block">
   <h2>สามขั้นตอน</h2>
   <ol class="steps">
     <li><span class="n">1</span><div><h3>เชื่อมต่อ</h3><p class="muted">เปิดแว่น แล้วเสียบเข้าคอมพิวเตอร์ด้วยสาย USB-C</p></div></li>
