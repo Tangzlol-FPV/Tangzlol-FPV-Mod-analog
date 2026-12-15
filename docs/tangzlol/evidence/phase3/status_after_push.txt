@@ -1,0 +1,6 @@
+tinkerglass 0.5.0-dev-8b551d4 (v0.5.0-dev-8b551d4-d15a05b6), tgd 0.5.0-dev-8b551d4
+session: running, healthy; stock UI stopped
+boot start: off
+mods: core.display 1.1.0, core.hub 1.0.0, core.link 1.1.1, core.menu 1.1.0, core.settings 1.3.0, aircraft_list 1.1.2, analog 0.3.2, background 4.5.1, network 0.3.0, osd_fonts 0.4.0, pcdisplay 0.5.0, screencast 0.4.0, sounds 1.3.0 (temporary install: a restart brings back what is on /vendor)
+/vendor: read-only
+USB mode: on at boot start, not active now
