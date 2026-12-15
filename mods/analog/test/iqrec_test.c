@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Tangzlol_FPV (Tangzlol-FPV Mod analog, a fork of tinkerglass)
-/* view/iqrec.h: frames come back from the file byte for byte in every format; frames left out while the ring is full
- * are counted in the next one's `lost`, so the samples a file stands for are those that were fed; the file ends at the
- * seconds and at the bytes asked for; an unknown format is left out. Usage: iqrec_test <dir> */
+/* view/iqrec.h: frames come back from the file byte for byte in every format, also when a frame or its header lies
+ * across the ring's end; frames left out while the ring is full are counted in the next one's `lost`, so the samples a
+ * file stands for are those that were fed; the file ends at the seconds and at the bytes asked for; an unknown format
+ * is left out; a write that fails ends it; a request's line. Usage: iqrec_test <dir> */
 #include <stdio.h>
 #include "../view/iqrec.h"
 
@@ -44,6 +45,27 @@ static int read_back(const char *path, uint64_t *samples, uint64_t *lost, uint64
     return frames;
 }
 
+/* what was fed, for comparing the file with */
+static uint8_t *g_want; static size_t g_wantn, g_wantcap;
+static void want(uint32_t len)
+{
+    if (g_wantn + len > g_wantcap) { g_wantcap = (g_wantn + len) * 2; g_want = realloc(g_want, g_wantcap); }
+    memcpy(g_want + g_wantn, g_frame, len);
+    g_wantn += len;
+}
+/* 1 when the file is exactly those bytes */
+static int same(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    uint8_t *got = malloc(g_wantn + 1);
+    const size_t n = fread(got, 1, g_wantn + 1, f);
+    fclose(f);
+    const int ok = n == g_wantn && !memcmp(got, g_want, n);
+    free(got);
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) return 2;
@@ -77,6 +99,7 @@ int main(int argc, char **argv)
             const uint32_t gone = k % 11 == 3 ? rnd() % 5000 : 0;
             const uint32_t len = make(fmt, (uint16_t)k, n, gone);
             for (uint32_t i = sizeof(struct iqp_frame_hdr); i < len; i++) want_sum += g_frame[i];
+            want(len);
             iqrec_frame(g_frame, len + (k & 1 ? 512 : 0));      /* the radio's transfers are longer than their frame */
             fed += n + gone; want_lost += gone; fedn++;
         }
@@ -87,6 +110,56 @@ int main(int argc, char **argv)
         CHECK(!r.err && r.left_out == 0 && (int)r.frames == fedn && r.samples == fed, "report: err %d, %u left out, %u frames", r.err, r.left_out, r.frames);
         const int back = read_back(path, &samples, &lost, &sum);
         CHECK(back == fedn && samples == fed && lost == want_lost && sum == want_sum, "read back: %d frames of %d, samples %llu of %llu", back, fedn, (unsigned long long)samples, (unsigned long long)fed);
+        CHECK(same(path), "the file is the frames fed, byte for byte");
+        CHECK(r.tail == 0, "nothing left out at the end");
+    }
+
+    /* ---- many times round a small ring, frames and headers across its end: byte for byte ---- */
+    {
+        const uint32_t ring = 2 * IQREC_FRAME;
+        g_wantn = 0;
+        CHECK(iqrec_start_ring(path, 100, RATE, 1u << 30, ring) == 0, "start, a small ring");
+        int split_head = 0, split_body = 0;
+        for (int k = 0; k < 300; k++) {
+            /* on every other turn round the ring a frame is made to end 1 to 15 bytes before its end, so the next one's header
+             * lies across it; on the others a frame's bytes do */
+            const uint32_t at = (uint32_t)(g_iqrec.wr % ring), to = ring - 1 - (uint32_t)(k % 15);
+            uint32_t n = 1 + rnd() % 15000;
+            if ((g_iqrec.wr / ring) % 2 == 0 && to > at + 16 && to - at - 16 <= 15000) n = to - at - 16;
+            const uint32_t len = make(k % 2 ? IQP_FMT_PHASE8 : IQP_FMT_IQ44, (uint16_t)k, (uint16_t)n, 0);
+            if (at + 16 > ring) split_head++; else if (at + len > ring) split_body++;
+            want(len);
+            iqrec_frame(g_frame, len);
+            for (int i = 0; i < 5000 && __atomic_load_n(&g_iqrec.rd, __ATOMIC_ACQUIRE) != g_iqrec.wr; i++) usleep(1000);    /* the card keeps up */
+        }
+        CHECK(iqrec_stop(&r) == 0 && !r.err && r.left_out == 0 && r.frames == 300, "stop: %u frames, %u left out", r.frames, r.left_out);
+        CHECK(split_head >= 3 && split_body >= 3, "headers across the ring's end: %d, bodies: %d", split_head, split_body);
+        CHECK(r.bytes == g_wantn && same(path), "the file is the frames fed, byte for byte (%llu bytes)", (unsigned long long)r.bytes);
+    }
+
+    /* ---- a writer and a feeder at full speed, a ring that is often full: every recorded frame is whole ---- */
+    {
+        CHECK(iqrec_start_ring(path, 1000, RATE, 1u << 30, 2 * IQREC_FRAME) == 0, "start, a small ring");
+        uint64_t fed = 0;
+        for (int k = 0; k < 20000; k++) {
+            const uint16_t n = (uint16_t)(1 + rnd() % 4000);
+            const uint32_t len = make(IQP_FMT_PHASE8, (uint16_t)k, n, 0);
+            for (uint32_t i = 0; i < n; i++) g_frame[16 + i] = (uint8_t)(k + i);       /* a frame's bytes say which frame it is */
+            iqrec_frame(g_frame, len);
+            fed += n;
+        }
+        CHECK(iqrec_stop(&r) == 0 && !r.err && r.frames + r.left_out == 20000, "stop: %u + %u", r.frames, r.left_out);
+        FILE *f = fopen(path, "rb");
+        struct iqp_frame_hdr h;
+        static uint8_t body[IQREC_FRAME];
+        uint64_t stands = 0; unsigned got = 0, wrong = 0;
+        while (f && fread(&h, sizeof h, 1, f) == 1 && h.magic == IQP_MAGIC && fread(body, 1, h.n, f) == h.n) {
+            for (uint32_t i = 0; i < h.n; i++) if (body[i] != (uint8_t)(h.seq + i)) { wrong++; break; }
+            stands += h.n + h.lost; got++;
+        }
+        if (f) fclose(f);
+        CHECK(got == r.frames && !wrong, "%u frames read of %u, %u with wrong bytes", got, r.frames, wrong);
+        CHECK(stands + r.tail == fed && r.samples == fed, "the file and the tail stand for what was fed: %llu + %llu of %llu", (unsigned long long)stands, (unsigned long long)r.tail, (unsigned long long)fed);
     }
 
     /* ---- a full ring: frames are left out, and the next recorded one says how many samples ---- */
@@ -136,6 +209,35 @@ int main(int argc, char **argv)
         CHECK(k == 4, "the fourth frame ends it: %d", k);
         CHECK(iqrec_stop(&r) == 0 && r.frames == 3 && r.left_out == 2 && r.bytes == 3u * 8016, "report: %u frames, %u left out, %llu bytes", r.frames, r.left_out, (unsigned long long)r.bytes);
         CHECK(read_back(path, &samples, &lost, &sum) == 3 && lost == 8000 + 3000, "the two left out are in the first one's lost: %llu", (unsigned long long)lost);
+    }
+
+    /* ---- a write that fails ends it, and says why ---- */
+    {
+        CHECK(iqrec_start(path, 100, RATE, 1u << 30) == 0, "start");
+        iqrec_frame(g_frame, make(IQP_FMT_PHASE8, 0, 8000, 0));
+        for (int i = 0; i < 2000 && __atomic_load_n(&g_iqrec.rd, __ATOMIC_ACQUIRE) != g_iqrec.wr; i++) usleep(1000);
+        close(g_iqrec.fd);                                      /* the card is taken out */
+        iqrec_frame(g_frame, make(IQP_FMT_PHASE8, 1, 8000, 0));
+        for (int i = 0; i < 2000 && !iqrec_done(); i++) usleep(1000);
+        CHECK(iqrec_done() && !iqrec_on(), "it has ended by itself");
+        iqrec_frame(g_frame, make(IQP_FMT_PHASE8, 2, 8000, 0));         /* nothing more is taken */
+        CHECK(iqrec_stop(&r) == 0 && r.err == EBADF && r.bytes == 8016 && r.frames == 2, "report: err %d, %llu bytes, %u frames", r.err, (unsigned long long)r.bytes, r.frames);
+    }
+
+    /* ---- what cannot be begun ---- */
+    CHECK(iqrec_start(path, 0, RATE, 1) < 0 && errno == EINVAL, "no seconds");
+    CHECK(iqrec_start(path, 1, 0, 1) < 0 && errno == EINVAL, "no rate");
+    CHECK(iqrec_start_ring(path, 1, RATE, 1, 2 * IQREC_FRAME - 1) < 0 && errno == EINVAL, "a ring that two frames do not fit in");
+
+    /* ---- a request's line ---- */
+    {
+        char l[100], *d;
+#define ASK(text) (snprintf(l, sizeof l, "%s", text), iqrec_request(l, &d))
+        CHECK(ASK("20\n") == 20 && !d[0], "seconds alone");
+        CHECK(ASK("  20 /mnt/a b \t\r\n") == 20 && !strcmp(d, "/mnt/a b"), "blanks before, a folder with a blank, blanks after: '%s'", d);
+        CHECK(ASK("20\t/x") == 20 && !strcmp(d, "/x"), "a tab");
+        CHECK(ASK("20x") == -1 && ASK("") == -1 && ASK("abc") == -1 && ASK("/x 20") == -1, "not a number");
+        CHECK(ASK("0") == 0 && ASK("-5") == -5 && ASK("601") == 601, "the caller judges the range");
     }
 
     /* ---- no file ---- */

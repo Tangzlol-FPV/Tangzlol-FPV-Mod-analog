@@ -10,6 +10,8 @@
  * left out and its samples are added to the next recorded frame's `lost`, which is what the header has that field
  * for: the timing of a replay stays right, and the file says how much is missing.
  *
+ * Begin it before the caller raises its own priority: the writer inherits it, and must stay a normal thread.
+ *
  * What a file does not hold: the gain of frames the radio did not choose the gain of itself (with the radio
  * following the level, the default, it is in the header's shift), and the settings. radio.log has both.
  */
@@ -55,10 +57,26 @@ static inline int iqrec_known(const struct iqp_frame_hdr *h)
     return f >= IQP_FMT_PHASE8 && f <= IQP_FMT_IQ8_MRC4;
 }
 
+/* A request's line: the seconds, then blanks and the folder, or nothing (then *dir is ""). -1: not a request.
+ * Changes the line: *dir points into it. */
+static inline long iqrec_request(char *line, char **dir)
+{
+    char *p = line, *end;
+    line[strcspn(line, "\r\n")] = 0;
+    while (*p == ' ' || *p == '\t') p++;
+    const long secs = strtol(p, &end, 10);
+    if (end == p || (*end && *end != ' ' && *end != '\t')) return -1;
+    while (*end == ' ' || *end == '\t') end++;
+    for (char *z = end + strlen(end); z > end && (z[-1] == ' ' || z[-1] == '\t'); ) *--z = 0;
+    *dir = end;
+    return secs;
+}
+
 typedef struct {
     uint64_t bytes;             /* written to the file */
     uint64_t samples;           /* that the recorded frames stand for, with what they say is lost */
     uint32_t frames, left_out;  /* recorded; left out because the ring was full or the frame not known */
+    uint64_t tail;              /* samples of frames left out after the last recorded one: no frame's `lost` has them */
     int err;                    /* errno of the write that ended it, or 0 */
     int done;                   /* it has ended: the samples asked for are there, the limit was reached, or err */
 } iqrec_report_t;
@@ -72,7 +90,7 @@ static struct {
     int hold;                   /* tests: the writer waits; atomic */
     uint64_t want, limit;       /* samples to record; bytes the file may get */
     uint64_t taken, queued;     /* samples so far (atomic); bytes put into the ring: the radio's thread only */
-    uint32_t skipped;           /* samples of the frames left out since the last one recorded: the radio's thread only */
+    uint64_t skipped;           /* samples of the frames left out since the last one recorded; atomic */
     uint32_t frames, left_out;  /* atomic */
     uint64_t bytes; int err, done;      /* the writer's; atomic */
 } g_iqrec;
@@ -119,18 +137,24 @@ static inline int iqrec_start_ring(const char *path, unsigned secs, unsigned rat
     if (!secs || !rate || ring < 2 * IQREC_FRAME) { errno = EINVAL; return -1; }
     memset(&g_iqrec, 0, sizeof g_iqrec);
     if (!(g_iqrec.ring = malloc(ring))) return -1;
+    /* every page is there before the radio's thread writes into it: a page that is missing then would be fetched in
+     * that thread, and with little memory left that can take long */
+    memset(g_iqrec.ring, 0, ring);
     g_iqrec.size = ring;
     g_iqrec.fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_BINARY, 0644);
     if (g_iqrec.fd < 0) { const int e = errno; free(g_iqrec.ring); g_iqrec.ring = NULL; errno = e; return -1; }
     g_iqrec.want = (uint64_t)secs * rate;
     g_iqrec.limit = limit;
-    if (pthread_create(&g_iqrec.th, NULL, iqrec_writer, NULL) != 0) {
-        close(g_iqrec.fd); free(g_iqrec.ring); g_iqrec.ring = NULL;
-        errno = EAGAIN;
+    /* before the writer exists: it ends when it finds `on` 0 and the ring empty */
+    __atomic_store_n(&g_iqrec.on, 1, __ATOMIC_RELEASE);
+    const int rc = pthread_create(&g_iqrec.th, NULL, iqrec_writer, NULL);
+    if (rc != 0) {
+        __atomic_store_n(&g_iqrec.on, 0, __ATOMIC_RELEASE);
+        close(g_iqrec.fd); unlink(path); free(g_iqrec.ring); g_iqrec.ring = NULL;
+        errno = rc;
         return -1;
     }
     g_iqrec.running = 1;
-    __atomic_store_n(&g_iqrec.on, 1, __ATOMIC_RELEASE);
     return 0;
 }
 static inline int iqrec_start(const char *path, unsigned secs, unsigned rate, uint64_t limit)
@@ -149,15 +173,19 @@ static inline void iqrec_frame(const uint8_t *frame, uint32_t have)
     const uint32_t len = (uint32_t)sizeof h + iqrec_payload(&h);
     const uint32_t stands = (uint32_t)h.n + h.lost;
     const uint64_t rd = __atomic_load_n(&g_iqrec.rd, __ATOMIC_ACQUIRE);
-    if (!iqrec_known(&h) || len > have || len > IQREC_FRAME || len > g_iqrec.size - (g_iqrec.wr - rd)) {
-        g_iqrec.skipped += stands;
-        __atomic_store_n(&g_iqrec.left_out, g_iqrec.left_out + 1, __ATOMIC_RELAXED);
-    } else if (g_iqrec.queued + len > g_iqrec.limit) {
+    const int whole = iqrec_known(&h) && len <= have && len <= IQREC_FRAME;
+    if (whole && g_iqrec.queued + len > g_iqrec.limit) {
         __atomic_store_n(&g_iqrec.on, 0, __ATOMIC_RELEASE);    /* the file may not grow further */
         return;
+    }
+    if (!whole || len > g_iqrec.size - (g_iqrec.wr - rd)) {
+        __atomic_store_n(&g_iqrec.skipped, g_iqrec.skipped + stands, __ATOMIC_RELAXED);
+        __atomic_store_n(&g_iqrec.left_out, g_iqrec.left_out + 1, __ATOMIC_RELAXED);
     } else {
-        h.lost += g_iqrec.skipped;
-        g_iqrec.skipped = 0;
+        /* `lost` has 32 bits (280 s of samples): what does not fit waits for the frame after */
+        const uint64_t room = UINT32_MAX - (uint64_t)h.lost, add = g_iqrec.skipped < room ? g_iqrec.skipped : room;
+        h.lost += (uint32_t)add;
+        __atomic_store_n(&g_iqrec.skipped, g_iqrec.skipped - add, __ATOMIC_RELAXED);
         uint32_t at = (uint32_t)(g_iqrec.wr % g_iqrec.size);
         uint8_t head[sizeof h];
         memcpy(head, &h, sizeof h);
@@ -191,6 +219,7 @@ static inline int iqrec_report(iqrec_report_t *r)
     r->left_out = __atomic_load_n(&g_iqrec.left_out, __ATOMIC_RELAXED);
     r->err = __atomic_load_n(&g_iqrec.err, __ATOMIC_RELAXED);
     r->samples = __atomic_load_n(&g_iqrec.taken, __ATOMIC_RELAXED);
+    r->tail = __atomic_load_n(&g_iqrec.skipped, __ATOMIC_RELAXED);
     r->done = 1;
     return 1;
 }
@@ -209,7 +238,7 @@ static inline int iqrec_stop(iqrec_report_t *r)
     g_iqrec.running = 0;
     if (r) {
         r->bytes = g_iqrec.bytes; r->samples = g_iqrec.taken; r->frames = g_iqrec.frames; r->left_out = g_iqrec.left_out;
-        r->err = g_iqrec.err; r->done = 1;
+        r->tail = g_iqrec.skipped; r->err = g_iqrec.err; r->done = 1;
     }
     return 0;
 }

@@ -273,11 +273,17 @@ The request is taken away when the picture starts, so one request gives one file
 `bin/analog_view -f 5843 -t 20 -o <file>`.
 
 - About 31 MB a second with all four antennas and `cp_offload` (123 MB/s without it, 15 MB/s with one antenna). The
-  folder keeps 200 MB free; the file ends when that is reached.
-- The radio's thread only copies a frame into 32 MB of memory; another thread writes the file. A card slower than
+  folder keeps 200 MB free; the file ends when that is reached. Look at `df /data` first: how large `/data` is on
+  these goggles is not measured, and a file there stays until it is deleted (`adb pull` it, then `adb shell rm`).
+  Nothing deletes a recording by itself.
+- The radio's thread only copies a frame into 32 MB of memory, which the viewer keeps until it ends (the next
+  channel change, or leaving analog); another thread writes the file. A card slower than
   the radio leaves frames out: their samples are in the next frame's `lost`, so a replay keeps its timing.
 - The file has no gain for frames whose gain the radio did not choose itself, and no settings: `radio.log` has both.
-- Not measured on the goggles yet: what it costs the picture, and how fast the goggles' storage writes.
+- When the viewer is told to end while a recording runs, the screen and the radio are given back first and the
+  file is finished after that; the service kills a viewer that takes 0.9 s, so such a file can be cut short.
+- Not measured on the goggles yet: what it costs the picture, how fast the goggles' storage writes, and whether the
+  SD card (`/mnt/media_rw/sdcard0`) can be written from here.
 
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
 payload's length from the format now.

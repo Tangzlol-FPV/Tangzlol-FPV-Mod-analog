@@ -575,7 +575,7 @@ static struct { uint32_t min, max, n; uint64_t sum; } g_level;     /* the frames
 #define GAIN_FAST_START 20              /* dB: a window with the external amplifiers on, which the radio can follow the level in */
 #define LED_AGAIN (GAIN_RATE / 20)      /* 50 ms: once it has followed it, its stopping means that a chip did not answer */
 #define LED_AFTER (GAIN_RATE / 2)       /* samples, 0.5 s: what the radio may take to find a window it can follow the level in */
-static void flight_log(const char *f, ...);
+static int flight_log(const char *f, ...);
 static void gain_follow(const radio_frame_t *r) {
     const struct iqp_frame_hdr *h = &r->u.h;
     static int waited;
@@ -620,7 +620,7 @@ static int replay(FILE *fp, radio_frame_t *r) {
     }
     /* the bytes after the header: a sample has 1, 2 or 8 of them, and some formats a prelude (iqrec.h) */
     const uint32_t body = iqrec_payload(&r->u.h);
-    if (r->u.h.magic != IQP_MAGIC || !iqrec_known(&r->u.h) || body + sizeof r->u.h > sizeof r->u.bytes ||
+    if (r->u.h.magic != IQP_MAGIC || !iqrec_known(&r->u.h) || r->u.h.n > OFFSET_BLOCK || body + sizeof r->u.h > sizeof r->u.bytes ||
         fread(r->u.bytes + sizeof r->u.h, 1, body, fp) != body) return -1;
     static uint64_t start, samples;
     if (!start) start = now_us();
@@ -745,9 +745,9 @@ static void beside_status(char *out, size_t n, const char *name) {
 /* What a flight looked like, for reading afterwards (service.log is emptied when it grows): every 10 s the picture and
  * the radio's numbers, and every break of the stream as it happens. Wall time, so that it lines up with the flight.
  * Written by later.h's thread; a line that comes while the one before is still being written is dropped. */
-static void flight_log(const char *f, ...) {
+static int flight_log(const char *f, ...) {
     char path[300], line[512];
-    if (!g_status) return;
+    if (!g_status) return 0;
     beside_status(path, sizeof path, "radio.log");
     const time_t t = time(NULL);
     struct tm tm;
@@ -760,7 +760,7 @@ static void flight_log(const char *f, ...) {
     n = (int)strlen(line);
     line[n] = '\n';
     line[n + 1] = 0;
-    later_to(LATER_FLIGHT, path, line, 1);
+    return later_to(LATER_FLIGHT, path, line, 1);     /* 0: the line before is still being written, and this one is not */
 }
 
 /* The settings file, read again every second on later.h's thread: the picture's threads do not wait for flash */
@@ -810,19 +810,21 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
 /* ---- a recording of the radio's frames (iqrec.h), for a PC ----
  * Asked for once, by a file beside the status: "record_iq" holds the seconds and, after a space, the folder (else
  * this one). It is taken away when it is read, so one request gives one file, at the start of the next picture.
- * `analog_view -f MHz -o file [-t seconds]` records by hand. */
+ * `analog_view -f MHz -o file [-t seconds]` records by hand. Begun before main is first in line: the messages here go
+ * straight to stderr, and the writer stays a normal thread. */
 #define REC_SECS_MAX  600
 #define REC_KEEP_FREE (200ull << 20)    /* bytes the folder keeps free */
 static char g_rec_path[400];
 
 static void rec_begin(const char *path, unsigned secs) {
     char dir[400];
+    if (strlen(path) >= sizeof dir) { flight_log("recording: the path is too long"); fprintf(stderr, "recording: the path is too long\n"); return; }
     snprintf(dir, sizeof dir, "%s", path);
     char *e = strrchr(dir, '/');
     if (e) *(e == dir ? e + 1 : e) = 0; else snprintf(dir, sizeof dir, ".");
     struct statvfs v;
     if (statvfs(dir, &v) != 0) { flight_log("recording: %s: %s", dir, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", dir, strerror(errno)); return; }
-    const uint64_t room = (uint64_t)v.f_bavail * v.f_frsize;
+    const uint64_t room = (uint64_t)v.f_bavail * (v.f_frsize ? v.f_frsize : v.f_bsize);
     if (room <= REC_KEEP_FREE) { flight_log("recording: no room in %s (%llu MB free)", dir, (unsigned long long)(room >> 20)); fprintf(stderr, "recording: no room in %s\n", dir); return; }
     if (iqrec_start(path, secs, RADIO_RATE, room - REC_KEEP_FREE) < 0) { flight_log("recording: %s: %s", path, strerror(errno)); fprintf(stderr, "recording: %s: %s\n", path, strerror(errno)); return; }
     snprintf(g_rec_path, sizeof g_rec_path, "%s", path);
@@ -831,7 +833,7 @@ static void rec_begin(const char *path, unsigned secs) {
 
 /* The request file, if there is one */
 static void rec_asked(int mhz) {
-    char ask[300], line[300] = "", dir[300] = "";
+    char ask[300], line[300] = "", here[300], *dir = line;
     if (!g_status) return;
     beside_status(ask, sizeof ask, "record_iq");
     FILE *f = fopen(ask, "r");
@@ -839,12 +841,14 @@ static void rec_asked(int mhz) {
     if (!fgets(line, sizeof line, f)) line[0] = 0;
     fclose(f);
     unlink(ask);
-    line[strcspn(line, "\r\n")] = 0;
-    char *sp = strchr(line, ' ');
-    if (sp) { *sp++ = 0; while (*sp == ' ') sp++; snprintf(dir, sizeof dir, "%s", sp); }
-    const long secs = strtol(line, NULL, 10);
-    if (secs < 1 || secs > REC_SECS_MAX) { flight_log("recording: %ld s asked for, 1 to %d are possible", secs, REC_SECS_MAX); return; }
-    if (!dir[0]) { beside_status(dir, sizeof dir, ""); if (dir[0]) dir[strlen(dir) - 1] = 0; }
+    const long secs = iqrec_request(line, &dir);
+    if (secs < 1 || secs > REC_SECS_MAX) { flight_log("recording: the request is not 1 to %d seconds", REC_SECS_MAX); return; }
+    if (!dir[0]) {
+        beside_status(here, sizeof here, "");
+        const size_t n = strlen(here);
+        if (n > 1) here[n - 1] = 0; else if (!n) snprintf(here, sizeof here, ".");
+        dir = here;
+    }
     const time_t t = time(NULL);
     struct tm tm;
     localtime_r(&t, &tm);
@@ -853,18 +857,34 @@ static void rec_asked(int mhz) {
     rec_begin(path, (unsigned)secs);
 }
 
-/* Its end, said once, when the file is whole. `wait`: the radio's thread has ended, and it is ended now, however long
- * the card takes; before that it is only looked at (iqrec_stop is not for while frames still come). */
+/* Its end, said once, when the file is whole.
+ * wait 0, from the picture's loop, which is first in line and must not write to flash: the file is only looked at
+ * (iqrec_stop is not for while frames still come), and the lines go through later.h's thread; if that still has the
+ * line before, it is said at the next look.
+ * wait 1, once the radio's thread has ended and the screen and the radio are given back: it is ended now, however
+ * long the card takes (the service kills a viewer that takes 0.9 s to leave: then the file is cut short, no more),
+ * and later.h's thread is gone, so the lines are written here. */
 static void rec_end(int wait) {
     static int said;
     iqrec_report_t r;
     if (wait ? iqrec_stop(&r) < 0 : said || !iqrec_report(&r)) return;
     if (said) return;
+    char t[480];
+    snprintf(t, sizeof t, "recording: %s: %.1f s, %u frames, %llu MB, %u frames left out%s%s", g_rec_path, (double)r.samples / RADIO_RATE, r.frames,
+             (unsigned long long)(r.bytes >> 20), r.left_out, r.err ? ", ended by: " : "", r.err ? strerror(r.err) : "");
+    if (!g_status) { fprintf(stderr, "%s\n", t); said = 1; return; }
+    if (!wait) { said = flight_log("%s", t); return; }
     said = 1;
-    flight_log("recording: %s: %.1f s, %u frames, %llu MB, %u frames left out%s%s", g_rec_path, (double)r.samples / RADIO_RATE, r.frames,
-               (unsigned long long)(r.bytes >> 20), r.left_out, r.err ? ", ended by: " : "", r.err ? strerror(r.err) : "");
-    fprintf(stderr, "recording: %s: %.1f s, %u frames, %llu bytes, %u frames left out%s%s\n", g_rec_path, (double)r.samples / RADIO_RATE, r.frames,
-            (unsigned long long)r.bytes, r.left_out, r.err ? ", ended by: " : "", r.err ? strerror(r.err) : "");
+    fprintf(stderr, "%s\n", t);
+    char path[300];
+    beside_status(path, sizeof path, "radio.log");
+    FILE *f = fopen(path, "a");
+    if (!f) return;
+    const time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    fprintf(f, "%04d-%02d-%02d %02d:%02d:%02d %s\n", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec, t);
+    fclose(f);
 }
 
 int main(int argc, char **argv) {
@@ -944,6 +964,9 @@ int main(int argc, char **argv) {
     if (!file && g_status && (flags & (IQP_F_COMBINE | IQP_F_FOUR)))
         flight_log("antennas: %s combined%s", (flags & IQP_F_FOUR) ? "all four" : "the best two",
                    (flags & IQP_F_CP_OFFLOAD) ? " (CP offload)" : "");
+    /* before the stream starts: opening a file can take a while, and the radio's ring is short */
+    if (!file && rec_out) rec_begin(rec_out, secs > 0 && secs <= REC_SECS_MAX ? (unsigned)secs : REC_SECS_MAX);
+    else if (!file) rec_asked(mhz);
     if (!file && radio_start(antennas, flags) < 0) goto out;
     if (!file) {
         /* A stream in which the radio writes every sample twice loses half of them to its ring (seen 2026-12-10). The hook held a
@@ -959,9 +982,6 @@ int main(int argc, char **argv) {
             if (radio_start(antennas, flags) < 0) goto out;
         }
     }
-
-    if (!file && rec_out) rec_begin(rec_out, secs > 0 && secs <= REC_SECS_MAX ? (unsigned)secs : REC_SECS_MAX);
-    else if (!file) rec_asked(mhz);
 
     const uint64_t start = now_us();
     uint64_t last = start;
@@ -1010,7 +1030,6 @@ out:
         pthread_mutex_lock(&C.mu); C.end = 1; pthread_cond_broadcast(&C.cv); pthread_mutex_unlock(&C.mu);
         pthread_join(cl, NULL);
     }
-    rec_end(1);                 /* the radio's thread has ended: nothing puts frames into it any more */
     if (scaling) {
         pthread_mutex_lock(&P.mu); P.quit = 1; pthread_cond_broadcast(&P.cv); pthread_mutex_unlock(&P.mu);
         pthread_join(th, NULL);
@@ -1023,6 +1042,7 @@ out:
     later_stop();
     screen_close();
     radio_close();
+    rec_end(1);                 /* last: the panel has its timing back whatever the card takes */
     fflush(NULL);
     _exit(rc);                  /* not through the destructors of DJI's libraries */
 }
