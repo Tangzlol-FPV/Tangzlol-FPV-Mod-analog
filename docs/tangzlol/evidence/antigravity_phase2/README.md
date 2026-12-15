@@ -7,6 +7,7 @@ disposable clone. Raw prompt and report per round are in `roundN/`, unedited.
 |---|---|---|---|
 | 1 | `e40b530` | CONDITIONAL PASS | 0 BLOCKER, 2 MAJOR, 7 MINOR, 4 NOTE |
 | 2 | `9d104e4` | CONDITIONAL PASS | 0 BLOCKER, 1 MAJOR (new), 1 MINOR, 2 NOTE; round 1's all resolved but MINOR 7 partly |
+| 3 | `622bb82` | **PASS** | 0 BLOCKER, 0 MAJOR, 0 MINOR, 1 NOTE (3 px between the rail's divider and the first tab's focus ring; no overlap) |
 
 Round 1, what was done:
 - MAJOR 1 (language needed a full UI restart): `"live": true`.
@@ -31,3 +32,5 @@ Round 2, what was done:
   its conditions.
 - MINOR 1: a test of `TG_UI_LANG` (th, en, empty, unset). NOTE 1: a capped line that ends before a zero-width
   space is kept. NOTE 2: "Not started" says it failed; the phase 2 README no longer lists the logo.
+
+Round 3: PASS. Not checked by the reviewer: the Linux-only tests, the NDK build, the goggles.

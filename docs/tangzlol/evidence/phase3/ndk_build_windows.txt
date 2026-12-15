@@ -1,0 +1,40 @@
+runtime
+  bin/tgd (108576 bytes)
+  lib/loader.so (27128 bytes)
+  bin/tg-usbd (12896 bytes)
+core.display
+  core/display.so (52472 bytes)
+core.hub
+  core/bin/tinkerglass_hub (29384 bytes)
+core.link
+  core/bin/tinkerglass_link (64408 bytes)
+core.menu
+  core/menu.so (18160 bytes)
+core.settings
+  core/bin/tinkerglass_settings (143144 bytes)
+aircraft_list
+  mods/aircraft_list/aircraft_list.so (6920 bytes)
+analog
+  mods/analog/analog.so (66888 bytes)
+  mods/analog/bin/channels (103040 bytes)
+  mods/analog/bin/quickbar (74368 bytes)
+  mods/analog/bin/analog_view (212064 bytes)
+  mods/analog/assets/radio_hook.bin (22936 bytes)
+  mods/analog/assets/cp_hook.bin (2430 bytes)
+background
+  mods/background/background.so (10752 bytes)
+network
+  mods/network/bin/network (74352 bytes)
+osd_fonts
+  mods/osd_fonts/osd_fonts.so (21192 bytes)
+pcdisplay
+  mods/pcdisplay/bin/pcdisplay_bridge (115824 bytes)
+screencast
+  mods/screencast/bin/screencast_bridge (64928 bytes)
+sounds
+  mods/sounds/sounds.so (12512 bytes)
+compiled 93 object(s), 0 from cache
+  building background panel
+  building osd_fonts panel
+  building pcdisplay panel
+out\tinkerglass-0.5.0-dev-622bb82.zip: 13 module(s), 65 files, 3061 KB code
