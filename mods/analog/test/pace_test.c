@@ -15,6 +15,7 @@ static pace_t g_last;                   /* as the last flight left it */
 static int g_goes_on;                   /* the next one begins with that: the camera was switched to another standard */
 static double g_away = -1;              /* after half the time no picture for 4 s, then the camera's fields begin this much later */
 static int g_win_y0, g_win_rows = PACE_ROWS;
+static double g_field_err;             /* the camera's rate as measured is this much off (a part) */
 /* skew: of the panel's clock against the radio's; known: what is thought of it; field: the camera's, true time */
 static result_t fly(double phase, double skew, double known, double field, double jitter, int seconds) {
     pace_t p;
@@ -45,7 +46,7 @@ static result_t fly(double phase, double skew, double known, double field, doubl
         const int step = g_win_rows / 15;
         const double line_in = (field > 18000 ? 288 * 64.0 : 240 * 63.5556) / g_win_rows;
         for (int row = 0; row < g_win_rows; row += step) {
-            if ((i == 30 || (g_away >= 0 && i == fields / 2 + 180)) && row == 2 * step) p.field = field;         /* known in the middle of one */
+            if ((i == 30 || (g_away >= 0 && i == fields / 2 + 180)) && row == 2 * step) p.field = field * (1 + g_field_err);         /* known in the middle of one */
             const double t = f + row * line_in + rnd() * jitter;
             pace_rows(&p, row, t);
             double w = fmod(vs + (PACE_BLANK + g_win_y0 + row) * pace_row(&p) * slow - t, T);
@@ -137,10 +138,19 @@ int main(void) {
         g_miss = 0;
     }
     g_away = -1;
+    /* Tangzlol-FPV Mod: a camera's rate measured a few ppm off (the lead drifts +7 or +12 ppm, as on the goggles) is set
+     * right when the panel is set again anyway, from how the lead moved: nothing late, and in 40 minutes at most 2 or 3
+     * settings where upstream's way took 4 or 7 (as simulated, 2026-12-16). One that is right is left as it was. */
+    for (int e = -2; e <= 6; e += 2) for (int k = 0; k < 4; k++) {
+        g_field_err = e * 1e-6;
+        const result_t r = fly(k * NTSC / 4, 18e-6, 18e-6, NTSC, 500, 2400);
+        CHECK(!r.late && !r.off && r.sets <= (e < 0 ? 1 : e < 6 ? 2 : 3), "%.0f ppm off, phase %d: set %d times, %d late, off %d", g_field_err * 1e6, k, r.sets, r.late, r.off);
+    }
+    g_field_err = 0;
     /* a panel that never starts where it should must not blink for ever */
     g_miss = -3000;
     const result_t never = fly(4000, 18e-6, 18e-6, NTSC, 500, 120);
-    CHECK(!pace_again(600, 1) && pace_again(1800, 1) && !pace_again(1800, 2) && pace_again(5000, 2) && pace_again(-7600, 3), "which starts are done again");
+    CHECK(!pace_again(300, 1) && pace_again(600, 1) && pace_again(1800, 1) && !pace_again(1800, 2) && pace_again(5000, 2) && pace_again(-7600, 3), "which starts are done again");
     CHECK(pace_same(7870 - 7771, 100, 16683) && pace_same(8670 + 8112, 100, 16683) && !pace_same(7870 + 600, 100, 16683) && !pace_same(100 + 8500, 100, 16683), "which starts were fast");
     CHECK(never.sets == PACE_SETS && never.off, "set %d times, off %d", never.sets, never.off);
     g_miss = 0;

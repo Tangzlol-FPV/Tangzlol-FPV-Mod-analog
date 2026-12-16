@@ -82,6 +82,12 @@ the display. Neither counts the radio's constant delay before the samples reach 
 own light: they are a part of camera-to-eye, to be measured beside it, not instead of it. `field` leaves out the field's
 own 16.7 or 20 ms and the wait for the panel, so it is not comparable with `panel`; read `panel` together with `ahead`,
 which moves by a ms or more between pictures by itself.
+`drift` is how fast that lead grows, measured since the panel was last set (shown after 100 s); a line with
+`panel set` says how the panel was just set: its timing, from the camera's rate or from that drift, the starts it took,
+how far off the last one was, and how much the camera was still expected to slow down.
+Tangzlol-FPV Mod changes two things in [view/pace.h](view/pace.h): a first start more than 0.4 ms late (0.9 upstream) is
+done once more, as that lateness stays in the lead for the whole flight; and when the lead leaves its bounds and the panel
+is set again anyway, the timing comes from the drift measured since the last setting if that one drifts less.
 
 ### Gain
 

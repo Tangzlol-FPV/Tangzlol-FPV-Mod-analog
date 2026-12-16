@@ -83,6 +83,8 @@ static struct {
     pace_t p;
     int on, quit;               /* on: the panel can follow */
     unsigned sets, n, tears; double sum, max;           /* of the rows: from the radio to the panel */
+    /* Tangzlol-FPV Mod: the last setting of the panel, for radio.log (pace_now's line goes only to stderr) */
+    unsigned said; int set_h, set_v, set_tries, set_trim; double set_off, set_warm;
 } G = { .mu = PTHREAD_MUTEX_INITIALIZER };
 
 #define STARTS 6
@@ -111,8 +113,10 @@ static void pace_now(void) {
         fast = pace_same(after + missed, SCREEN_START_FAST, T);         /* the next one is rather of the same kind */
     } while (++tries < STARTS && ok && pace_again(missed, tries));
     pthread_mutex_lock(&G.mu);
+    const int trimmed = G.p.trim > 0;
     pace_set(&G.p);
     G.on = ok; G.sets += (unsigned)tries;
+    G.set_h = h; G.set_v = v; G.set_tries = tries; G.set_trim = trimmed; G.set_off = missed; G.set_warm = warm;
     pthread_mutex_unlock(&G.mu);
     fprintf(stderr, "panel: %dx%d, %.2f Hz, after %d tries, off by %.1f ms (at first %.1f), camera to slow down by %.1f ppm%s\n", h, v, 1e6 / T, tries, missed / 1e3, first / 1e3, warm * 1e6, ok ? "" : ", failed");
 }
@@ -805,10 +809,19 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     char lat[128] = "";
     pthread_mutex_lock(&G.mu);          /* copied under the lock (the pacer takes it every refresh), written out after */
     const unsigned gn = G.n, tears = G.tears; const double gsum = G.sum, gmax = G.max, ahead = G.p.ahead; const int off = G.p.off;
+    double drift; const int known = pace_drift(&G.p, &drift);
+    const int newset = G.said != G.sets, sh = G.set_h, sv = G.set_v, stries = G.set_tries, strim = G.set_trim;
+    const double soff = G.set_off, swarm = G.set_warm;
+    G.said = G.sets;
     G.n = G.tears = 0; G.sum = G.max = 0;
     pthread_mutex_unlock(&G.mu);
-    if (gn) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s", gsum / gn / 1e3, gmax / 1e3,
-                     ahead / 1e3, 100.0 * tears / gn, off ? ", whole fields" : "");
+    char set[96] = "";
+    if (newset) snprintf(set, sizeof set, " | panel set %dx%d %s, %d tries, off %.1f ms, warm %.1f ppm", sh, sv,
+                         strim ? "from the drift" : "from the rate", stries, soff / 1e3, swarm * 1e6);
+    char dr[40] = "";
+    if (known) snprintf(dr, sizeof dr, ", drift %.1f ppm", drift * 1e6);
+    if (gn) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s%s", gsum / gn / 1e3, gmax / 1e3,
+                     ahead / 1e3, 100.0 * tears / gn, dr, off ? ", whole fields" : "");
     static unsigned shown0; static uint64_t lat0;
     const unsigned shown = __atomic_load_n(&g_out.shown, __ATOMIC_RELAXED);
     const uint64_t lat_sum = __atomic_load_n(&g_out.lat_sum, __ATOMIC_RELAXED);
@@ -818,12 +831,12 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     if (at > 0) snprintf(share, sizeof share, " | antennas %.0f/%.0f/%.0f/%.0f %%", ap[0] * 100 / at, ap[1] * 100 / at, ap[2] * 100 / at, ap[3] * 100 / at);
     single0 += one; pair0 += two;
     flight_log("t=%.0f %d MHz bw=%s fields/s=%.1f synced=%u%% noise=%.1f%% signal_db=%d gain=%d | lost: decoder %.2f%% ring %.2f%% "
-               "pauses %u (%.0f ms) | gain changes %u, restarts %u | hook %.1f cycles/sample, usb %.1f | pairs %u%%%s%s",
+               "pauses %u (%.0f ms) | gain changes %u, restarts %u | hook %.1f cycles/sample, usb %.1f | pairs %u%%%s%s%s",
                (t - start) / 1e6, mhz, (g_flags & IQP_F_BW(15)) == IQP_F_BW(5) ? "20" : "10", f / s, f ? (V.synced - synced0) * 100 / f : 0,
                g_steps - steps0 ? (g_jumps - jumps0) * 100.0 / (g_steps - steps0) : 0, signal_db(pk, pk_gain), pk_gain,
                (g_lost - lost0) * 100.0 / rate, (r.ring_lost - r0.ring_lost) * 100.0 / rate, r.pauses - r0.pauses, (r.paused - r0.paused) * 1000.0 / RADIO_RATE,
                r.gains - r0.gains, r.restarts - r0.restarts, r.packed - r0.packed ? (double)(r.pack_cycles - r0.pack_cycles) / (r.packed - r0.packed) : 0,
-               r.packed - r0.packed ? (double)(r.usb_cycles - r0.usb_cycles) / (r.packed - r0.packed) : 0, one + two ? two * 100u / (one + two) : 0u, share, lat);
+               r.packed - r0.packed ? (double)(r.usb_cycles - r0.usb_cycles) / (r.packed - r0.packed) : 0, one + two ? two * 100u / (one + two) : 0u, share, lat, set);
     last = t; lost0 = g_lost; jumps0 = g_jumps; steps0 = g_steps; fields0 = V.fields; synced0 = V.synced; r0 = r;
 }
 
