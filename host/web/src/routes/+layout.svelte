@@ -3,6 +3,9 @@
   import { onMount } from "svelte";
   import { browser } from "$app/env";
   import { resolve } from "$app/paths";
+  // Tangzlol-FPV Mod: the fork's own logo, beside tinkerglass's mark (Owner, 2026-12-16)
+  import tzLogo from "#web/assets/tangzlol-logo-48.png";
+  import tzLogo2x from "#web/assets/tangzlol-logo.png";
   import { page } from "$app/state";
   import { app } from "#web/app.svelte.ts";
   import Icon from "#web/components/Icon.svelte";
@@ -88,6 +91,7 @@
     <a class="brand" href={resolve("/")}>
       <!-- the two-lens mark of docs/images/mark.svg, in the theme's colours -->
       <svg viewBox="66 132 380 248" width="46" height="30" aria-hidden="true"><defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs><circle cx="190" cy="256" r="104" fill="none" stroke="url(#brand)" stroke-width="40"/><circle cx="190" cy="256" r="38" fill="var(--accent)"/><circle cx="322" cy="256" r="104" fill="none" stroke="url(#brand)" stroke-width="40" opacity="0.45"/></svg>
+      <img class="tz-logo" src={tzLogo} srcset="{tzLogo} 1x, {tzLogo2x} 2x" width="47" height="36" alt="Tangzlol_FPV" />
       <span class="brand-name">TinkerGlass <small>mod Tangzlol_FPV</small></span>
     </a>
     <!-- the app is the centrepiece: always in the middle, the same on every page; it is lit
@@ -182,6 +186,9 @@
   /* brand left, the app in the middle, the rest right: three columns, so nothing moves between pages */
   .top-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-block: 12px; }
   .brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 760; font-size: 19px; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; justify-self: start; }
+  /* the logo is dark red and black: in the dark theme it sits on a light chip so it can be read */
+  .tz-logo { display: block; height: 36px; width: auto; }
+  @media (prefers-color-scheme: dark) { .tz-logo { background: #f1f2f4; border-radius: 8px; padding: 2px 4px; box-sizing: content-box; height: 32px; } }
   nav { gap: 4px; justify-self: end; flex-wrap: nowrap; }
   nav a { color: var(--muted); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; transition: background-color 0.15s, color 0.15s; }
   nav a:hover { color: var(--ink); background: var(--accent-soft); }
