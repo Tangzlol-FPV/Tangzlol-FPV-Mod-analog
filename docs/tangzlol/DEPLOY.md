@@ -80,7 +80,7 @@
   - Cloudflare: D1 `tangzlol-fpv-testers` (APAC) สร้างด้วย wrangler ในบัญชีของ Worker, ตาราง `testers` (schema ใน `worker/testers.ts`);
     rate limit binding `TESTERS_LIMIT` 5/60s; Worker มี `main` แล้ว (assets มาก่อน, เฉพาะ `/api/testers` ถึงโค้ด); version id `821ab849-…`
   - หมายเหตุ: D1 ชื่อเดียวกันที่สร้างผ่าน Cloudflare MCP ครั้งแรก (`0e18bed6-…`) อยู่**คนละบัญชี**กับ Worker → deploy ครั้งแรกล้ม
-    (เว็บเดิมยังทำงาน); DB นั้นว่าง ยังไม่ได้ลบ (รอ Owner)
+    (เว็บเดิมยังทำงาน); DB นั้นว่าง (0 แถว) — Owner "ลบได้" → ลบแล้ว 2026-12-16
   - curl: ทุกหน้าไทย/อังกฤษ + bundle + `/mod/local/analog` = 200, path ที่ไม่มี = 404; GET API = 200 `{"testers":0,...}` cache 60 s;
     POST ไม่มี origin = 403, body เสีย = 400, PUT = 405; Permissions-Policy ยังอยู่; เว็บหลัก `/th` = 200
   - Chrome จริง: `/en/` แสดง "Testers so far: 0 · installed 0 · tried 0", service worker ของสองฉบับ active
