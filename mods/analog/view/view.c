@@ -95,7 +95,7 @@ static void pace_now(void) {
     pthread_mutex_lock(&G.mu);
     h = G.p.h1; v = G.p.v1;
     const double at = G.p.at, T = h * (double)v / PACE_PIXELS, warm = G.p.warm;
-    const int trimmed = G.p.trim > 0, initial = G.p.sets == 0;
+    const int trimmed = G.p.trim > 0, initial = G.p.sets == 0 && G.p.looks < PACE_FIRST;    /* not after PACE_LONG */
     pthread_mutex_unlock(&G.mu);
     do {
         int h0, v0;
