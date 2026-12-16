@@ -70,6 +70,7 @@
     "install_id": "install_id",
     "last_boot": "last_boot",
     "last_crash": "last_crash",
+    "clock": "clock",
     "cache_tag": "upgrade_info",
     "cache_block": "UP_INFO_BLK_UP_TEST_SAVED_CMD",
     "journal": "journal",

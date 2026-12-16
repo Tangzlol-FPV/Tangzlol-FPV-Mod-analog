@@ -678,6 +678,7 @@ int cmd_session(int boot, int detach) {
     }
 
     clear_run();
+    tgd_clock_restore();   /* before the UI: its recordings get dates after the last ones */
     tgc_log('I', "tgd", "%s: starting dji_glasses with %d module(s)", mode, expected);
     if (stop_stock()) {
         /* stopped before anything was taken over: the stock UI simply stays */
@@ -713,6 +714,7 @@ int cmd_session(int boot, int detach) {
     for (;;) {
         tgc_sleep_ms(200);
         cores_poll(&cores);
+        tgd_clock_save(0);
         runf(p, sizeof p, TG_FILE_POWER_REQ);
         char action[16] = "";
         long action_len = tgc_read(p, action, sizeof action);
@@ -727,6 +729,7 @@ int cmd_session(int boot, int detach) {
         runf(p, sizeof p, TG_FILE_STOP_REQ);
         if (g_term || power || tgc_exists(p)) {
             unlink(p);
+            tgd_clock_save(1);
             if (!g_term && !power) tgc_log('I', "tgd", "%s: stop requested", mode);
             cores_term_link(&cores);  /* no app starts from a host from here on */
             stop_apps();       /* before the hub (they are its clients) and the UI */

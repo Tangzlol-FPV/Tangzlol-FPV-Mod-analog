@@ -18,6 +18,11 @@
   import { IS_DEV } from "#web/site.ts";
 
   const s = $derived(app.status);
+  /** a clock difference in words */
+  function clockGap(sec: number) {
+    const a = Math.abs(sec), d = Math.floor(a / 86400), h = Math.floor((a % 86400) / 3600), m = Math.round((a % 3600) / 60);
+    return d ? `${d} วัน ${h} ชั่วโมง` : h ? `${h} ชั่วโมง ${m} นาที` : `${m} นาที`;
+  }
   const installedDir = $derived(app.status?.dir);
   const installedRam = $derived(!!app.status?.ram);
   let marketplace = $state<InstalledMods | null>(null);
@@ -298,6 +303,16 @@
         </div>
       </div>
       {#if app.devMode}<Developer />{/if}
+      <div class="card">
+        <div class="row between">
+          <div class="stack tight">
+            <h3>เวลาของแว่น</h3>
+            <p class="muted small">แว่นไม่มีนาฬิกาที่มีแบตเลี้ยง ปิดแล้วเปิดใหม่เวลาจะย้อน วันที่ของคลิปที่อัดจึงผิด เว็บนี้ตั้งเวลาแว่นตามเครื่องนี้ให้ทุกครั้งที่ติดตั้ง และกดตั้งเองได้ที่นี่ หลังจากนั้นเวลาจะไม่ย้อนไปก่อนเวลาที่แว่นเห็นล่าสุด แต่ช่วงที่ปิดแว่นไว้แว่นนับไม่ได้</p>
+            {#if app.clock}<p class="small">{app.clock.set ? `ตั้งแล้ว (ก่อนหน้านี้${app.clock.behind >= 0 ? "ช้า" : "เร็ว"}ไป ${clockGap(app.clock.behind)})` : Math.abs(app.clock.behind) > 30 ? "ตั้งไม่สำเร็จ" : "ตรงกับเครื่องนี้แล้ว"}</p>{/if}
+          </div>
+          <button onclick={app.setClock} disabled={!!app.busy}><Icon name="refresh" size={18} /> ตั้งเวลาตามเครื่องนี้</button>
+        </div>
+      </div>
       <SystemStats {info} />
       <div class="card danger-zone">
         <h3>ถอนการติดตั้ง</h3>

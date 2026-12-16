@@ -74,6 +74,10 @@ void cores_finish(tgd_cores *s);  /* wait, kill what is left, run the IMU stoppe
 int cores_is_core(const char *base);  /* a core process' binary name (not an app of the menu) */
 
 int cmd_session(int boot, int detach);
+/* clock.c: the wall clock across power-offs (no RTC). floor: the time to set, now or the saved one. */
+long long tgd_clock_floor(long long now, long long saved);
+void tgd_clock_restore(void);        /* a clock behind state/clock moves up to it */
+void tgd_clock_save(int now_too);    /* about once a minute, or now */
 /* selinux.c: 0 when the kernel is permissive now, -1 (logged) otherwise */
 int selinux_boot_permissive(void);
 int cmd_commit(const char *stage, int ram);

@@ -9,6 +9,7 @@
 // during those). Without the link (stock USB mode, a RAM try, mods stopped) ADB does it all.
 import { asset } from "$app/paths";
 import { bootStartState, type BootStartState } from "#core/bootstart.ts";
+import { syncClock, type ClockResult } from "#core/clock.ts";
 import { readBundle, sha256Hex, type Bundle } from "#core/bundle.ts";
 import { device, firmwareFromBuild, firmwareInfo, type FirmwareInfo } from "#core/contract.ts";
 import { sleep, type Device } from "#core/device.ts";
@@ -72,6 +73,8 @@ class App {
   dev = $state<WebAdbDevice | null>(null);
   /** the control link on control 0, while the mods run in the tinkerglass USB mode */
   link = $state<ControlLink | null>(null);
+  /** the goggles' clock as this page last found (and set) it; null before an ADB read */
+  clock = $state<ClockResult | null>(null);
   /** the goggles' USBDevice (the link, ADB and PC Display's video interface share it) */
   usb = $state<USBDevice | null>(null);
   /** status, settings, files, logs: over the link when there is one, else over ADB */
@@ -451,6 +454,7 @@ class App {
     this.startHealth();
     if (!this.fw?.version) this.setFw(dev.firmware ?? null);
     this.status = await this.g.status();
+    await this.keepClock(dev);
     // independent reads, at once (one ADB connection carries several shells)
     const [legacy] = await Promise.all([detectLegacy(dev), this.loadBundle()]);
     this.legacy = legacy;
@@ -786,6 +790,7 @@ class App {
         throw new Error("มี mod ติดตั้งอยู่แล้ว ต้องดูก่อนติดตั้งจากคลัง mod ก่อน: เปิดหน้าเพิ่มหรือลบ mod");
       }
       const bundle = confirmed?.prepared.bundle ?? await this.loadBundle();
+      await this.keepClock(this.dev!);
       if (endsTry) {
         this.log("ending the temporary install");
         const left = await tgd(this.dev!, "leave-ram");
@@ -879,6 +884,21 @@ class App {
 
   restart = () => this.guard("กำลังเริ่มใหม่", () => this.watched("restart", "กำลังเริ่ม mod ใหม่",
     () => this.link && this.status?.session.running ? this.reloadOverLink() : this.withAdb((dev) => reloadSession(dev, this.session()))));
+
+  /** The goggles have no battery-backed clock: each ADB connection and install sets it to this
+   *  computer's (#core/clock.ts); tgd keeps later boots from going back before it. Never throws. */
+  private async keepClock(dev: Device) {
+    try {
+      const r = await syncClock(dev);
+      if (r) this.clock = r;
+      if (r?.set) this.log(`goggles clock set to this computer's (was ${r.behind} s ${r.behind >= 0 ? "behind" : "ahead"})`);
+      else if (r && !r.set && Math.abs(r.behind) > 30) this.log("goggles clock: could not be set");
+    } catch (e) {
+      this.log(`goggles clock not read: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+
+  setClock = () => this.guard("กำลังตั้งเวลาแว่น", () => this.withAdb((dev) => this.keepClock(dev)));
 
   stop = () => this.guard("กำลังหยุด", () => this.withAdb(async (dev) => {
     const r = await tgd(dev, "stop");

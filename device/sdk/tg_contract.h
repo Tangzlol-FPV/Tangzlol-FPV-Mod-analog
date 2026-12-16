@@ -73,6 +73,7 @@
 #define TG_FILE_INSTALL_ID "install_id"
 #define TG_FILE_LAST_BOOT "last_boot"
 #define TG_FILE_LAST_CRASH "last_crash"
+#define TG_FILE_CLOCK "clock"
 #define TG_FILE_CACHE_TAG "upgrade_info"
 #define TG_FILE_CACHE_BLOCK "UP_INFO_BLK_UP_TEST_SAVED_CMD"
 #define TG_FILE_JOURNAL "journal"
