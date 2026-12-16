@@ -12,7 +12,7 @@
   "main": "./worker/testers.ts",
   "assets": { "directory": "./deploy", "binding": "ASSETS" },
   // the tester count: id, kind, version and day per row (schema in worker/testers.ts, made once)
-  "d1_databases": [{ "binding": "TESTERS", "database_name": "tangzlol-fpv-testers", "database_id": "0e18bed6-53b5-4bbb-a9d4-6574eb168708" }],
+  "d1_databases": [{ "binding": "TESTERS", "database_name": "tangzlol-fpv-testers", "database_id": "366559e2-3a7e-48fd-b421-f77d1cf7067a" }],
   // reports per address and minute, in each Cloudflare location; the address is the key only, never stored
   "ratelimits": [{ "name": "TESTERS_LIMIT", "namespace_id": "4711", "simple": { "limit": 5, "period": 60 } }],
   // one origin only: the USB permission and the stored ADB key stay with tangzlol-fpv.com

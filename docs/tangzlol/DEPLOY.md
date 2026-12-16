@@ -76,3 +76,13 @@
   (Analog FPV 0.3.3 — 16 ธันวาคม 2026) และรายการ "รุ่นนี้ต่างจาก tinkerglass" ชี้ไปที่ส่วนนั้น; ส่วนอัปเดตบนหน้าแรกยังอยู่;
   wrangler version id `6459d701-…`; curl: `/`, `/about/`, `/en/`, `/en/about/`, `/app/`, `/en/app/` = 200, ส่วนใหม่ขึ้นทั้งสองภาษา,
   ไทยบนหน้าอังกฤษเหลือเฉพาะปุ่มสลับภาษา "ไทย"
+- 2026-12-16: Owner "ทำไว้ให้ที ... โชว์หน้าแรก ... มีคนเข้าร่วมทดสอบกี่คนแล้ว" → `9b12375` + D1 id fix: ตัวนับผู้ร่วมทดสอบ
+  - Cloudflare: D1 `tangzlol-fpv-testers` (APAC) สร้างด้วย wrangler ในบัญชีของ Worker, ตาราง `testers` (schema ใน `worker/testers.ts`);
+    rate limit binding `TESTERS_LIMIT` 5/60s; Worker มี `main` แล้ว (assets มาก่อน, เฉพาะ `/api/testers` ถึงโค้ด); version id `821ab849-…`
+  - หมายเหตุ: D1 ชื่อเดียวกันที่สร้างผ่าน Cloudflare MCP ครั้งแรก (`0e18bed6-…`) อยู่**คนละบัญชี**กับ Worker → deploy ครั้งแรกล้ม
+    (เว็บเดิมยังทำงาน); DB นั้นว่าง ยังไม่ได้ลบ (รอ Owner)
+  - curl: ทุกหน้าไทย/อังกฤษ + bundle + `/mod/local/analog` = 200, path ที่ไม่มี = 404; GET API = 200 `{"testers":0,...}` cache 60 s;
+    POST ไม่มี origin = 403, body เสีย = 400, PUT = 405; Permissions-Policy ยังอยู่; เว็บหลัก `/th` = 200
+  - Chrome จริง: `/en/` แสดง "Testers so far: 0 · installed 0 · tried 0", service worker ของสองฉบับ active
+    (browser pane ในแอป Claude ลงทะเบียน service worker ไม่ได้ — ข้อจำกัดของ pane, ไม่ใช่เว็บ)
+  - ยังไม่ได้ทดสอบ: POST จริงจากการลอง/ติดตั้งบนแว่น (ไม่ได้ส่งการนับปลอมเพื่อไม่ให้ตัวเลขเพี้ยน), rate limit บนเว็บจริง
