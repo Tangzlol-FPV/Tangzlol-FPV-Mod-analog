@@ -84,7 +84,7 @@ static struct {
     int on, quit;               /* on: the panel can follow */
     unsigned sets, n, tears; double sum, max;           /* of the rows: from the radio to the panel */
     /* Tangzlol-FPV Mod: the last setting of the panel, for radio.log (pace_now's line goes only to stderr) */
-    unsigned said; int set_h, set_v, set_tries, set_trim; double set_off, set_warm;
+    unsigned said; int set_h, set_v, set_tries, set_trim, set_ok; double set_off, set_warm;
 } G = { .mu = PTHREAD_MUTEX_INITIALIZER };
 
 #define STARTS 6
@@ -95,6 +95,7 @@ static void pace_now(void) {
     pthread_mutex_lock(&G.mu);
     h = G.p.h1; v = G.p.v1;
     const double at = G.p.at, T = h * (double)v / PACE_PIXELS, warm = G.p.warm;
+    const int trimmed = G.p.trim > 0, initial = G.p.sets == 0;
     pthread_mutex_unlock(&G.mu);
     do {
         int h0, v0;
@@ -111,12 +112,11 @@ static void pace_now(void) {
         if (ok) missed = pace_missed(at, T, t, n);
         if (!tries) first = missed;
         fast = pace_same(after + missed, SCREEN_START_FAST, T);         /* the next one is rather of the same kind */
-    } while (++tries < STARTS && ok && pace_again(missed, tries));
+    } while (++tries < STARTS && ok && pace_again(missed, tries, initial));
     pthread_mutex_lock(&G.mu);
-    const int trimmed = G.p.trim > 0;
     pace_set(&G.p);
     G.on = ok; G.sets += (unsigned)tries;
-    G.set_h = h; G.set_v = v; G.set_tries = tries; G.set_trim = trimmed; G.set_off = missed; G.set_warm = warm;
+    G.set_h = h; G.set_v = v; G.set_tries = tries; G.set_trim = trimmed; G.set_ok = ok; G.set_off = missed; G.set_warm = warm;
     pthread_mutex_unlock(&G.mu);
     fprintf(stderr, "panel: %dx%d, %.2f Hz, after %d tries, off by %.1f ms (at first %.1f), camera to slow down by %.1f ppm%s\n", h, v, 1e6 / T, tries, missed / 1e3, first / 1e3, warm * 1e6, ok ? "" : ", failed");
 }
@@ -810,14 +810,14 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     pthread_mutex_lock(&G.mu);          /* copied under the lock (the pacer takes it every refresh), written out after */
     const unsigned gn = G.n, tears = G.tears; const double gsum = G.sum, gmax = G.max, ahead = G.p.ahead; const int off = G.p.off;
     double drift; const int known = pace_drift(&G.p, &drift);
-    const int newset = G.said != G.sets, sh = G.set_h, sv = G.set_v, stries = G.set_tries, strim = G.set_trim;
+    const int newset = G.said != G.sets, sh = G.set_h, sv = G.set_v, stries = G.set_tries, strim = G.set_trim, sok = G.set_ok;
     const double soff = G.set_off, swarm = G.set_warm;
     G.said = G.sets;
     G.n = G.tears = 0; G.sum = G.max = 0;
     pthread_mutex_unlock(&G.mu);
     char set[96] = "";
-    if (newset) snprintf(set, sizeof set, " | panel set %dx%d %s, %d tries, off %.1f ms, warm %.1f ppm", sh, sv,
-                         strim ? "from the drift" : "from the rate", stries, soff / 1e3, swarm * 1e6);
+    if (newset) snprintf(set, sizeof set, " | panel set %dx%d %s, %d tries, off %.1f ms, warm %.1f ppm%s", sh, sv,
+                         strim ? "from the drift" : "from the rate", stries, soff / 1e3, swarm * 1e6, sok ? "" : ", failed");
     char dr[40] = "";
     if (known) snprintf(dr, sizeof dr, ", drift %.1f ppm", drift * 1e6);
     if (gn) snprintf(lat, sizeof lat, " | panel %.1f ms (max %.1f), ahead %.1f ms, missed %.1f%%%s%s", gsum / gn / 1e3, gmax / 1e3,

@@ -45,11 +45,13 @@
  * are known exactly against it: the one that drifts least, but not the wrong way, is taken. No setting is added. */
 #define PACE_TRIM_SEEN  100e6            /* us of the lead since the setting, at least */
 #define PACE_TRIM_MAX   50e-6            /* more is not the panel against the camera */
-#define PACE_TRIM_RMS   400.0            /* us around the line: more, and the lead jumped (another camera?) */
+#define PACE_TRIM_RMS   200.0            /* us around the line: more, and the lead jumped (goggles: ~125) */
+#define PACE_TRIM_JUMP  600.0            /* us from one good look to the next: the fit begins again (goggles: 500 in 10 s at most) */
 #define PACE_EARLY   400.0              /* a start that missed by more is done again at once: SCREEN_START */
-#define PACE_LATER   400.0              /* pace_again. Tangzlol-FPV Mod: 900 upstream. What a first start is late by stays in
-                                         * the rows' lead for the whole flight (seen: 1.9 ms for an aim of 1.0), and one more
-                                         * start at the beginning, before a flight, costs least */
+#define PACE_LATER   900.0              /* pace_again */
+#define PACE_LATER_FIRST 600.0          /* Tangzlol-FPV Mod: the same for the picture's first setting only. What it is late by
+                                         * stays in the rows' lead for the whole flight (seen: 1.9 ms for an aim of 1.0), and one
+                                         * more start then, before a flight, costs least; most slow starts are within 0.5 ms */
 #define PACE_LATEST  2500.0
 #define PACE_SKEW_MAX 200e-6            /* no two crystals differ by more */
 #define PACE_SKEW    18e-6              /* of the one pair of goggles measured: a start for others */
@@ -70,7 +72,7 @@ typedef struct {
     int sets, off;                      /* how often; given up */
     int looks;                          /* good ones since it was set */
     double trim;                        /* pixels of a refresh from the lead's drift; 0: from the camera's rate */
-    double fn, fx, fy, fxx, fxy, fyy, f0, fspan;      /* the lead against the panel's time (s) since it was set */
+    double fn, fx, fy, fxx, fxy, fyy, f0, fspan, flast;       /* the lead against the panel's time (s) since it was set */
 } pace_t;
 
 static inline int pace_pal(const pace_t *p) { return p->field > 18000; }
@@ -133,6 +135,8 @@ static inline double pace_rows(pace_t *p, int row0, double t) {
 /* The lead as it moves, from the looks since the panel was set */
 static inline void pace_fit_clear(pace_t *p) { p->fn = p->fx = p->fy = p->fxx = p->fxy = p->fyy = p->f0 = p->fspan = 0; }
 static inline void pace_fit(pace_t *p, double t, double ahead) {
+    if (p->fn > 0 && fabs(ahead - p->flast) > PACE_TRIM_JUMP) pace_fit_clear(p);   /* a jump, not a drift */
+    p->flast = ahead;
     if (p->fn == 0) p->f0 = t;
     const double x = (t - p->f0) / 1e6, y = ahead - PACE_AHEAD;
     p->fn++; p->fx += x; p->fy += y; p->fxx += x * x; p->fxy += x * y; p->fyy += y * y; p->fspan = t - p->f0;
@@ -183,30 +187,28 @@ static inline void pace_end(pace_t *p) {
     /* the third lowest: a single field held up by the goggles' other work is no reason */
     if (!p->set) { p->at = PACE_AHEAD - p->least[2]; p->due = 1; return; }
     p->ahead = p->least[2] + PACE_AHEAD;
-    pace_fit(p, p->vsync, p->ahead);
     /* a camera that was switched off and on begins its fields at another moment; after a fade it does not */
     const int moved = !p->sets && p->looks < PACE_FIRST && fabs(p->ahead - p->before) > PACE_MOVED;
     p->bad = p->ahead < PACE_LATE || p->ahead > (moved ? PACE_NEAR : PACE_FAR) ? p->bad + 1 : 0;
-    if (!p->bad) { p->looks++; return; }
+    if (!p->bad) { pace_fit(p, p->vsync, p->ahead); p->looks++; return; }    /* only good looks: the bad ones are what ends it */
     if (p->bad < PACE_LOOKS) return;
     if (p->looks > PACE_LONG) p->sets = 0;
-    p->trim = pace_trim(p);
-    if (p->sets < PACE_SETS) p->set = 0; else p->off = 1;       /* as at the beginning: it is due at the next look */
+    if (p->sets < PACE_SETS) { p->trim = pace_trim(p); p->set = 0; } else { p->trim = 0; p->off = 1; }       /* as at the beginning: it is due at the next look */
 }
 
 /* The panel runs with h1 and v1 */
 static inline void pace_set(pace_t *p) {
     p->h = p->h1; p->v = p->v1;
     p->vsync = 0;
-    p->set = 1; p->sets++;
+    p->set = 1; p->sets++; p->trim = 0;
     pace_fit_clear(p);
     p->due = p->bad = p->n = p->looks = 0;
 }
 
 /* After `tries` starts, the last one `missed` us late: once more? Too early would tear the picture. Too late only costs
  * that time, and every start can be seen: that is worth a second one, not a third. */
-static inline int pace_again(double missed, int tries) {
-    return missed < -PACE_EARLY || (missed > PACE_LATER && (tries < 2 || missed > PACE_LATEST));
+static inline int pace_again(double missed, int tries, int first) {
+    return missed < -PACE_EARLY || (missed > (first ? PACE_LATER_FIRST : PACE_LATER) && (tries < 2 || missed > PACE_LATEST));
 }
 
 /* Two moments in a period of T that are the same but for 0.3 ms */

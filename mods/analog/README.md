@@ -85,9 +85,10 @@ which moves by a ms or more between pictures by itself.
 `drift` is how fast that lead grows, measured since the panel was last set (shown after 100 s); a line with
 `panel set` says how the panel was just set: its timing, from the camera's rate or from that drift, the starts it took,
 how far off the last one was, and how much the camera was still expected to slow down.
-Tangzlol-FPV Mod changes two things in [view/pace.h](view/pace.h): a first start more than 0.4 ms late (0.9 upstream) is
-done once more, as that lateness stays in the lead for the whole flight; and when the lead leaves its bounds and the panel
-is set again anyway, the timing comes from the drift measured since the last setting if that one drifts less.
+Tangzlol-FPV Mod changes two things in [view/pace.h](view/pace.h): the picture's first panel start more than 0.6 ms late
+(0.9 upstream, and still for later settings) is done once more, as that lateness stays in the lead for the whole flight; and when the lead leaves its bounds and the panel
+is set again anyway, the timing comes from the drift measured since the last setting (good looks only; a jump of the
+lead begins the measurement again) if that one drifts less.
 
 ### Gain
 

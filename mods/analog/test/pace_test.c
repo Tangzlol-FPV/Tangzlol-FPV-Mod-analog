@@ -140,17 +140,19 @@ int main(void) {
     g_away = -1;
     /* Tangzlol-FPV Mod: a camera's rate measured a few ppm off (the lead drifts +7 or +12 ppm, as on the goggles) is set
      * right when the panel is set again anyway, from how the lead moved: nothing late, and in 40 minutes at most 2 or 3
-     * settings where upstream's way took 4 or 7 (as simulated, 2026-12-16). One that is right is left as it was. */
-    for (int e = -2; e <= 6; e += 2) for (int k = 0; k < 4; k++) {
+     * settings where upstream's way took 4 or 7 (PAL: 4 where 4 or 5; as simulated, 2026-12-16). One that is right is left
+     * as it was. */
+    for (int pal = 0; pal < 2; pal++) for (int e = -2; e <= 6; e += 2) for (int k = 0; k < 4; k++) {
         g_field_err = e * 1e-6;
-        const result_t r = fly(k * NTSC / 4, 18e-6, 18e-6, NTSC, 500, 2400);
-        CHECK(!r.late && !r.off && r.sets <= (e < 0 ? 1 : e < 6 ? 2 : 3), "%.0f ppm off, phase %d: set %d times, %d late, off %d", g_field_err * 1e6, k, r.sets, r.late, r.off);
+        const result_t r = fly(k * (pal ? PAL : NTSC) / 4, 18e-6, 18e-6, pal ? PAL : NTSC, 500, 2400);
+        CHECK(!r.late && !r.off && r.sets <= (e < 0 ? 1 : pal ? (e < 4 ? 3 : 4) : e < 6 ? 2 : 3), "%s %.0f ppm off, phase %d: set %d times, %d late, off %d", pal ? "PAL" : "NTSC", g_field_err * 1e6, k, r.sets, r.late, r.off);
     }
     g_field_err = 0;
     /* a panel that never starts where it should must not blink for ever */
     g_miss = -3000;
     const result_t never = fly(4000, 18e-6, 18e-6, NTSC, 500, 120);
-    CHECK(!pace_again(300, 1) && pace_again(600, 1) && pace_again(1800, 1) && !pace_again(1800, 2) && pace_again(5000, 2) && pace_again(-7600, 3), "which starts are done again");
+    CHECK(!pace_again(600, 1, 0) && pace_again(1800, 1, 0) && !pace_again(1800, 2, 0) && pace_again(5000, 2, 0) && pace_again(-7600, 3, 0), "which starts are done again");
+    CHECK(!pace_again(500, 1, 1) && pace_again(700, 1, 1) && !pace_again(1800, 2, 1) && pace_again(5000, 2, 1), "which first starts are done again");
     CHECK(pace_same(7870 - 7771, 100, 16683) && pace_same(8670 + 8112, 100, 16683) && !pace_same(7870 + 600, 100, 16683) && !pace_same(100 + 8500, 100, 16683), "which starts were fast");
     CHECK(never.sets == PACE_SETS && never.off, "set %d times, off %d", never.sets, never.off);
     g_miss = 0;
