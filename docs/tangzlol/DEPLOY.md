@@ -86,3 +86,7 @@
   - Chrome จริง: `/en/` แสดง "Testers so far: 0 · installed 0 · tried 0", service worker ของสองฉบับ active
     (browser pane ในแอป Claude ลงทะเบียน service worker ไม่ได้ — ข้อจำกัดของ pane, ไม่ใช่เว็บ)
   - ยังไม่ได้ทดสอบ: POST จริงจากการลอง/ติดตั้งบนแว่น (ไม่ได้ส่งการนับปลอมเพื่อไม่ให้ตัวเลขเพี้ยน), rate limit บนเว็บจริง
+- 2026-12-16: Owner "หาที่ใส่ logo ไว้ข้างๆกันกับของ tinkerglass" → `ef04d2c`: logo Tangzlol_FPV (ไฟล์จาก Owner, พื้นขาว → โปร่งใส,
+  ครอป, 48/96 px) ข้างสัญลักษณ์ tinkerglass บนหัวเว็บทุกหน้า ทั้งสองภาษา; ธีมมืดมีพื้นสว่างรองไว้; version id `d52c143d-…`
+  - ตัวอย่างบนเครื่อง: ธีมสว่าง desktop และธีมมืด mobile 375 px ไม่ล้น; เว็บจริง: `/`, `/app/`, `/en/app/`, `/about/`, bundle = 200,
+    logo บน `/app/` โหลดได้ (naturalWidth 63), API ตัวนับยังตอบ
