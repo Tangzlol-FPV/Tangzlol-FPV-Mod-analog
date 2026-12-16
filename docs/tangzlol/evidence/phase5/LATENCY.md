@@ -111,3 +111,10 @@ A คือค่าที่ผู้ใช้รู้สึก B คือส
    PAL 40 นาที: ตั้งจอ 3/3/4/5 → 3/3/3.5/3.75 ครั้ง แต่ lead เฉลี่ยที่ +4/+6 ppm แย่ลง 0.10/0.04 ms (ไม่มีแถวสาย)
 3. radio.log: `drift X ppm` และ `| panel set HxV from the rate|drift, N tries, off X ms, warm X ppm[, failed]` — เพื่อแยกว่า 6.7 ppm มาจากอะไร
 ผลที่คาด**สำหรับเที่ยวบินสั้น**: ส่วนใหญ่มาจากข้อ 1 (สูงสุด ~0.5 ms) — **ยังไม่ได้วัด**
+
+### ส่งตรวจและลงแว่น
+- Antigravity R9 CONDITIONAL PASS (`b6b2fbc`, MAJOR-1 สัญญาณสะดุดทำให้ค่าการไหลเพี้ยน → แก้ใน `1960803`) → R10 **PASS** บน `1960803`;
+  MINOR-1 ของ R10 (1 บรรทัด, `initial` ใน `pace_now`) แก้ใน `8c02f36` — ส่วนนี้ยังไม่ได้ให้ Antigravity ดูซ้ำ
+- ลง RAM `v0.5.0-dev-8c02f36-9570536a running from RAM and healthy` (`dev_push_ram_8c02f36.txt`) — CONFIRMED; ตอนลงไม่มีสัญญาณ
+  (Owner เปลี่ยนแบต VTX) radio.log ขึ้น `field 0.4 ms` ตามปกติ — การตั้งจอแบบใหม่และ `panel set` **ยังไม่ได้เห็นบนแว่น**
+- ทดสอบบิน: รอ Owner (REPORTED เมื่อแจ้ง) แล้วอ่าน radio.log
