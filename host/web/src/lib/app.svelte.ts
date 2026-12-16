@@ -32,6 +32,7 @@ import { enableAdb, UsbClaimError } from "#core/usb.ts";
 import { connection } from "./connection.svelte.ts";
 import { timeline, type Timeline } from "./progress.ts";
 import { BUNDLE_PATH, BUNDLE_SHA256, OWN_MODS, PREVIEW_PR, SOURCE } from "./site.ts";
+import { reportTester } from "./testers.ts";
 import { BUSY_LOCK } from "./update.svelte.ts";
 import { WebAdbDevice, grantedAdbDevice, sameUsbDevice } from "./webadb.ts";
 import { downloadBrowserMod, downloadSelectedMod, trustedMod } from "./mod-proxy.ts";
@@ -833,6 +834,8 @@ class App {
           running: (st) => { this.status = this.bootOffRequested ? { ...st, armed: false } : st; this.finalCheck = true; this.screen = "overview"; },
         });
         this.status = res.status;
+        // Tangzlol-FPV Mod: one anonymous count per browser for the tester figure (lib/testers.ts)
+        if (res.ok) reportTester(opts.ram ? "try" : opts.downgrade || update ? "update" : "install", bundle.meta.version);
         const u = this.progress!.upload;
         if (u.firstAt !== null && u.done > u.firstDone) {
           const rate = (u.done - u.firstDone) / Math.max(0.001, (Date.now() - u.firstAt) / 1000);

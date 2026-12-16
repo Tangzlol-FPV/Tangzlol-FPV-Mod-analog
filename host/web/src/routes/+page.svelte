@@ -1,8 +1,13 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { resolve } from "$app/paths";
+  import { testerCounts, type TesterCounts } from "#web/testers.ts";
   import Icon, { type IconName } from "#web/components/Icon.svelte";
   import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, REPO_URL, SITE_URL } from "#web/site.ts";
   import firmware from "../../../../contract/firmware.json";
+
+  let counts = $state<TesterCounts | null>(null);
+  onMount(async () => { counts = await testerCounts(); });
 
   const features: { icon: IconName; title: string; text: string }[] = [
     { icon: "monitor", title: "เมนูภาษาไทยบนแว่น", text: "เมนูของ TinkerGlass บนแว่นแสดงเป็นภาษาไทย เลือกภาษาได้ในหน้าตั้งค่า" },
@@ -35,6 +40,10 @@
         <a class="btn primary big" href={resolve("/app")}><Icon name="plug" /> เปิดแอป</a>
         <a class="btn big" href={resolve("/mods")}>ดู mod ทั้งหมด</a>
       </div>
+      {#if counts}
+        <p class="testers"><Icon name="goggles" size={18} /> ผู้ร่วมทดสอบตอนนี้ <b>{counts.testers}</b> คน <span class="small muted">· ติดตั้งถาวร {counts.installs} · ลอง {counts.tries}</span></p>
+        <p class="small muted">นับจากเบราว์เซอร์ที่ลองหรือติดตั้งสำเร็จผ่านเว็บนี้{counts.since ? ` ตั้งแต่ ${counts.since}` : ""} ไม่เก็บข้อมูลส่วนตัว · <a href={resolve("/about")}>รายละเอียด</a></p>
+      {/if}
       <p class="small muted">ใช้ได้กับ Chrome หรือ Edge บนคอมพิวเตอร์ และ Chrome บน Android ฟรีและเป็น
         <a href={FORK_REPO_URL || REPO_URL}>โอเพนซอร์ส</a> ขอบคุณทีม <a href={SITE_URL}>tinkerglass</a> เจ้าของงานต้นฉบับ</p>
     </div>
@@ -218,6 +227,8 @@
   .community p { max-width: 60ch; }
   ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
   .fine { padding-top: 8px; }
+  .testers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 17px; }
+  .testers b { font-size: 22px; color: var(--accent); }
   .news { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   @media (max-width: 800px) {
     .hero-in { grid-template-columns: 1fr; padding-block: 36px 28px; gap: 24px; }

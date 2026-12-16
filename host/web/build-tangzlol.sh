@@ -7,6 +7,8 @@
 set -eu
 cd "$(dirname "$0")/../.."
 BASE=/TinkerGlassModTangzlolFPV
+# the tester count's API (worker/testers.ts), one for both editions
+export VITE_TZ_API=$BASE/api
 [ -n "${VITE_TZ_REPO:-}" ] || { echo "VITE_TZ_REPO is not set (AGPL: the site must link its source)"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "the working tree is not clean"; exit 1; }
 WEB=host/web

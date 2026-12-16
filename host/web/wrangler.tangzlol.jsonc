@@ -1,5 +1,6 @@
 // TinkerGlass Mod Tangzlol_FPV: the fork's site under a path of tangzlol-fpv.com.
-// Cloudflare Workers, static assets only. Wrangler runs in this folder, after
+// Cloudflare Workers: the static assets, and worker/testers.ts for the tester count (only its API path reaches
+// the Worker: assets are served first). Wrangler runs in this folder, after
 //   VITE_TZ_REPO=<public source URL> sh host/web/build-tangzlol.sh     (from the repository root)
 // which builds the Thai edition and the English one (/en) and lays both out under the path in ./deploy
 // (assets.base_path served 404 for every file when tried, 2026-12-15).
@@ -8,7 +9,12 @@
 {
   "name": "tinkerglass-mod-tangzlol-fpv",
   "compatibility_date": "2026-12-03",
-  "assets": { "directory": "./deploy" },
+  "main": "./worker/testers.ts",
+  "assets": { "directory": "./deploy", "binding": "ASSETS" },
+  // the tester count: id, kind, version and day per row (schema in worker/testers.ts, made once)
+  "d1_databases": [{ "binding": "TESTERS", "database_name": "tangzlol-fpv-testers", "database_id": "0e18bed6-53b5-4bbb-a9d4-6574eb168708" }],
+  // reports per address and minute, in each Cloudflare location; the address is the key only, never stored
+  "ratelimits": [{ "name": "TESTERS_LIMIT", "namespace_id": "4711", "simple": { "limit": 5, "period": 60 } }],
   // one origin only: the USB permission and the stored ADB key stay with tangzlol-fpv.com
   "workers_dev": false,
   "preview_urls": false,
