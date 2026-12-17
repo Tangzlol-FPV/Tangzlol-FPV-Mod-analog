@@ -11,7 +11,7 @@ import { asset } from "$app/paths";
 import { bootStartState, type BootStartState } from "#core/bootstart.ts";
 import { syncClock, type ClockResult } from "#core/clock.ts";
 import { readBundle, sha256Hex, type Bundle } from "#core/bundle.ts";
-import { device, firmwareFromBuild, firmwareInfo, type FirmwareInfo } from "#core/contract.ts";
+import { buildMismatch, device, firmwareFromBuild, firmwareInfo, type FirmwareInfo } from "#core/contract.ts";
 import { sleep, type Device } from "#core/device.ts";
 import type { GitHubRelease } from "#core/github-mod.ts";
 import { tgd, isHealthy, status as tgdStatus, suspect, type TgdStatus } from "#core/tgd.ts";
@@ -235,6 +235,13 @@ class App {
     }
   }
 
+  /** Tangzlol-FPV Mod: a build other than the one the contract knows for the reported version
+   *  (firmware.ts warns on every page). */
+  private noteBuild(build: string | null) {
+    connection.build = buildMismatch(this.fw?.version ?? null, build);
+    if (connection.build) this.log(`firmware build ${connection.build} is not ${this.fw?.version}'s known build`);
+  }
+
   private setFw(fw: FirmwareInfo | null) {
     this.fw = fw;
     connection.fw = fw;
@@ -428,6 +435,7 @@ class App {
     connection.connected = true;
     this.startHealth();
     if (!this.fw?.version && this.status?.build.current) this.setFw(firmwareInfo(firmwareFromBuild(this.status.build.current)));
+    this.noteBuild(this.status?.build.current ?? null);
     await this.loadBundle();
     this.screen = this.status?.installed ? "overview" : "install";
     return true;
@@ -454,6 +462,7 @@ class App {
     this.startHealth();
     if (!this.fw?.version) this.setFw(dev.firmware ?? null);
     this.status = await this.g.status();
+    this.noteBuild(await dev.sh("getprop ro.dji.build.version").then((r) => r.out.trim(), () => null));
     await this.keepClock(dev);
     // independent reads, at once (one ADB connection carries several shells)
     const [legacy] = await Promise.all([detectLegacy(dev), this.loadBundle()]);
@@ -1091,6 +1100,7 @@ class App {
     this.fwAccepted = false;
     connection.connected = false;
     connection.enforcing = null;
+    connection.build = null;
     this.setFw(null);
     this.screen = "start";
   };

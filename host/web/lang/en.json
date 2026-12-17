@@ -618,7 +618,11 @@
   "  if (connected && enforcing) return { title: \"SELinux ยังเป็น enforcing\", body: `${enforcing}.` };": "  if (connected && enforcing) return { title: \"SELinux stays enforcing\", body: `${enforcing}.` };",
   "    title: fw.version ? `firmware ${fw.version} ยังไม่ได้ทดสอบ` : \"ไม่รู้จัก firmware นี้\",": "    title: fw.version ? `Untested firmware ${fw.version}` : \"Unknown firmware\",",
   "    body: `tinkerglass ทดสอบกับ firmware ${fw.latest} เท่านั้น mod อาจทำให้เมนูของแว่นล่ม (เมนูจะกลับมาเอง) ` +": "    body: `tinkerglass is tested on firmware ${fw.latest} only. Mods may crash the goggles' menu (it comes back by itself) ` +",
-  "      `หรือใช้ไม่ได้เลย ทางที่ปลอดภัยคืออัปเดตแว่นเป็น ${fw.latest} ด้วย DJI Fly`,": "      `or not work at all. Updating the goggles to ${fw.latest} with DJI Fly is the safe choice.`,"
+  "      `หรือใช้ไม่ได้เลย ทางที่ปลอดภัยคืออัปเดตแว่นเป็น ${fw.latest} ด้วย DJI Fly`,": "      `or not work at all. Updating the goggles to ${fw.latest} with DJI Fly is the safe choice.`,",
+  "    title: `firmware แจ้งว่าเป็น ${fw.version} แต่ build ไม่ตรง`,": "    title: `Firmware reports ${fw.version} but the build does not match`,",
+  "    body: `แว่นรายงาน firmware ${fw.version} แต่ build ที่ทำงานอยู่คือ ${build} ไม่ใช่ build ของ ${fw.version} ` +": "    body: `The goggles report firmware ${fw.version}, but the running build is ${build}, not the build of ${fw.version}. ` +",
+  "      `อาจเกิดจากแว่นสลับกลับไปใช้ firmware อีกชุดหลังเปิดเครื่องไม่ติดหรือชาร์จผิดปกติ ยังไม่ควรติดตั้ง mod ` +": "      `The goggles may have fallen back to their other firmware copy after a failed power-on or a charging fault. Do not install mods yet: ` +",
+  "      `ให้ลง firmware ${fw.version} ซ้ำด้วย DJI Assistant 2 ก่อน และห้ามอัปเป็นรุ่นที่ใหม่กว่า ${fw.version}`,": "      `reinstall firmware ${fw.version} with DJI Assistant 2 first, and do not update past ${fw.version}.`,"
  },
  "host/web/src/lib/mod-catalog.ts": {
   "    const notes = [mod === latest ? \"ล่าสุด\" : \"\", isInstalled(mod) ? \"ติดตั้งอยู่\" : \"\"].filter(Boolean);": "    const notes = [mod === latest ? \"latest\" : \"\", isInstalled(mod) ? \"installed\" : \"\"].filter(Boolean);",

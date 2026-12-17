@@ -24,7 +24,7 @@
   });
   // phones: the firmware warning stays on screen, its explanation opens on a tap
   let explain = $state(typeof matchMedia === "undefined" || matchMedia("(min-width: 600px)").matches);
-  const fwWarn = $derived(firmwareWarning(connection.fw, connection.connected, connection.enforcing));
+  const fwWarn = $derived(firmwareWarning(connection.fw, connection.connected, connection.enforcing, connection.build));
   // the same page in the other language's edition (another build under its own path: a full page load)
   // (a prerendered page has no query; the mod pages of the fallback do)
   const otherLang = $derived(OTHER_LANG_BASE && page.url.pathname.startsWith(SITE_BASE)

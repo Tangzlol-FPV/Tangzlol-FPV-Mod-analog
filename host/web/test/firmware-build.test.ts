@@ -1,0 +1,27 @@
+// Tangzlol-FPV Mod: the build check (case GG3-20261217-01): goggles that report a known version
+// but run another build get a warning on every page.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { buildMismatch, firmware, firmwareInfo } from "../../core/src/contract.ts";
+import { firmwareWarning } from "../src/lib/firmware.ts";
+
+const v = "01.00.1600";
+const known = (firmware.firmware as Record<string, { build?: string }>)[v].build!;
+
+test("buildMismatch: only a known version whose build differs", () => {
+  assert.equal(buildMismatch(v, known), null);
+  assert.equal(buildMismatch(v, `${known}|display id`), null);
+  assert.equal(buildMismatch(v, "10.00.35.808|x"), "10.00.35.808");
+  assert.equal(buildMismatch(v, null), null);
+  assert.equal(buildMismatch(v, ""), null);
+  assert.equal(buildMismatch(null, "10.00.35.808"), null);
+  assert.equal(buildMismatch("01.00.1500", "anything"), null);   // no known build for it
+});
+
+test("firmwareWarning: a build mismatch warns while connected, ahead of the others", () => {
+  const fw = firmwareInfo(v);
+  assert.equal(firmwareWarning(fw, true, null, null), null);
+  const w = firmwareWarning(fw, true, "SELinux stays enforcing", "10.00.35.808");
+  assert.ok(w && w.title.includes(v) && w.body.includes("10.00.35.808") && w.body.includes("DJI Assistant 2"));
+  assert.equal(firmwareWarning(fw, false, null, "10.00.35.808"), null);
+});
