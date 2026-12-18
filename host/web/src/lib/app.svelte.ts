@@ -237,8 +237,8 @@ class App {
 
   /** Tangzlol-FPV Mod: a build other than the one the contract knows for the reported version
    *  (firmware.ts warns on every page). */
-  private noteBuild(build: string | null) {
-    connection.build = buildMismatch(this.fw?.version ?? null, build);
+  private noteBuild(build: string | null, incremental: string | null = null) {
+    connection.build = buildMismatch(this.fw?.version ?? null, build, incremental);
     if (connection.build) this.log(`firmware build ${connection.build} is not ${this.fw?.version}'s known build`);
   }
 
@@ -462,7 +462,8 @@ class App {
     this.startHealth();
     if (!this.fw?.version) this.setFw(dev.firmware ?? null);
     this.status = await this.g.status();
-    this.noteBuild(await dev.sh("getprop ro.dji.build.version").then((r) => r.out.trim(), () => null));
+    const prop = (name: string) => dev.sh(`getprop ${name}`).then((r) => r.out.trim(), () => null);
+    this.noteBuild(await prop("ro.dji.build.version"), await prop("ro.build.version.incremental"));
     await this.keepClock(dev);
     // independent reads, at once (one ADB connection carries several shells)
     const [legacy] = await Promise.all([detectLegacy(dev), this.loadBundle()]);

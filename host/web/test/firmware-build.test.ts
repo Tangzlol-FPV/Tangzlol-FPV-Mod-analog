@@ -16,6 +16,12 @@ test("buildMismatch: only a known version whose build differs", () => {
   assert.equal(buildMismatch(v, ""), null);
   assert.equal(buildMismatch(null, "10.00.35.808"), null);
   assert.equal(buildMismatch("01.00.1500", "anything"), null);   // no known build for it
+  // ro.build.version.incremental: 38460 on 01.00.1600 (case GG3-20261217-01 read 35808)
+  assert.equal(buildMismatch(v, known, "38460"), null);
+  assert.equal(buildMismatch(v, known, "35808"), "35808");
+  assert.equal(buildMismatch(v, null, "35808\n"), "35808");
+  assert.equal(buildMismatch(v, "10.00.35.808", "38460"), "10.00.35.808");
+  assert.equal(buildMismatch(v, known, ""), null);
 });
 
 test("firmwareWarning: a build mismatch warns while connected, ahead of the others", () => {

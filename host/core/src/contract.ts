@@ -50,12 +50,15 @@ export function firmwareFromBuild(build: string): string | null {
   return null;
 }
 
-/** Tangzlol-FPV Mod: the build the goggles run (ro.dji.build.version, the part before "|") when
- *  it is not the build the contract knows for the formal version they reported, else null. A
- *  unit can report 01.00.1600 and run another build, as after a fallback to the other firmware
- *  slot (case GG3-20261217-01). Null when the version has no known build or the build is unread. */
-export function buildMismatch(version: string | null, build: string | null): string | null {
-  const known = version ? (firmware.firmware as Record<string, { build?: string }>)[version]?.build : undefined;
+/** Tangzlol-FPV Mod: the build the goggles run when it is not the build the contract knows for
+ *  the formal version they reported, else null. A unit can report 01.00.1600 and run another
+ *  build, as after a fallback to the other firmware slot (case GG3-20261217-01). Two numbers are
+ *  compared: ro.build.version.incremental (01.00.1600 = 38460, the number the analog mod checks)
+ *  first, then ro.dji.build.version (the part before "|"). Unread or unknown numbers are skipped. */
+export function buildMismatch(version: string | null, build: string | null, incremental: string | null = null): string | null {
+  const e = version ? (firmware.firmware as Record<string, { build?: string; build_incremental?: string }>)[version] : undefined;
+  const inc = incremental?.trim();
+  if (e?.build_incremental && inc && inc !== e.build_incremental) return inc;
   const current = build?.split("|")[0].trim();
-  return known && current && current !== known ? current : null;
+  return e?.build && current && current !== e.build ? current : null;
 }
