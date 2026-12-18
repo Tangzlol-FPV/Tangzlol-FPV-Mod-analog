@@ -8,6 +8,7 @@ Reviewer: Antigravity ขับด้วย computer use บนสำเนา�
 |---|---|---|---|
 | 1 | `bfeccf41` | **CONDITIONAL PASS** | 1 MAJOR, 3 MINOR, 2 NOTE |
 | 2 | `513e6763` | **CONDITIONAL PASS** | ผู้ตรวจคนเดียว (Owner ยกเลิก Codex รอบ 2); 1 MAJOR (deferred), 3 MINOR, 2 NOTE |
+| 3 | `34873d49` | **PASS** | 0 BLOCKER/MAJOR; MINOR/NOTE ที่ค้างจากรอบก่อนเท่านั้น (deferred) |
 
 แก้ใน commit ถัดจาก `bfeccf41`:
 - MAJOR ป้าย "live" ของ Matrix ตรงกับ "live" ของหน้าตั้งค่า (ไทย "มีผลทันที" ความหมายผิดและล้นกรอบ 62 px) → `channels.c` ใช้ "Live" (ไทย "สด")
@@ -29,4 +30,8 @@ Antigravity รอบ 2: โควตา Gemini หมดหลัง 53 s แ�
 - MINOR (Codex MINOR-1 ที่แก้ผิดตัวในรอบแรก): ไทยของ "Sweep error" เป็น "ผิดพลาด" ให้ไม่ทับ "BACK เพื่อหยุด"
 
 ไม่แก้: race ของ slot `LATER_FLIGHT`, ตัวนับ restart/latency (upstream); `maturity: "stable"` (ขั้น D); ขนาด bundle
-ยังไม่ได้ส่งตรวจซ้ำหลังการแก้รอบ 2
+## รอบ 3
+
+ตรวจการแก้ `pace_now` และคำไทย "ผิดพลาด": ปิดทั้งสองช่อง (A: timing 0 ไปถึง `screen_stop`; B: `pace_set` เก็บ timing เก่า/0),
+ไม่เปลี่ยนพฤติกรรมตอนบินปกติ (`lock` 0 และ 1), ไม่มีปัญหาใหม่ Reviewer รัน C test 18 ตัวผ่าน
+ค้าง (deferred): ภาษาอังกฤษ "Sweep error" ทับ "BACK to stop" (upstream), slot `LATER_FLIGHT`, ตัวนับ restart/latency, `maturity`, ขนาด bundle
