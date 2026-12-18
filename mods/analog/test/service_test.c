@@ -32,7 +32,12 @@ int radio_load(const char *hook, const volatile int *stop) {
 static _Atomic int g_quiet, g_quiets, g_quiet_fails, g_late;      /* late: still quiet when the radio was put back */
 int gfsk_quiet(void) { g_quiets++; if (g_quiet_fails) return -1; g_quiet = 1; return 0; }
 void gfsk_back(void) { g_quiet = 0; }
-int radio_stock(int wait) { (void)wait; g_late |= g_quiet; g_stocks++; g_hooked = 0; return 0; }
+static int g_full, g_full_late;         /* a recording's change in DJI's capture; late: made while the radio is put back */
+int capture_full(int on) { const int was = g_full; g_full = on; return was == on ? CAPTURE_OK : CAPTURE_CHANGED; }
+int radio_stock(int wait) { (void)wait; g_late |= g_quiet; g_stocks++; if (g_full_late) g_full = 1; g_hooked = 0; return 0; }
+/* The panel's clock */
+static _Atomic int g_backs, g_back_fails;
+int trim_back(void) { g_backs++; return g_back_fails ? -2 : 0; }
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s (loads %d stocks %d)\n", __func__, __LINE__, #c, g_loads, g_stocks); fails++; } } while (0)
@@ -44,7 +49,7 @@ static void gone(const char *name) { char p[128]; snprintf(p, sizeof p, "%s/%s",
 static pthread_t T; static int g_rc;
 static void *run(void *a) { (void)a; g_rc = service(g_dir, "/proc/self/exe", "hook", &g_quit); return NULL; }
 static void start(const char *cmd, const char *child) {
-    g_loads = 0; g_stocks = 0; g_quiets = 0; g_hooked = 0; g_quit = 0; g_load_ms = 5;
+    g_loads = 0; g_stocks = 0; g_quiets = 0; g_hooked = 0; g_quit = 0; g_load_ms = 5; g_backs = 0;
     gone("analog.status"); gone("scan-results.txt");
     setenv("CHILD", child, 1);
     file("analog.conf", "locked=1\nband=R\nmode=1\n");
@@ -70,9 +75,19 @@ static int child(int argc, char **argv) {
             if (fd >= 0) { close(fd); return SCAN_DEAF; }
             if (errno != EEXIST) return 1;
         }
+        if (argc > 4 && !strcmp(argv[4], "live")) {
+            if (!strcmp(how, "no-ipc")) return SCAN_NO_IPC;
+            signal(SIGTERM, on_term);
+            FILE *f = fopen(argv[2], "w");
+            fprintf(f, "state=live\nscope=%s\nreq=%s\n", argv[3], argc > 5 ? argv[5] : "0");
+            fclose(f);
+            while (!c_term) usleep(10000);
+            return 0;
+        }
         FILE *f = fopen(argv[2], "w"); fprintf(f, "%s\n", argv[3]); fclose(f); return 0; }
     if (argc != 7) return 2;
-    if (strcmp(how, "deaf")) signal(SIGTERM, on_term); else signal(SIGTERM, SIG_IGN);
+    if (!strcmp(how, "falls")) signal(SIGTERM, SIG_DFL);        /* dies of it, on its way out */
+    else if (strcmp(how, "deaf")) signal(SIGTERM, on_term); else signal(SIGTERM, SIG_IGN);
     analog_settings_t was, set;
     settings_read(getenv("SETTINGS"), &was);
     for (int i = 0; !c_term; i++) {
@@ -210,7 +225,7 @@ static void an_armed_aircraft_keeps_its_radio(void) {
     file("flying", "");
     start(R5, "good");
     pthread_join(T, NULL);
-    CHECK(!g_loads && !g_stocks && has("analog.status", "state=digital") && has("analog.conf", "mode=0"));
+    CHECK(!g_loads && !g_stocks && !g_backs && has("analog.status", "state=digital") && has("analog.conf", "mode=0"));
     gone("flying");
     start(R5, "good");
     CHECK(until("analog.status", "name=R5"));
@@ -241,6 +256,10 @@ static void commands(void) {
     CHECK(parse("set-mode analog band R ch 9 freq 5806").what == W_NOTHING);
     CHECK(parse("set-mode digital").what == W_DIGITAL);
     CHECK(parse("search common").common && !parse("search all").common);
+    CHECK(!parse("search common").live && parse("search live common").live && parse("search live common").common);
+    CHECK(parse("search live all").what == W_SCAN && parse("search live all").live && !parse("search live all").common && parse("search live all").req_id == 0);
+    CHECK(parse("search live common 1a2b3c").req_id == 0x1a2b3cULL && parse("search live common 1a2b3c").common);
+    CHECK(parse("search live bogus").what == W_NOTHING);
     CHECK(parse("rm -rf").what == W_NOTHING);
 }
 static void view_retune_leave(void) {
@@ -253,6 +272,19 @@ static void view_retune_leave(void) {
     file("analog.cmd", "set-mode digital\n");
     pthread_join(T, NULL);
     CHECK(g_rc == 0 && g_stocks == 1 && !has("radio", "-") && has("analog.status", "state=digital") && has("analog.conf", "mode=1"));
+    CHECK(g_backs == 1);                        /* the panel's clock: once, for digital */
+}
+static void a_clock_that_stays_is_no_reason_to_stop(void) {
+    g_back_fails = 1;
+    start(R5, "crash");                         /* asked for after every picture that died, and for digital */
+    pthread_join(T, NULL);
+    CHECK(g_backs == MAX_FAILS + 1 && g_stocks == 1 && has("analog.status", "state=failed"));
+    start(R5, "good");
+    CHECK(until("analog.status", "name=R5"));
+    file("analog.cmd", "set-mode digital\n");
+    pthread_join(T, NULL);
+    CHECK(g_rc == 0 && g_backs == 1 && g_stocks == 1 && has("analog.status", "state=digital"));
+    g_back_fails = 0;
 }
 static void search_then_choose(void) {
     start("search common\n", "good");
@@ -264,16 +296,49 @@ static void search_then_choose(void) {
     end();
     CHECK(g_stocks == 1);
 }
+static void live_spectrum_then_choose(void) {
+    start("search live common\n", "good");
+    CHECK(until("analog.status", "state=live") && has("analog.status", "scope=common"));
+    file("analog.cmd", R6);
+    CHECK(until("analog.status", "name=R6"));
+    end();
+    CHECK(g_stocks == 1);
+}
+static void live_spectrum_no_ipc_keeps_mode(void) {
+    start("search live all beef\n", "no-ipc");
+    CHECK(until("analog.status", "live_error=1"));
+    usleep(50000);
+    /* Must NOT abandon saved analog mode or exit as a radio fault */
+    CHECK(has("analog.conf", "mode=1") && g_stocks == 0);
+    file("analog.cmd", R6);
+    CHECK(until("analog.status", "name=R6"));
+    end();
+    CHECK(g_rc == 0 && g_stocks == 1);
+}
+static void live_spectrum_stops_when_requester_gone(void) {
+    char lp[300];
+    snprintf(lp, sizeof lp, "%s/%s", g_dir, SERVICE_LIST);
+    int fd = open(lp, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    CHECK(fd >= 0 && flock(fd, LOCK_EX) == 0);
+    start("search live common cafe\n", "good");
+    CHECK(until("analog.status", "state=live") && has("analog.status", "req=cafe"));
+    /* Simulate abrupt Search exit: release list.lock without sending a command */
+    close(fd);
+    CHECK(until("analog.status", "state=searched"));
+    end();
+    CHECK(g_rc == 0 && g_stocks == 1);
+}
 static void crashes_end_in_digital(void) {
     start(R5, "crash");
     pthread_join(T, NULL);
     CHECK(g_rc == 1 && g_stocks == 1 && g_loads == 1 + (MAX_FAILS - 2));
+    CHECK(g_backs == MAX_FAILS + 1);            /* after every picture that died, and for digital */
     CHECK(has("analog.status", "state=failed") && has("analog.conf", "mode=0") && !has("analog.conf", "mode=1") && has("analog.conf", "band=R"));
 }
 static void hang_is_restarted(void) {
     start(R5, "hang");
     for (int i = 0; i < 600 && g_loads < 2; i++) usleep(5000);
-    CHECK(g_loads >= 2);
+    CHECK(g_loads >= 2 && g_backs >= 1);        /* killed: its clock is put back */
     end();
     CHECK(g_stocks == 1);
 }
@@ -282,6 +347,13 @@ static void stop_always_restores(void) {
     CHECK(until("analog.status", "name=R5"));
     end();
     CHECK(g_rc == 0 && g_stocks == 1 && has("analog.conf", "mode=1"));
+    CHECK(g_backs == 2);                        /* after the kill, and for digital */
+    start(R5, "falls");                         /* a picture that dies while it is told to end: before the next one */
+    CHECK(until("analog.status", "name=R5"));
+    file("analog.cmd", R6);
+    for (int i = 0; i < 400 && !g_backs; i++) usleep(5000);
+    CHECK(g_backs == 1);
+    end();
     start(NULL, "good");                        /* stopped in the middle of loading */
     pthread_join(T, NULL);
     start(R5, "good"); g_load_ms = 100000;
@@ -392,6 +464,17 @@ static void module_is_quiet_while_analog_is_on(void) {
     start(R5, "crash");
     pthread_join(T, NULL);
     CHECK(g_rc == 1 && !g_quiet);
+    g_full = 1;                 /* the UI ended while it recorded */
+    start(R5, "good");
+    CHECK(quiet_comes() && g_full);
+    end();
+    CHECK(!g_full);
+    g_full_late = 1;            /* the UI started a recording while the service was ending */
+    start(R5, "good");
+    CHECK(quiet_comes());
+    end();
+    CHECK(g_stocks == 1 && !g_full);
+    g_full_late = 0;
     CHECK(!g_late);             /* before the radio, which may take longer than tgd waits */
 }
 static void module_is_left_to_the_updater_at_the_start(void) {
@@ -446,7 +529,7 @@ int main(int argc, char **argv) {
     snprintf(g_settings, sizeof g_settings, "%s/settings.conf", g_dir);
     setenv("SETTINGS", g_settings, 1);
     giving_up_keeps_unknown_keys();
-    log_stays_small(); log_stays_small_while_viewing(); linked_radio_is_loaded_again(); no_command_is_lost(); half_a_command_is_taken_back(); giving_up_spares_a_newer_choice(); an_armed_aircraft_keeps_its_radio(); nor_is_it_taken_by_a_second_try(); commands(); view_retune_leave(); search_then_choose(); crashes_end_in_digital(); hang_is_restarted();
+    log_stays_small(); log_stays_small_while_viewing(); linked_radio_is_loaded_again(); no_command_is_lost(); half_a_command_is_taken_back(); giving_up_spares_a_newer_choice(); an_armed_aircraft_keeps_its_radio(); nor_is_it_taken_by_a_second_try(); commands(); view_retune_leave(); a_clock_that_stays_is_no_reason_to_stop(); search_then_choose(); live_spectrum_then_choose(); live_spectrum_no_ipc_keeps_mode(); live_spectrum_stops_when_requester_gone(); crashes_end_in_digital(); hang_is_restarted();
     stop_always_restores(); radio_that_does_not_load(); after_a_killed_service(); only_one(); list_gets_the_plane();
     narrow_after_wide_gets_a_fresh_radio(); search_without_samples_gets_a_fresh_radio();
     module_is_quiet_while_analog_is_on(); module_is_left_to_the_updater_at_the_start(); module_comes_back_after_a_killed_service();

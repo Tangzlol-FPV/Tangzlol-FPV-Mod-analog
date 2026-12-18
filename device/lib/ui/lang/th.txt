@@ -613,3 +613,145 @@ Arm อยู่
 
 Range
 นอกช่วง
+
+# ---- Analog FPV 0.6.0: Matrix, Detected, Live Spectrum (mods/analog/channels.c, entry.c)
+All scanned channels
+ทุกช่องที่|สแกน
+
+BACK to stop
+BACK เพื่อหยุด
+
+Busy
+มีสัญญาณ
+
+Clean
+ว่าง
+
+Cleanest
+ว่างที่สุด
+
+Common bands (R F E B A) or all tunable channels
+ย่านที่ใช้บ่อย (R F E B A) หรือ|ทุกช่องที่จูนได้
+
+Continuous frequency sweep
+กวาดความถี่|ต่อเนื่อง
+
+DETECTED CHANNELS
+ช่องที่พบ
+
+Detected
+ที่พบ
+
+LEFT  tabs
+LEFT  แท็บ
+
+LEFT RIGHT  channel
+LEFT RIGHT  ช่อง
+
+UP  cleanest
+UP  ช่องว่างที่สุด
+
+OK  tune
+OK  จูน
+
+UP DOWN LEFT RIGHT  pick
+UP DOWN LEFT RIGHT  เลือก
+
+Live Spectrum unavailable
+Live Spectrum|ใช้ไม่ได้
+
+Live Spectrum
+Live Spectrum
+
+Live sweep stopped
+หยุดกวาด|ความถี่แล้ว
+
+Live sweep timed out
+กวาดความถี่|หมดเวลา
+
+Live
+สด
+
+Main 5
+หลัก 5
+
+Matrix
+ตาราง
+
+More 5
+อีก 5
+
+No scan hits yet
+ยังไม่พบ|จากการสแกน
+
+No scan needed
+ไม่ต้องสแกน
+
+No scan results yet
+ยังไม่มี|ผลสแกน
+
+No video  ·  %d dBm
+ไม่มีภาพ  ·  %d dBm
+
+No video found in last scan
+สแกนล่าสุด|ไม่พบภาพ
+
+Not scanned
+ยังไม่สแกน
+
+Now %d dB · Peak %d dB
+ตอนนี้ %d dB · สูงสุด %d dB
+
+OK to tune
+กด OK เพื่อจูน
+
+Out of radio range
+นอกช่วง|ของวิทยุ
+
+Pick below
+เลือก|ด้านล่าง
+
+Quiet
+เงียบ
+
+Remembered  ·  not in last scan
+ที่จำไว้  ·  ไม่อยู่ใน|สแกนล่าสุด
+
+Scan scope
+ขอบเขต|การสแกน
+
+Scanning...
+กำลังสแกน...
+
+Scope not saved
+บันทึก|ขอบเขตไม่ได้
+
+Search band
+ค้นหา|ย่าน
+
+Search timed out
+ค้นหา|หมดเวลา
+
+Start
+เริ่ม
+
+Stopped
+หยุดแล้ว
+
+Strong
+แรง
+
+Sweep error
+กวาดความถี่|ผิดพลาด
+
+Unavailable
+ใช้ไม่ได้
+
+Video  ·  %d dBm
+มีภาพ  ·  %d dBm
+
+Waiting for sweep
+รอการ|กวาดความถี่
+
+Waiting...
+กำลังรอ...
