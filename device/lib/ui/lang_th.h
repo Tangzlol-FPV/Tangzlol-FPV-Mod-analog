@@ -75,7 +75,7 @@ static const lang_pair LANG_TH[] = {
     { "Level", "ระดับ" },
     { "Live", "สด" },
     { "Live Spectrum", "Live Spectrum" },
-    { "Live Spectrum unavailable", "Live Spectrum​ใช้ไม่ได้" },
+    { "Live Spectrum unavailable", "Live ใช้ไม่ได้" },
     { "Live sweep stopped", "หยุดกวาด​ความถี่แล้ว" },
     { "Live sweep timed out", "กวาดความถี่​หมดเวลา" },
     { "Log", "บันทึก" },

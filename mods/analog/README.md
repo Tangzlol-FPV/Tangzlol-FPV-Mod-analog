@@ -71,7 +71,7 @@ In More > tinkerglass > Mods > Analog FPV (or `tg config analog key=value`):
 | `sync_flywheel` | on | Line and field syncs are taken only near where the camera's timing puts them, and missed ones are replaced by that prediction: at the edge of range the picture stays noisy but tears and jumps by rows or fields far less often (none in the bench test at -86 dB). Another timing (a camera or transmitter restarted) is taken after a few pulses agree on it. Off: any sync pulse is taken, as before. Measurements in [SYNC.md](SYNC.md). Applies at once. |
 | `hold_lost_lines` | on | Lines with nothing of the picture left (the signal gone for a moment) show the frame before's, up to two frames in a row; a weak picture is still shown as it is. Applies at once. |
 | `temporal_filter` | on | Mixes still parts of the picture with the frame before, for less grain. Applies at once. |
-| `search_on_open` | on | Opening the channel page in analog mode searches by itself when the last search is older than 10 minutes or found no video. Never while a picture is on air (a search stops the picture) and never while an O4 aircraft is armed. In O4 mode, and with the setting off, only the very first entry searches: the page cannot see an O4 link, and a search drops it. |
+| `search_on_open` | off | Off by default: opening the channel picker goes straight to the matrix on your last channel without scanning. When on, opening in analog mode searches automatically if the last search is older than 10 minutes or found no video (never while a picture is on air or an O4 aircraft is armed). |
 | `cp_offload` | on | All four antennas: the radio's idle second core (CP, `hook/cp_hook.c`) combines them instead of the goggles, and sends the combined I/Q (31 MB/s instead of 123 MB/s). The goggles still run `channel_filter` and take the phase. Without that core the goggles combine as before. The picture starts again within a second when it changes. |
 
 Every picture also writes `radio.log` beside `analog.status`: every 10 s the fields, sync, noise, signal, gain and
@@ -205,7 +205,7 @@ neighbours (and only if it lies outside their range by more than 1.3 rad: edges 
 **The panel.** The lines are written into the picture that is on the panel, 1 ms before it draws them, instead of
 collecting a field first. For that the panel has to run exactly as fast as the camera: its timing is set once per picture,
 to the camera's field rate (NTSC 59.94 Hz, PAL 50 Hz) within 20 millionths, and from then on its pixel clock follows the
-camera: the fraction of the PLL it comes from is moved by a few millionths, so that the lines stay that far ahead for the
+camera: the fraction of the PLL it comes from is moved by a few millionths (not in Tangzlol-FPV Mod 0.6.0-tz.1: see below), so that the lines stay that far ahead for the
 whole flight ([view/pace.h](view/pace.h), [view/trim.c](view/trim.c)). About one field in several thousand has a strip of rows
 that comes too late for that and is shown one refresh later. Where the PLL is not the one known, the timing alone is set,
 within a few millionths, and the lines are 1 to 6 ms ahead. Every field goes to the panel this way, also in noise: only the
@@ -286,6 +286,10 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
+- **Tangzlol-FPV Mod 0.6.0-tz.1: the panel's clock is not touched.** This build is made without `TZ_CLOCK_FOLLOW`
+  ([view/trim.c](view/trim.c)): nothing reads or writes the PLL, and the pacer sets the panel's timing alone, with this
+  fork's own corrections (a late first start done again, a re-set from the measured drift of the lead). What follows is
+  upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
 - **The panel's clock gets its rate back.** While a picture is shown, the fraction of the PLL behind the panel's pixel clock
   is written directly, by at most 100 millionths: the kernel has no call for it and never changes it after boot. The DSI
   link's reference, the front camera's clock and the second display path come from the same PLL and move with it. It is
@@ -396,6 +400,11 @@ The order does not mean roles; everyone here made the mod better.
 - [Zuim](https://github.com/zuim): the display code, from PC Display; working together with Aircraft list; the channel list from the Status menu
 - [stv0g](https://github.com/stv0g): key hints drawn as keycaps, safer file writing
 - [FelipeCris](https://github.com/FelipeCris): proposed automatic colour control, PAL line averaging and the strided input in OpenDJI PR 6; written anew here
+
+- [kalabayevaltair](https://github.com/kalabayevaltair): Live Spectrum, the continuous frequency sweep in Search
+
+Tangzlol-FPV Mod 0.6.0-tz.1 is upstream's [v0.6.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.6.0)
+(11d6449) with this fork's changes: Thai on the goggles, the pacer's fallback, the raw I/Q recorder, the panel's clock left alone.
 
 Thank you also to everyone who tested the mod, reported problems and shared ideas.
 

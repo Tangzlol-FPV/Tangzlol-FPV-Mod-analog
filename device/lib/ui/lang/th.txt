@@ -658,7 +658,7 @@ UP DOWN LEFT RIGHT  pick
 UP DOWN LEFT RIGHT  เลือก
 
 Live Spectrum unavailable
-Live Spectrum|ใช้ไม่ได้
+Live ใช้ไม่ได้
 
 Live Spectrum
 Live Spectrum
