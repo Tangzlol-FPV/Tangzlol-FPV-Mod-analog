@@ -1175,6 +1175,12 @@ static int noise_stretch(const int16_t *x, int n)
  * from 3 after a torn one, so such a line gets CLEAN_MOST at most. */
 #define BLANK_STEP 6600         /* Q13, 2 MHz: the colour burst stays within 1.4 at twice the deviation */
 #define CLEAN_MOST 2
+/* Tangzlol-FPV Mod: a test build made with -DTZ_HOLD_NOISY_LINES=1 takes every noisy line as torn again, as up to upstream
+ * 0.4.x and in Tangzlol-FPV Mod 0.3.3: picture.c shows the line before in its place, so a noisy line is not seen (a test
+ * flight of 0.3.4 on 2026-12-18 showed more bands of noise for a field than 0.3.3). */
+#ifndef TZ_HOLD_NOISY_LINES
+#define TZ_HOLD_NOISY_LINES 0
+#endif
 static int blank_steps(const int16_t *x, int s0, int s1, int32_t sum)
 {
     const int32_t mean = sum / (s1 - s0);
@@ -1209,7 +1215,7 @@ static void decode_scanline(fm_cvbs_demod_t *d, const int16_t *line, int avail, 
     for (int i = d->st_s0; i < d->st_s1; i++) ssum += lb[i];
     for (int i = d->bp_s0; i < d->bp_s1; i++) bsum += lb[i];
     int noise = noise_stretch(lb, need < (int)d->nom_line_samples ? need : (int)d->nom_line_samples);
-    if (noise > CLEAN_MOST && !blank_steps(lb, d->st_s0, d->st_s1, ssum) && !blank_steps(lb, d->bp_s0, d->bp_s1, bsum))
+    if (!TZ_HOLD_NOISY_LINES && noise > CLEAN_MOST && !blank_steps(lb, d->st_s0, d->st_s1, ssum) && !blank_steps(lb, d->bp_s0, d->bp_s1, bsum))
         noise = CLEAN_MOST;
     d->line_noise[y] = (uint8_t)noise;
     const float sync_avg  = (float)ssum / ((float)(d->st_s1 - d->st_s0) * Q13_F);
