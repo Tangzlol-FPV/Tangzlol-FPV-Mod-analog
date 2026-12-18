@@ -205,7 +205,7 @@ neighbours (and only if it lies outside their range by more than 1.3 rad: edges 
 **The panel.** The lines are written into the picture that is on the panel, 1 ms before it draws them, instead of
 collecting a field first. For that the panel has to run exactly as fast as the camera: its timing is set once per picture,
 to the camera's field rate (NTSC 59.94 Hz, PAL 50 Hz) within 20 millionths, and from then on its pixel clock follows the
-camera: the fraction of the PLL it comes from is moved by a few millionths (not in Tangzlol-FPV Mod 0.3.4: see below), so that the lines stay that far ahead for the
+camera: the fraction of the PLL it comes from is moved by a few millionths (in Tangzlol-FPV Mod only in the test builds 0.3.4-clock and 0.3.4-holdclock: see below), so that the lines stay that far ahead for the
 whole flight ([view/pace.h](view/pace.h), [view/trim.c](view/trim.c)). About one field in several thousand has a strip of rows
 that comes too late for that and is shown one refresh later. Where the PLL is not the one known, the timing alone is set,
 within a few millionths, and the lines are 1 to 6 ms ahead. Every field goes to the panel this way, also in noise: only the
@@ -290,6 +290,9 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   ([view/trim.c](view/trim.c)): nothing reads or writes the PLL, and the pacer sets the panel's timing alone, with this
   fork's own corrections (a late first start done again, a re-set from the measured drift of the lead). What follows is
   upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
+- **Tangzlol-FPV Mod 0.3.4-holdclock is a test build, for RAM only:** 0.3.4-hold (below) built also with
+  `TZ_CLOCK_FOLLOW=1`, so the panel's clock follows the camera as in upstream (the bullets after the next). It has not been
+  tried on the goggles yet.
 - **Tangzlol-FPV Mod 0.3.4-hold is a test build, for RAM only: noisy lines are held again.** It is 0.3.4 built with
   `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in 0.3.3,
   and [view/picture.c](view/picture.c) shows the line from the frame before in its place for up to two frames, also where the

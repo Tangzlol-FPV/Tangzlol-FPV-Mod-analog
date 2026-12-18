@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.4-hold",
+  "version": "0.3.4-holdclock",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -25,7 +25,8 @@
     "sets DJI's recorder to the camera's frame rate for each analog recording and gives it back after, and rewrites the frame times of its own analog recordings on the SD card in place",
     "changes one instruction in the memory of DJI's media service during an analog recording, so that it records every field (60 or 50 a second), and puts it back after",
     "hides the O4 link, what the OSD shows of an aircraft and the connection messages while analog is on",
-    "changes the panel's timing (blanking) with DJI's own calls while an analog picture is shown, and gives it back after; in this build it does not move the panel's pixel clock",
+    "changes the panel's timing (blanking) with DJI's own calls while an analog picture is shown, and gives it back after",
+    "moves the panel's pixel clock by up to 100 millionths through /dev/mem while an analog picture is shown, so that the panel follows the camera, and puts it back after (this test build only)",
     "keeps the goggles awake while analog is on",
     "answers DJI's repeated question for the last O4 background clip from memory while analog is on, which saves CPU",
     "ignores the double tap for DJI's camera view while analog is on, and closes the view before analog starts",
@@ -77,7 +78,8 @@
         "cflags": [
           "-O3",
           "-DCVBS_OUT_YUV",
-          "-DTZ_HOLD_NOISY_LINES=1"
+          "-DTZ_HOLD_NOISY_LINES=1",
+          "-DTZ_CLOCK_FOLLOW=1"
         ]
       }
     },
