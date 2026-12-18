@@ -45,7 +45,7 @@ through core.display's lease, which keeps it from the UI only while the UI shows
 | | |
 |---|---|
 | Channels | bands A, B, E, F, R and the others of the list between 5472 and 5967 MHz |
-| Antennas | four of the goggles' six at a time, combined; the left and the right one each from the fold-out or the headband |
+| Antennas | the four fold-out antennas, combined (Tangzlol-FPV Mod leaves the headband's unused: see below) |
 | No signal | the noise stays visible, always: a pilot may still see something in it. DJI's message box names the channel |
 | Interference | lines torn by short bursts (Wi-Fi) are replaced by the previous field's, for two fields at most |
 | Recording | the Record button and the shortcut bar, with the goggles' own recorder: every field, 59.94 fps with NTSC and 50 with PAL (29.97 and 25 where DJI's capture is not the one we know), the goggles' UI is in it. The file lasts as long as the flight: the recorder's frame rate is set to the camera's for each recording and given back after, and the frame times of a finished recording are made even |
@@ -205,7 +205,7 @@ neighbours (and only if it lies outside their range by more than 1.3 rad: edges 
 **The panel.** The lines are written into the picture that is on the panel, 1 ms before it draws them, instead of
 collecting a field first. For that the panel has to run exactly as fast as the camera: its timing is set once per picture,
 to the camera's field rate (NTSC 59.94 Hz, PAL 50 Hz) within 20 millionths, and from then on its pixel clock follows the
-camera: the fraction of the PLL it comes from is moved by a few millionths (in Tangzlol-FPV Mod only in the test builds 0.3.4-clock and 0.3.4-holdclock: see below), so that the lines stay that far ahead for the
+camera: the fraction of the PLL it comes from is moved by a few millionths (in Tangzlol-FPV Mod from 0.3.5: see below), so that the lines stay that far ahead for the
 whole flight ([view/pace.h](view/pace.h), [view/trim.c](view/trim.c)). About one field in several thousand has a strip of rows
 that comes too late for that and is shown one refresh later. Where the PLL is not the one known, the timing alone is set,
 within a few millionths, and the lines are 1 to 6 ms ahead. Every field goes to the panel this way, also in noise: only the
@@ -286,21 +286,18 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
-- **Tangzlol-FPV Mod 0.3.4: the panel's clock is not touched.** 0.3.4 is made without `TZ_CLOCK_FOLLOW`
-  ([view/trim.c](view/trim.c)): nothing reads or writes the PLL, and the pacer sets the panel's timing alone, with this
-  fork's own corrections (a late first start done again, a re-set from the measured drift of the lead). What follows is
-  upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
-- **Tangzlol-FPV Mod 0.3.4-nohb is a test build, for RAM only: the headband's antennas are not used.** It is
-  0.3.4-holdclock (below) built also with `TZ_NO_HEADBAND=1` ([view/view.c](view/view.c)): the radio is always told to keep
-  both switches on the fold-out antennas, as in 0.3.3, so it takes no looks at the headband's.
-- **Tangzlol-FPV Mod 0.3.4-holdclock is a test build, for RAM only:** 0.3.4-hold (below) built also with
-  `TZ_CLOCK_FOLLOW=1`, so the panel's clock follows the camera as in upstream (the bullet after the next). It has not been
-  tried on the goggles yet.
-- **Tangzlol-FPV Mod 0.3.4-hold is a test build, for RAM only: noisy lines are held again.** It is 0.3.4 built with
-  `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in 0.3.3,
-  and [view/picture.c](view/picture.c) shows the line from the frame before in its place for up to two frames, also where the
-  line's blanking is clean (Hold lost lines adds the lines lost from end to end). A bright sky from a
-  transmitter that deviates far may then show strips a frame old again (why upstream changed it).
+- **Tangzlol-FPV Mod 0.3.5 is built with three flags of this fork** (`mod.json`), after RAM test flights of 0.3.4 and
+  its test builds on 2026-12-18:
+  - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
+    0.3.4 was made without it.
+  - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in
+    0.3.3, and [view/picture.c](view/picture.c) shows the line from the frame before in its place for up to two frames, also
+    where the line's blanking is clean (Hold lost lines adds the lines lost from end to end). A bright sky from a
+    transmitter that deviates far may then show strips a frame old again (why upstream changed it). `test/torn_test.c`
+    checks upstream's rule, the default, and fails with this flag.
+  - `TZ_NO_HEADBAND=1` ([view/view.c](view/view.c)): the radio is always told to keep both switches on the fold-out
+    antennas, as in 0.3.3, so it takes no looks at the headband's. What this README says of the headband below is
+    upstream's.
 - **The panel's clock gets its rate back.** While a picture is shown, the fraction of the PLL behind the panel's pixel clock
   is written directly, by at most 100 millionths: the kernel has no call for it and never changes it after boot. The DSI
   link's reference, the front camera's clock and the second display path come from the same PLL and move with it. It is
@@ -414,8 +411,8 @@ The order does not mean roles; everyone here made the mod better.
 
 - [kalabayevaltair](https://github.com/kalabayevaltair): Live Spectrum, the continuous frequency sweep in Search
 
-Tangzlol-FPV Mod 0.3.4 (our own version numbers) is upstream's [v0.6.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.6.0)
-(11d6449) with this fork's changes: Thai on the goggles, the pacer's fallback, the raw I/Q recorder, the panel's clock left alone.
+Tangzlol-FPV Mod 0.3.5 (our own version numbers) is upstream's [v0.6.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.6.0)
+(11d6449) with this fork's changes: Thai on the goggles, the pacer's fallback, the raw I/Q recorder, noisy lines held and the headband's antennas left unused.
 
 Thank you also to everyone who tested the mod, reported problems and shared ideas.
 
