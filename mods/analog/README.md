@@ -296,7 +296,7 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
     transmitter that deviates far may then show strips a frame old again (why upstream changed it). `test/torn_test.c`
     checks upstream's rule, the default, and fails with this flag.
   - `TZ_NO_HEADBAND=1` ([view/view.c](view/view.c)): the radio is always told to keep both switches on the fold-out
-    antennas, as in 0.3.3, so it takes no looks at the headband's. What this README says of the headband below is
+    antennas, as in 0.3.3, so it takes no looks at the headband's. What this README says of the headband elsewhere is
     upstream's.
 - **The panel's clock gets its rate back.** While a picture is shown, the fraction of the PLL behind the panel's pixel clock
   is written directly, by at most 100 millionths: the kernel has no call for it and never changes it after boot. The DSI
