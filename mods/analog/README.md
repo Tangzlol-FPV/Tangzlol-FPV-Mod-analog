@@ -286,12 +286,12 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
-- **Tangzlol-FPV Mod 0.3.4: the panel's clock is not touched.** This build is made without `TZ_CLOCK_FOLLOW`
+- **Tangzlol-FPV Mod 0.3.4: the panel's clock is not touched.** 0.3.4 is made without `TZ_CLOCK_FOLLOW`
   ([view/trim.c](view/trim.c)): nothing reads or writes the PLL, and the pacer sets the panel's timing alone, with this
   fork's own corrections (a late first start done again, a re-set from the measured drift of the lead). What follows is
   upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
 - **Tangzlol-FPV Mod 0.3.4-holdclock is a test build, for RAM only:** 0.3.4-hold (below) built also with
-  `TZ_CLOCK_FOLLOW=1`, so the panel's clock follows the camera as in upstream (the bullets after the next). It has not been
+  `TZ_CLOCK_FOLLOW=1`, so the panel's clock follows the camera as in upstream (the bullet after the next). It has not been
   tried on the goggles yet.
 - **Tangzlol-FPV Mod 0.3.4-hold is a test build, for RAM only: noisy lines are held again.** It is 0.3.4 built with
   `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in 0.3.3,
