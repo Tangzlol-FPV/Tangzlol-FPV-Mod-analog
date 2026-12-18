@@ -87,6 +87,7 @@ static struct {
     unsigned sets, n, tears; double sum, max;           /* of the rows: from the radio to the panel */
     /* Tangzlol-FPV Mod: the last setting of the panel, for radio.log (pace_now's line goes only to stderr) */
     unsigned said; int set_h, set_v, set_tries, set_trim, set_ok; double set_off, set_warm;
+    unsigned gen;               /* Tangzlol-FPV Mod: one more at every pace_new, so a setting that began before it is not kept */
 } G = { .mu = PTHREAD_MUTEX_INITIALIZER };
 
 #define STARTS 6
@@ -96,6 +97,9 @@ static void pace_now(void) {
     double missed = 0, first = 0, t[SYNCS];
     pthread_mutex_lock(&G.mu);
     h = G.p.h1; v = G.p.v1;
+    /* Tangzlol-FPV Mod: a camera switched since the pacer looked leaves no timing (h1 0): never set the panel to that */
+    if (!G.p.due || h <= 0 || v <= 0) { pthread_mutex_unlock(&G.mu); return; }
+    const unsigned gen = G.gen;
     const int lock = G.p.lock;
     const double at = G.p.at, T = h * (double)v / PACE_PIXELS / (1 + G.p.clock * 1e-6), warm = G.p.warm;
     const int trimmed = G.p.trim_px > 0, initial = G.p.sets == 0 && G.p.looks < PACE_FIRST;    /* not after PACE_LONG */
@@ -117,7 +121,8 @@ static void pace_now(void) {
         fast = pace_same(after + missed, SCREEN_START_FAST, T);         /* the next one is rather of the same kind */
     } while (++tries < STARTS && ok && pace_again(missed, tries, lock, initial));
     pthread_mutex_lock(&G.mu);
-    pace_set(&G.p);
+    if (G.gen == gen) { G.p.h1 = h; G.p.v1 = v; pace_set(&G.p); }
+    else { G.p.h = h; G.p.v = v; G.p.vsync = 0; }     /* Tangzlol-FPV Mod: the camera changed meanwhile: what the panel runs, to be set again */
     G.on = ok; G.sets += (unsigned)tries;
     if (!ok) G.p.trim = G.p.clock = 0;
     G.set_h = h; G.set_v = v; G.set_tries = tries; G.set_trim = lock ? 2 : trimmed; G.set_ok = ok; G.set_off = missed; G.set_warm = warm;
@@ -319,7 +324,7 @@ static void camera_rate(void) {
         K.pal = pal; K.have = 0; K.r.n = 0;
         pthread_mutex_lock(&G.mu);
         pace_new(&G.p);
-        G.p.set = 0;
+        G.p.set = 0; G.gen++;
         pthread_mutex_unlock(&G.mu);
     }
     const double at = (double)(K.samples - (uint64_t)D.ph_pend_n) - (D.vb_len - (double)D.line_start) - D.cur_line * line;
@@ -399,6 +404,7 @@ static void field_end(uint64_t t_us) {
         K.r.n = 0;
         pthread_mutex_lock(&G.mu);
         pace_new(&G.p);
+        G.gen++;
         pthread_mutex_unlock(&G.mu);
     }
     __atomic_store_n(&g_bad, clear ? 0 : g_bad + 1, __ATOMIC_RELAXED);

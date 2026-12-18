@@ -745,7 +745,7 @@ Strong
 แรง
 
 Sweep error
-กวาดความถี่|ผิดพลาด
+ผิดพลาด
 
 Unavailable
 ใช้ไม่ได้

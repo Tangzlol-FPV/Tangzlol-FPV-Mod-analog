@@ -187,7 +187,7 @@ static const lang_pair LANG_TH[] = {
     { "Stopping…", "กำลังหยุด…" },
     { "Stops the picture", "ภาพจะหยุด" },
     { "Strong", "แรง" },
-    { "Sweep error", "กวาดความถี่​ผิดพลาด" },
+    { "Sweep error", "ผิดพลาด" },
     { "Sync flywheel", "ซิงก์ฟลายวีล" },
     { "System", "ระบบ" },
     { "Temporal filter", "ตัวกรองเชิงเวลา" },
