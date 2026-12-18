@@ -290,6 +290,9 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   ([view/trim.c](view/trim.c)): nothing reads or writes the PLL, and the pacer sets the panel's timing alone, with this
   fork's own corrections (a late first start done again, a re-set from the measured drift of the lead). What follows is
   upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
+- **Tangzlol-FPV Mod 0.3.4-nohb is a test build, for RAM only: the headband's antennas are not used.** It is
+  0.3.4-holdclock (below) built also with `TZ_NO_HEADBAND=1` ([view/view.c](view/view.c)): the radio is always told to keep
+  both switches on the fold-out antennas, as in 0.3.3, so it takes no looks at the headband's.
 - **Tangzlol-FPV Mod 0.3.4-holdclock is a test build, for RAM only:** 0.3.4-hold (below) built also with
   `TZ_CLOCK_FOLLOW=1`, so the panel's clock follows the camera as in upstream (the bullet after the next). It has not been
   tried on the goggles yet.

@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.4-holdclock",
+  "version": "0.3.4-nohb",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -79,7 +79,8 @@
           "-O3",
           "-DCVBS_OUT_YUV",
           "-DTZ_HOLD_NOISY_LINES=1",
-          "-DTZ_CLOCK_FOLLOW=1"
+          "-DTZ_CLOCK_FOLLOW=1",
+          "-DTZ_NO_HEADBAND=1"
         ]
       }
     },

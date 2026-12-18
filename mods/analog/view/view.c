@@ -579,6 +579,11 @@ static void clean(const radio_frame_t *r) {
 /* A field has ended: the radio hears where line 0 of the new one was, for its looks at the headband's antennas.
  * `end`: the stream position after the last sample the decoder has */
 #define LOST_AFTER 60                   /* fields without a picture: nothing to spoil */
+/* Tangzlol-FPV Mod: a test build made with -DTZ_NO_HEADBAND=1 keeps both switches on the fold-out antennas, as in
+ * Tangzlol-FPV Mod 0.3.3: the radio is always told HB_HOME, so it takes no looks at the headband's antennas */
+#ifndef TZ_NO_HEADBAND
+#define TZ_NO_HEADBAND 0
+#endif
 static void fields_tell(const block_t *b, uint32_t end) {
     if (g_file) return;
     static int unknown;                 /* fields in a row */
@@ -589,6 +594,7 @@ static void fields_tell(const block_t *b, uint32_t end) {
     else if (!D.flywheel) len16 = HB_HOME;
     else if (g_bad >= LOST_AFTER) { len16 = HB_FREE; unknown = 0; }
     else if (++unknown >= LOST_AFTER) len16 = HB_HOME;     /* a picture, but the flywheel does not lock onto it */
+    if (TZ_NO_HEADBAND) len16 = HB_HOME;
     radio_fields(b->run, end - (uint32_t)ago, len16);
 }
 
