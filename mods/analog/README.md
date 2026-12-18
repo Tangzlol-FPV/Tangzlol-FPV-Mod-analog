@@ -292,7 +292,8 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   upstream's clock follow, for a build with `TZ_CLOCK_FOLLOW=1`; it has not been tried on the goggles in this fork.
 - **Tangzlol-FPV Mod 0.3.4-hold is a test build, for RAM only: noisy lines are held again.** It is 0.3.4 built with
   `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in 0.3.3,
-  and Hold lost lines shows the frame before's in its place, also where the line's blanking is clean. A bright sky from a
+  and [view/picture.c](view/picture.c) shows the line from the frame before in its place for up to two frames, also where the
+  line's blanking is clean (Hold lost lines adds the lines lost from end to end). A bright sky from a
   transmitter that deviates far may then show strips a frame old again (why upstream changed it).
 - **The panel's clock gets its rate back.** While a picture is shown, the fraction of the PLL behind the panel's pixel clock
   is written directly, by at most 100 millionths: the kernel has no call for it and never changes it after boot. The DSI
