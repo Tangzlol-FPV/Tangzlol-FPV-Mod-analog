@@ -13,8 +13,8 @@ nothing. Tested with one NTSC transmitter, on the bench and in flight. What was 
 
 ## Using it
 
-1. Middle button > **Status** > **Switch** > **ANALOG**. The first time it searches all channels (about 13 s with the
-   radio's start) and shows the list, strongest first; later it goes straight to the remembered channel.
+1. Middle button > **Status** > **Switch** > **ANALOG**. If a channel is remembered it tunes straight to it; the first time
+   it opens the channel matrix without a search, where you pick a channel or press **Search**.
 2. Another channel, or a new search: **More > tinkerglass > Mods > Analog FPV > Band and channel** (the page's first row).
    The left rail switches between **Matrix** (default: 5x8 Band × Channel grid starting on your last channel, with a top
    **last** quick-tune bar and a **Main 5 / More 5** band pager), **Detected** (hits from the last scan, strongest first),

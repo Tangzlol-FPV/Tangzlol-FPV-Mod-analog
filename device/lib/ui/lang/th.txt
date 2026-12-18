@@ -636,6 +636,9 @@ Common bands (R F E B A) or all tunable channels
 Continuous frequency sweep
 กวาดความถี่|ต่อเนื่อง
 
+highlights cleanest
+เน้นช่อง|ที่สะอาดสุด
+
 DETECTED CHANNELS
 ช่องที่พบ
 

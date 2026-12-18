@@ -193,7 +193,7 @@ int main(void) {
     const result_t never = fly(4000, 18e-6, 18e-6, NTSC, 500, 120);
     CHECK(!pace_again(600, 1, 0, 0) && pace_again(1800, 1, 0, 0) && !pace_again(1800, 2, 0, 0) && pace_again(5000, 2, 0, 0) && pace_again(-7600, 3, 0, 0), "which starts are done again");
     CHECK(!pace_again(500, 1, 0, 1) && pace_again(700, 1, 0, 1) && !pace_again(1800, 2, 0, 1) && pace_again(5000, 2, 0, 1), "which first starts are done again");
-    CHECK(!pace_again(1800, 1, 1, 0) && !pace_again(2400, 1, 1, 0) && pace_again(5000, 1, 1, 0) && pace_again(-600, 1, 1, 0), "which starts are done again with a clock that follows");
+    CHECK(!pace_again(1800, 1, 1, 0) && !pace_again(2400, 1, 1, 0) && pace_again(5000, 1, 1, 0) && pace_again(-600, 1, 1, 0) && !pace_again(700, 1, 1, 1) && !pace_again(2400, 1, 1, 1), "which starts are done again with a clock that follows");
     CHECK(pace_same(7870 - 7771, 100, 16683) && pace_same(8670 + 8112, 100, 16683) && !pace_same(7870 + 600, 100, 16683) && !pace_same(100 + 8500, 100, 16683), "which starts were fast");
     CHECK(never.sets == PACE_SETS && never.off, "set %d times, off %d", never.sets, never.off);
     g_miss = 0;

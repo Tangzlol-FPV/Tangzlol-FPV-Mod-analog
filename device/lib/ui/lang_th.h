@@ -220,6 +220,7 @@ static const lang_pair LANG_TH[] = {
     { "active", "ที่ทำงานอยู่" },
     { "all", "ทั้งหมด" },
     { "edited", "แก้แล้ว" },
+    { "highlights cleanest", "เน้นช่อง​ที่สะอาดสุด" },
     { "last", "ล่าสุด" },
     { "live", "มีผลทันที" },
     { "no video", "ไม่มีภาพ" },

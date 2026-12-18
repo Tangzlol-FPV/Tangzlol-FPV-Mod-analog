@@ -366,7 +366,7 @@ static void draw_matrix_content(tg_ui *ui, const conf_t *c, const scan_t *sc, co
     tg_ui_outline(ui, PX, ay, w1, ah, 14, top0_sel ? 2 : 1, top0_sel ? C_ACCENT : C_LINE);
     if (top0_sel) tg_ui_rect(ui, PX + 2, ay + 10, 4, ah - 20, 2, C_ACCENT);
     if (has_last) {
-        const char *chip_txt = c->mode ? "live" : "last";
+        const char *chip_txt = c->mode ? "Live" : "last";   /* Tangzlol-FPV Mod: "live" is a setting's chip in Thai */
         tg_ui_rect(ui, PX + 16, ay + 16, 62, 30, 8, C_ACCENT);
         int cw0 = tg_ui_text_width(ui, TG_FONT_SMALL, chip_txt);
         tg_ui_text(ui, TG_FONT_SMALL, PX + 16 + (62 - cw0) / 2, ay + 13, chip_txt, C_ACCENT_INK);
