@@ -297,8 +297,8 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   four rows; only the preset's antennas are lit and have bars (H2/H3 with the headband's). The signal level (HUD,
   `analog.status`, `radio.log`) and the HUD's bars still come from the strongest of all four receivers, and the gain is one
   for all four: an antenna left out that is much stronger raises the level shown and can lower the gain of the preset's.
-  So compare presets by the picture (lines on time, noise, sync), not by the level. On the live site the new choices and
-  their help are in English (their Thai is in core and the site, not in the mod). None of them has been flown or tried on the goggles: which reaches further or covers more
+  So compare presets by the picture (lines on time, noise, sync), not by the level. On the live site and on goggles with an
+  older core the new choices and their help are in English (their Thai is in core and the site, not in the mod). None of them has been flown or tried on the goggles: which reaches further or covers more
   directions is not known, and the names say only which antennas are used. Simulated (test/mrc4_test.c): two of four
   equal antennas gain about 3 dB over one, as `Two combined` does.
 - **Tangzlol-FPV Mod 0.3.5 is built with three flags of this fork** (`mod.json`), after RAM test flights of 0.3.4 and

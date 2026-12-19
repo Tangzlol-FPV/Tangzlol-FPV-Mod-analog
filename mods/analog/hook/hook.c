@@ -652,7 +652,6 @@ COLD static void hb_reset(void)
     g_hb.fixed = 0u;
 }
 
-#ifndef HOOK_RAW_TEST
 /* Tangzlol-FPV Mod: a stream of all four antennas that the goggles combine (IQP_FMT_IQ8X4, not CP) keeps both switches where
  * IQP_F_HEADBAND says, for an antenna preset of the viewer. Only while the search is held: else the L1 core sets them for its
  * own windows. Called every round of the stream loop; hb_switch writes only on a change */
@@ -661,7 +660,6 @@ static void hb_fixed(void)
     if (!g_hb.fixed || REG32(L1C_SEARCH_BR) != L1C_SEARCH_HOLD) return;
     for (uint32_t s = 0; s < HB_SIDES; s++) hb_switch(s, g_hb.fixed - 1u);
 }
-#endif
 
 COLD static void pk_ring_stop(uint32_t base)
 {
