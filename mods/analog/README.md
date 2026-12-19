@@ -63,7 +63,7 @@ In More > tinkerglass > Mods > Analog FPV (or `tg config analog key=value`):
 | Setting | Default | What it does |
 |---|---|---|
 | `bandwidth` | 20 MHz | 20 MHz has less grain and stronger colour on a weak link; 10 MHz leaves the radio more spare time. The picture starts again within a second when it changes. |
-| `antennas` | All four | All four antennas combined on the goggles, the best two, or the best one alone. The picture starts again within a second when it changes. |
+| `antennas` | All four | All four antennas combined on the goggles, the best two, or the best one alone. Tangzlol-FPV Mod 0.3.6-1.native adds test presets of fixed antennas (see below). The picture starts again within a second when it changes. |
 | `picture_shape` | 4:3 | `16:9` fills the whole panel (1920x1080), for a camera that sends 16:9: in an analog signal it looks squeezed in 4:3 (1440x1080). `Native 2x` centres 1280x960 with doubled pixels across and exact 2x NTSC height (4:3 on PAL), keeping the OSD crisp. The signal does not say which it is. The picture starts again a second or two after it changes. |
 | `click_filter` | Phase impulses | White and black dots of a weak signal. `Single samples`: a sample of frequency far outside both neighbours is replaced by their mean. `Phase impulses`: a sample of phase thrown off and back goes midway (about 2.5 dB better on recordings, see [FM-CLICKS.md](FM-CLICKS.md)). `Off`. A `1` or `0` saved before these choices counts as the default. Applies at once. |
 | `channel_filter` | on | All four antennas: a 6 MHz low-pass on the combined signal before its phase is taken. Applies at once. |
@@ -286,6 +286,17 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
+- **Tangzlol-FPV Mod 0.3.6-1.native is a test build for a few co-developers: antenna presets.** It is 0.3.5 (next
+  bullet, the same three flags) with four more `antennas` choices, named after the antennas they use: `Fold-outs L+R` (the
+  left and right receivers on their fold-out antennas), `Middle pair` (the crossed pair in the middle), `Headband L+R` (the
+  left and right receivers switched to the headband's) and `Middle + headband` (all four receivers, the left and right on
+  the headband's). Each streams all four receivers and the goggles combine them ([view/mrc4.c](view/mrc4.c), `use`: the
+  others weigh nothing), without CP offload, which combines all four and whose looks move the switches. With the new
+  stream flag `IQP_F_HEADBAND` the hook keeps both switches on the headband's while the search is held
+  ([hook/hook.c](hook/hook.c), `hb_fixed`); a four-antenna stream without it keeps them on the fold-outs. The HUD shows
+  only the preset's antennas. None of them has been flown or tried on the goggles: which reaches further or covers more
+  directions is not known, and the names say only which antennas are used. Simulated (test/mrc4_test.c): two of four
+  equal antennas gain about 3 dB over one, as `Two combined` does.
 - **Tangzlol-FPV Mod 0.3.5 is built with three flags of this fork** (`mod.json`), after RAM test flights of 0.3.4 and
   its test builds on 2026-12-18:
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).

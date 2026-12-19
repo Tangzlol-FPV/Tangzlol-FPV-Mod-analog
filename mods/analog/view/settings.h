@@ -8,10 +8,27 @@
 
 enum { PIC_SHAPE_43 = 0, PIC_SHAPE_169 = 1, PIC_SHAPE_2X = 2 };
 
+/* Tangzlol-FPV Mod: antenna presets, named after the antennas they use. All four receivers stream and the goggles combine
+ * (IQP_F_FOUR without CP offload); a preset weighs only its own (mrc4_t's use) and says where the two switches stay
+ * (IQP_F_HEADBAND). Receivers: A0 and A1 the crossed pair in the middle, A2 left and A3 right, each with a switch between a
+ * fold-out antenna and one in the headband (headband.h) */
+enum {
+    ANT_PRESET_NONE = 0,        /* combine says it */
+    ANT_PRESET_FOLDOUTS,        /* the two fold-outs, left and right (A2, A3 on the fold-outs) */
+    ANT_PRESET_MIDDLE,          /* the crossed pair in the middle (A0, A1) */
+    ANT_PRESET_HEADBAND,        /* the two in the headband, left and right (A2, A3 on the headband) */
+    ANT_PRESET_MIDDLE_HEADBAND, /* the crossed pair and the two in the headband (all four, A2, A3 on the headband) */
+    ANT_PRESETS
+};
+/* the label in mod.json, the receivers combined (bit a: Aa), whether the switches are on the headband */
+typedef struct { const char *label; unsigned use; int headband; } ant_preset_t;
+extern const ant_preset_t ANT_PRESET[ANT_PRESETS];
+
 typedef struct {
     int wide;           /* bandwidth: 20 MHz instead of 10 */
     int shape;          /* picture_shape: PIC_SHAPE_43 (1440x1080), PIC_SHAPE_169 (1920x1080), PIC_SHAPE_2X (1280x960) */
     int combine;        /* antennas: 0 the best one, 1 the best two combined, 2 all four combined */
+    int preset;         /* antennas: ANT_PRESET_* (then combine is 2, without CP offload); ANT_PRESET_NONE: combine */
     int click_filter;   /* fm_cvbs_demod's CVBS_CLICK_*: off, single samples (despike), phase impulses */
     int channel_filter; /* four antennas: a low-pass on the combined I/Q before its phase (iqlp.h) */
     int steady_black;   /* each line takes the smoothed blanking level (fm_cvbs_demod's steady_black) */

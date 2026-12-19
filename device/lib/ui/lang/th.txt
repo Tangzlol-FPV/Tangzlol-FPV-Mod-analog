@@ -397,6 +397,18 @@ Two combined
 All four
 รวมทั้งสี่ต้น
 
+Fold-outs L+R
+เสาพับ ซ้าย+ขวา
+
+Middle pair
+เสาไขว้คู่กลาง
+
+Headband L+R
+เสาสายคาดหัว ซ้าย+ขวา
+
+Middle + headband
+คู่กลาง + สายคาดหัว
+
 Picture shape
 สัดส่วนภาพ
 

@@ -482,6 +482,8 @@ static void block_done(block_t *b, uint64_t t_us) {
 /* The four antennas' bias in quarters: -0.47 per part from the dump's >> 4, -0.72 at 20 MHz with the hook's averaging
  * of two records (both round down; measured on recordings 2026-12-10) */
 static int g_mrc4_dc;
+static int g_mrc4_use;                  /* Tangzlol-FPV Mod: the antenna preset's receivers (mrc4_t's use), 0: all */
+static int g_preset_hb;                 /* Tangzlol-FPV Mod: the preset keeps both switches on the headband (IQP_F_HEADBAND) */
 static int g_lowpass;                   /* settings' channel_filter, atomic: read by the cleaner */
 
 static int g_gain, g_auto = 1;
@@ -543,6 +545,7 @@ static void clean(const radio_frame_t *r) {
         static iqlp_t lp; static int lp_on;
         if (!built) { iqp_build_phase_lut(lut); built = 1; }
         m.dc = __atomic_load_n(&g_mrc4_dc, __ATOMIC_RELAXED);
+        m.use = __atomic_load_n(&g_mrc4_use, __ATOMIC_RELAXED);
         const int lp_want = __atomic_load_n(&g_lowpass, __ATOMIC_RELAXED);
         if (lp_want != lp_on || b->lost) { iqlp_reset(&lp); lp_on = lp_want; }   /* no history across a gap */
         if (lp_on && b->n <= IQLP_MAX) {
@@ -784,6 +787,12 @@ static void hud_sample(hud_in_t *in) {
     in->sync = hud_lines(&lines, __atomic_load_n(&g_kept, __ATOMIC_RELAXED));
     in->signal_db = w ? signal_db((int)(w & 0xffffu), (int)(w >> 16 & 255u) - 128) : 0;
     in->four = in->ants == 0x0fu;                   /* IQ8X4 carries all four */
+    /* Tangzlol-FPV Mod: an antenna preset: only its receivers count as in use, and the headband's where it keeps them */
+    const int use = __atomic_load_n(&g_mrc4_use, __ATOMIC_RELAXED);
+    if (in->four && use) {
+        in->ants = (unsigned)use & 15u;
+        in->headband = __atomic_load_n(&g_preset_hb, __ATOMIC_RELAXED) ? 3u : 0u;
+    }
     in->channel = g_name;
     in->bars_beside = g_width < TG_SCREEN_W;         /* black bars beside a 4:3 picture */
 }
@@ -1101,17 +1110,26 @@ int main(int argc, char **argv) {
     if (pthread_create(&th, NULL, scaler, NULL) != 0) goto out;
     scaling = 1;
     if (later_start() < 0) goto out;
+    /* Tangzlol-FPV Mod: an antenna preset streams all four receivers for the goggles to combine (no CP offload: the CP
+     * combines all four and its looks move the switches), weighs only its own and keeps the switches where it says */
+    const int preset = !fixed_flags && antennas == RADIO_ALL && set.preset > ANT_PRESET_NONE && set.preset < ANT_PRESETS ? set.preset : ANT_PRESET_NONE;
     if (!fixed_flags) {
         flags = (set.wide ? RADIO_FLAGS_20 : RADIO_FLAGS)
               | (set.combine == 2 ? IQP_F_FOUR : set.combine ? IQP_F_COMBINE : 0u)
-              | (set.combine == 2 && set.cp_offload ? IQP_F_CP_OFFLOAD : 0u)
+              | (set.combine == 2 && set.cp_offload && !preset ? IQP_F_CP_OFFLOAD : 0u)
+              | (preset && ANT_PRESET[preset].headband ? IQP_F_HEADBAND : 0u)
               | (fast ? IQP_F_FAST_GAIN : 0u);
     }
+    __atomic_store_n(&g_mrc4_use, preset ? (int)ANT_PRESET[preset].use : 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&g_preset_hb, preset ? ANT_PRESET[preset].headband : 0, __ATOMIC_RELAXED);
     __atomic_store_n(&g_mrc4_dc, (flags & IQP_F_BW(15)) == IQP_F_BW(5) ? 3 : 2, __ATOMIC_RELAXED);
     g_flags = flags;
     if (!file && g_status) hud_start(hud_sample, TG_PATH_CONFIG "/" SETTINGS_FILE);   /* before first_in_line: not real-time */
     if (!file && g_status) flight_log("picture starts: %s, %d MHz, %s MHz wide, gain %d, %s", g_name, mhz, (flags & IQP_F_BW(15)) == IQP_F_BW(5) ? "20" : "10", g_gain, shape_name(set.shape));
-    if (!file && g_status && (flags & (IQP_F_COMBINE | IQP_F_FOUR)))
+    if (!file && g_status && preset)
+        flight_log("antennas: preset %s (receivers 0x%x combined on the goggles, switches on the %s)", ANT_PRESET[preset].label,
+                   ANT_PRESET[preset].use, ANT_PRESET[preset].headband ? "headband" : "fold-outs");
+    else if (!file && g_status && (flags & (IQP_F_COMBINE | IQP_F_FOUR)))
         flight_log("antennas: %s combined%s", (flags & IQP_F_FOUR) ? "all four" : "the best two",
                    (flags & IQP_F_CP_OFFLOAD) ? " (CP offload)" : "");
     /* before the stream starts: opening a file can take a while, and the radio's ring is short */
@@ -1160,7 +1178,7 @@ int main(int argc, char **argv) {
         if (g_status && t - last >= (g_fields < 60 ? 250000 : 1000000)) {
             status(mhz); clock_keep(); last = t;
             /* the filters change at once; another bandwidth, antennas, shape or offload start again, which the service does */
-            const int wide = set.wide, combine = set.combine, shape = set.shape, cp_off = set.cp_offload;
+            const int wide = set.wide, combine = set.combine, shape = set.shape, cp_off = set.cp_offload, was_preset = set.preset;
             if (__atomic_load_n(&g_set_read, __ATOMIC_ACQUIRE)) {
                 set = g_set_next;
                 __atomic_store_n(&g_set_read, 0, __ATOMIC_RELEASE);
@@ -1170,7 +1188,8 @@ int main(int argc, char **argv) {
             if (!file && !fixed_flags && set.wide != wide) { flight_log("bandwidth set to %s MHz: the picture starts again", set.wide ? "20" : "10"); rc = VIEW_RESTART; break; }
             if (!file && set.shape != shape) { flight_log("picture shape set to %s: the picture starts again", shape_name(set.shape)); rc = VIEW_RESTART; break; }
             if (!file && !fixed_flags && set.combine != combine) { flight_log("antennas: %s, the picture starts again", set.combine == 2 ? "all four combined" : set.combine ? "two combined" : "the best one"); rc = VIEW_RESTART; break; }
-            if (!file && !fixed_flags && set.combine == 2 && set.cp_offload != cp_off) { flight_log("CP offload %s: the picture starts again", set.cp_offload ? "on" : "off"); rc = VIEW_RESTART; break; }
+            if (!file && !fixed_flags && set.preset != was_preset) { flight_log("antennas: %s, the picture starts again", set.preset ? ANT_PRESET[set.preset].label : "no preset"); rc = VIEW_RESTART; break; }
+            if (!file && !fixed_flags && set.combine == 2 && !set.preset && set.cp_offload != cp_off) { flight_log("CP offload %s: the picture starts again", set.cp_offload ? "on" : "off"); rc = VIEW_RESTART; break; }
         }
         if (g_status) flight_report(mhz, t, start);
         rec_end(0);

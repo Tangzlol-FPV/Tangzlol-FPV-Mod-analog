@@ -100,6 +100,9 @@ struct iqp_frame_hdr {
 #define IQP_F_FAST_GAIN 0x100000u /* with IQP_F_HOLD: the hook follows the level itself (fastgain.h). Each frame's `shift`
                                      is then its samples' gain in dB + IQP_GAIN_ZERO, or 0 while the hook leaves the gain alone */
 #define IQP_F_CP_OFFLOAD 0x200000u /* with IQP_F_FOUR: run 4-antenna MRC on Sparrow2 CP core and send IQP_FMT_IQ8_MRC4 (4x less USB) */
+#define IQP_F_HEADBAND  0x400000u /* Tangzlol-FPV Mod: with IQP_F_FOUR and without IQP_F_CP_OFFLOAD: both switches on the
+                                     headband's antennas for the whole stream (receivers A2 and A3 hear them), no looks.
+                                     Without it such a stream keeps them on the fold-outs (headband.h) */
 #define IQP_GAIN_ZERO   100
 #define IQP_GAIN_LEAST  16        /* below: a packing shift, from a hook of before this flag that is still in the radio.
                                      The lowest gain is about 34 */

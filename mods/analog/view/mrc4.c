@@ -98,6 +98,8 @@ static void weights(mrc4_t *m, const int8_t *s, int n, int8_t W[8], int16_t b[2]
         else for (int a = 0; a < 4; a++) {
             m->p[a] += SUM_K * (p[a] - m->p[a]); m->cr[a] += SUM_K * (cr[a] - m->cr[a]); m->ci[a] += SUM_K * (ci[a] - m->ci[a]);
         }
+        /* Tangzlol-FPV Mod: an antenna preset leaves the others out: no power, no weight, never the reference */
+        if (m->use & 15) for (int a = 0; a < 4; a++) if (!(m->use >> a & 1)) m->p[a] = m->cr[a] = m->ci[a] = 0.0f;
         int best = 0;
         for (int a = 1; a < 4; a++) if (m->p[a] > m->p[best]) best = a;
         if (m->p[best] <= REF_UP * m->p[r]) break;

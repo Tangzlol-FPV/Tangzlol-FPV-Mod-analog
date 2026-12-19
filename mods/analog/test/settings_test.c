@@ -76,10 +76,24 @@ int main(void) {
     CHECK(s.combine == 2);
     s = from("antennas=Best one\n");
     CHECK(s.combine == 0);
+    /* Tangzlol-FPV Mod: antenna presets, by their whole label; a plain choice after one takes it back */
+    CHECK(s.preset == ANT_PRESET_NONE);
+    s = from("antennas=Fold-outs L+R\n");
+    CHECK(s.combine == 2 && s.preset == ANT_PRESET_FOLDOUTS && ANT_PRESET[s.preset].use == 0x0cu && !ANT_PRESET[s.preset].headband);
+    s = from("antennas=Middle pair\n");
+    CHECK(s.combine == 2 && s.preset == ANT_PRESET_MIDDLE && ANT_PRESET[s.preset].use == 0x03u && !ANT_PRESET[s.preset].headband);
+    s = from("antennas=Headband L+R\n");
+    CHECK(s.combine == 2 && s.preset == ANT_PRESET_HEADBAND && ANT_PRESET[s.preset].use == 0x0cu && ANT_PRESET[s.preset].headband);
+    s = from("antennas=Middle + headband\n");
+    CHECK(s.combine == 2 && s.preset == ANT_PRESET_MIDDLE_HEADBAND && ANT_PRESET[s.preset].use == 0x0fu && ANT_PRESET[s.preset].headband);
+    s = from("antennas=Middle pair\nantennas=Two combined\n");
+    CHECK(s.combine == 1 && s.preset == ANT_PRESET_NONE);
+    s = from("antennas=Headband\n");
+    CHECK(s.combine == 2 && s.preset == ANT_PRESET_NONE);
     s = from("bandwidth=10 MHz\nclick_filter=Single samples\n");
     CHECK(s.wide == 0 && s.click_filter == 1 && s.temporal == 1);
     s = from("bandwidth=\nantennas=x\nclick_filter=x\n");
-    CHECK(s.wide == 1 && s.combine == 2 && s.click_filter == CVBS_CLICK_IMPULSES);
+    CHECK(s.wide == 1 && s.combine == 2 && s.preset == ANT_PRESET_NONE && s.click_filter == CVBS_CLICK_IMPULSES);
 
     /* the old 0/1 are not among click_filter's choices: the default, as Settings shows it */
     s = from("click_filter=0\n");

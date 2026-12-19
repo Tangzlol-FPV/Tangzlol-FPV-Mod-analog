@@ -19,6 +19,13 @@ static int choice(const char *v, const char *const *labels, int dflt) {
     for (int i = 0; labels[i]; i++) if (!strcmp(v, labels[i])) return i;
     return dflt;
 }
+const ant_preset_t ANT_PRESET[ANT_PRESETS] = {
+    [ANT_PRESET_NONE]            = { NULL, 0x0fu, 0 },
+    [ANT_PRESET_FOLDOUTS]        = { "Fold-outs L+R", 0x0cu, 0 },
+    [ANT_PRESET_MIDDLE]          = { "Middle pair", 0x03u, 0 },
+    [ANT_PRESET_HEADBAND]        = { "Headband L+R", 0x0cu, 1 },
+    [ANT_PRESET_MIDDLE_HEADBAND] = { "Middle + headband", 0x0fu, 1 },
+};
 static const char *const HUD_SIDE[] = { "Off", "Left", "Right", "Center", NULL };
 static const char *const HUD_VPOS[] = { "Bottom", "Middle", "Top", NULL };
 static const char *const HUD_SIZE[] = { "Small", "Medium", "Large", "Extra large", NULL };
@@ -26,6 +33,7 @@ static const char *const HUD_SIZE[] = { "Small", "Medium", "Large", "Extra large
 void settings_read(const char *path, analog_settings_t *s) {
     s->wide = 1;
     s->combine = 2;
+    s->preset = ANT_PRESET_NONE;
     s->shape = PIC_SHAPE_43;
     s->click_filter = 2;
     s->temporal = 1;
@@ -46,8 +54,15 @@ void settings_read(const char *path, analog_settings_t *s) {
         if (!v) continue;
         *v++ = 0;
         if (!strcmp(line, "bandwidth")) s->wide = !strncmp(v, "20", 2) ? 1 : !strncmp(v, "10", 2) ? 0 : s->wide;
-        if (!strcmp(line, "antennas"))
-            s->combine = !strncmp(v, "All", 3) ? 2 : !strncmp(v, "Two", 3) ? 1 : !strncmp(v, "Best", 4) ? 0 : s->combine;
+        if (!strcmp(line, "antennas")) {
+            int k = ANT_PRESETS;
+            while (--k > ANT_PRESET_NONE && strcmp(v, ANT_PRESET[k].label)) { }
+            if (k > ANT_PRESET_NONE) { s->combine = 2; s->preset = k; }    /* Tangzlol-FPV Mod: a preset, by its whole label */
+            else {
+                const int c = !strncmp(v, "All", 3) ? 2 : !strncmp(v, "Two", 3) ? 1 : !strncmp(v, "Best", 4) ? 0 : -1;
+                if (c >= 0) { s->combine = c; s->preset = ANT_PRESET_NONE; }
+            }
+        }
         if (!strcmp(line, "picture_shape")) s->shape = !strcmp(v, "16:9") ? PIC_SHAPE_169 : !strcmp(v, "Native 2x") ? PIC_SHAPE_2X : !strcmp(v, "4:3") ? PIC_SHAPE_43 : s->shape;
         if (!strcmp(line, "click_filter")) s->click_filter = click_choice(v, 2);
         if (!strcmp(line, "channel_filter")) s->channel_filter = on(v, 1);

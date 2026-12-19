@@ -18,6 +18,8 @@ static double gauss(void) { double u = (rand() + 1.0) / (RAND_MAX + 2.0), v = (r
 static int16_t sat16(double v) { long a = lrint(v); return (int16_t)(a > 32767 ? 32767 : a < -32768 ? -32768 : a); }
 static int8_t q8(int16_t v) { int a = v >> 4; return (int8_t)(a > 127 ? 127 : a < -128 ? -128 : a); }
 static uint32_t g_sum;          /* of every combined phase byte: the same on any build, NEON or not */
+static int g_use;               /* Tangzlol-FPV Mod: mrc4_t's use for the next run (an antenna preset), 0: all four */
+static mrc4_t g_last;           /* the combiner after the last run */
 static double snr(const int *got, const double *want, int n)
 {
     double sg = 0, se = 0;
@@ -46,7 +48,7 @@ static void run(double cnr, const double lv[4], double *one, double *four)
         }
     }
     for (int n = 1; n < N; n++) want[n] = (ph_at[n] - ph_at[n - 1]) * 256 / (2 * M_PI);
-    int prev = 0; mrc4_t m; mrc4_reset(&m);
+    int prev = 0; mrc4_t m; mrc4_reset(&m); m.use = g_use;
     for (int f0 = 0; f0 + FR <= N; f0 += FR) {
         uint32_t pk = 0;
         for (int k = 0; k < FR; k += 16) IQP_PEAK_UPDATE(pk, ((uint32_t)(uint16_t)X[f0 + k][0]) | ((uint32_t)(uint16_t)X[f0 + k][1] << 16));
@@ -63,6 +65,7 @@ static void run(double cnr, const double lv[4], double *one, double *four)
         for (int k = 0; k < FR; k++) g_sum = g_sum * 31u + out[k];
         for (int k = 0; k < FR; k++) { g4[f0 + k] = (int8_t)(uint8_t)(out[k] - prev); prev = out[k]; }
     }
+    g_last = m;
     const int n = N / FR * FR;
     *one = snr(g1 + FR, want + FR, n - FR); *four = snr(g4 + FR, want + FR, n - FR);
 }
@@ -80,6 +83,22 @@ int main(void)
         run(T[i].cnr, T[i].lv, &a, &b);
         printf("%-16s %4.0f      %6.1f       %6.1f     %+5.1f\n", T[i].name, T[i].cnr, a, b, b - a);
         if (b - a < T[i].min) fails++;
+    }
+    /* Tangzlol-FPV Mod: antenna presets combine only their own (mrc4_t's use): two of four equal ones gain about 3 dB, not
+     * 6, and the others have no power and are never the reference, so they weigh nothing */
+    static const struct { const char *name; int use; double lv[4]; double lo, hi; } P[] = {
+        { "use 0x03 of 4 =", 0x03, { 0, 0, 0, 0 }, 2.0, 4.5 }, { "use 0x0c of 4 =", 0x0c, { 0, 0, 0, 0 }, 2.0, 4.5 },
+        { "use 0x0c, 0 +6", 0x0c, { 0, 6, 0, 0 }, 2.0, 4.5 },
+    };
+    for (unsigned i = 0; i < sizeof P / sizeof P[0]; i++) {
+        const uint32_t keep = g_sum;
+        g_use = P[i].use;
+        run(14, P[i].lv, &a, &b);
+        g_use = 0; g_sum = keep;                    /* the checksum stays that of the runs above */
+        int off = 0;
+        for (int k = 0; k < 4; k++) if (!(P[i].use >> k & 1) && (g_last.p[k] != 0 || g_last.ref == k)) off++;
+        printf("%-16s %4.0f      %6.1f       %6.1f     %+5.1f%s\n", P[i].name, 14.0, a, b, b - a, off ? "  (an antenna left out has weight)" : "");
+        if (b - a < P[i].lo || b - a > P[i].hi || off) fails++;
     }
     printf("checksum %08x\n", g_sum);
     printf(fails ? "FAILED %d\n" : "mrc4: ok\n", fails);

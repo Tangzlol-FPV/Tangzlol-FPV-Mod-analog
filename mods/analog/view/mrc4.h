@@ -11,6 +11,7 @@ typedef struct {
     float cr[4], ci[4], p[4];   /* sums, smoothed over frames */
     int have, ref;
     int dc;                     /* the samples' bias, -dc/4 in I and Q (the dump's >> 4, and at 20 MHz the averaging, round down) */
+    int use;                    /* Tangzlol-FPV Mod: the antennas combined, bit a for antenna a (0: all four); the others weigh 0 */
 } mrc4_t;
 
 void mrc4_reset(mrc4_t *m);

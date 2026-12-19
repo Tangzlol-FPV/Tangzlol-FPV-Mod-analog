@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.5",
+  "version": "0.3.6-1.native",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -108,10 +108,14 @@
       "options": [
         "Best one",
         "Two combined",
-        "All four"
+        "All four",
+        "Fold-outs L+R",
+        "Middle pair",
+        "Headband L+R",
+        "Middle + headband"
       ],
       "live": true,
-      "help": "All four antennas combined on the goggles, the best two, or the best one alone. Simulated: about 6 dB less noise with four equal antennas (3 dB with two), nothing lost when some are weak. The picture starts again within a second."
+      "help": "All four antennas combined on the goggles, the best two, or the best one alone. Simulated: about 6 dB less noise with four equal antennas (3 dB with two), nothing lost when some are weak. Test presets combine fixed antennas on the goggles, without CP offload: the two fold-outs, the crossed pair in the middle, the two in the headband, or the middle pair with the headband's. Not flown yet: none of them is known to reach further or cover more directions. The picture starts again within a second."
     },
     "picture_shape": {
       "type": "enum",
