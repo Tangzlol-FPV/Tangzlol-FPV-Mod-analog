@@ -293,8 +293,12 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   the headband's). Each streams all four receivers and the goggles combine them ([view/mrc4.c](view/mrc4.c), `use`: the
   others weigh nothing), without CP offload, which combines all four and whose looks move the switches. With the new
   stream flag `IQP_F_HEADBAND` the hook keeps both switches on the headband's while the search is held
-  ([hook/hook.c](hook/hook.c), `hb_fixed`); a four-antenna stream without it keeps them on the fold-outs. The HUD shows
-  only the preset's antennas. None of them has been flown or tried on the goggles: which reaches further or covers more
+  ([hook/hook.c](hook/hook.c), `hb_fixed`); a four-antenna stream without it keeps them on the fold-outs. The HUD keeps all
+  four rows; only the preset's antennas are lit and have bars (H2/H3 with the headband's). The signal level (HUD,
+  `analog.status`, `radio.log`) and the HUD's bars still come from the strongest of all four receivers, and the gain is one
+  for all four: an antenna left out that is much stronger raises the level shown and can lower the gain of the preset's.
+  So compare presets by the picture (lines on time, noise, sync), not by the level. On the live site the new choices and
+  their help are in English (their Thai is in core and the site, not in the mod). None of them has been flown or tried on the goggles: which reaches further or covers more
   directions is not known, and the names say only which antennas are used. Simulated (test/mrc4_test.c): two of four
   equal antennas gain about 3 dB over one, as `Two combined` does.
 - **Tangzlol-FPV Mod 0.3.5 is built with three flags of this fork** (`mod.json`), after RAM test flights of 0.3.4 and

@@ -626,7 +626,7 @@ static struct {
     uint32_t stale;             /* requests that may still carry positions of the ring before this one */
     hb_marks_t m;
     uint32_t looked, used; int32_t gain;    /* for the next frame's report */
-    uint32_t fixed;             /* Tangzlol-FPV Mod: not while CP combines: 1 + where both switches stay (IQP_F_HEADBAND) */
+    uint32_t fixed;             /* Tangzlol-FPV Mod: in IQP_FMT_IQ8X4 streams (not combined on CP): 1 + where both switches stay (IQP_F_HEADBAND) */
 } g_hb;
 
 static uint32_t hb_pin(uint32_t side) { return (REG32(HB_PINS) >> side & 1u) ^ side; }     /* 1: the headband's */
@@ -652,7 +652,8 @@ COLD static void hb_reset(void)
     g_hb.fixed = 0u;
 }
 
-/* Tangzlol-FPV Mod: a stream of all four antennas that the goggles combine (IQP_F_FOUR without CP) keeps both switches where
+#ifndef HOOK_RAW_TEST
+/* Tangzlol-FPV Mod: a stream of all four antennas that the goggles combine (IQP_FMT_IQ8X4, not CP) keeps both switches where
  * IQP_F_HEADBAND says, for an antenna preset of the viewer. Only while the search is held: else the L1 core sets them for its
  * own windows. Called every round of the stream loop; hb_switch writes only on a change */
 static void hb_fixed(void)
@@ -660,6 +661,7 @@ static void hb_fixed(void)
     if (!g_hb.fixed || REG32(L1C_SEARCH_BR) != L1C_SEARCH_HOLD) return;
     for (uint32_t s = 0; s < HB_SIDES; s++) hb_switch(s, g_hb.fixed - 1u);
 }
+#endif
 
 COLD static void pk_ring_stop(uint32_t base)
 {

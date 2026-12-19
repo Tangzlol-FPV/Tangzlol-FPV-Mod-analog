@@ -88,7 +88,7 @@ int main(void)
      * 6, and the others have no power and are never the reference, so they weigh nothing */
     static const struct { const char *name; int use; double lv[4]; double lo, hi; } P[] = {
         { "use 0x03 of 4 =", 0x03, { 0, 0, 0, 0 }, 2.0, 4.5 }, { "use 0x0c of 4 =", 0x0c, { 0, 0, 0, 0 }, 2.0, 4.5 },
-        { "use 0x0c, 0 +6", 0x0c, { 0, 6, 0, 0 }, 2.0, 4.5 },
+        { "use 0x0c, 1 +6", 0x0c, { 0, 6, 0, 0 }, 2.0, 4.5 },
     };
     for (unsigned i = 0; i < sizeof P / sizeof P[0]; i++) {
         const uint32_t keep = g_sum;
