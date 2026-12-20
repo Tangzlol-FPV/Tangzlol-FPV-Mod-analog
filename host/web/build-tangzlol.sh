@@ -31,4 +31,5 @@ cp -r "$WEB/build/." "$OUT$BASE/en/"
 cat "$OUT$BASE/en/_redirects" >> "$OUT/_redirects"
 rm "$OUT$BASE/en/_headers" "$OUT$BASE/en/_redirects"   # /TinkerGlassModTangzlolFPV/* in _headers covers /en
 cmp "$OUT$BASE/bundle/tinkerglass.zip" "$OUT$BASE/en/bundle/tinkerglass.zip"
-echo "both editions in $OUT; deploy: (cd $WEB && wrangler deploy --config wrangler.tangzlol.jsonc)"
+echo "both editions in $OUT"
+[ -n "${TZ_OUT:-}" ] || echo "deploy: (cd $WEB && wrangler deploy --config wrangler.tangzlol.jsonc)"
