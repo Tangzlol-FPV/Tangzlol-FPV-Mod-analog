@@ -22,6 +22,7 @@ host/web/static/bundle/
 host/web/build/
 host/web/deploy/
 host/web/deploy-bundle.zip
+host/web/deploy-test/
 host/web/.svelte-kit/
 
 # python

@@ -13,7 +13,7 @@
   import { connection } from "#web/connection.svelte.ts";
   import { firmwareWarning } from "#web/firmware.ts";
   import { COLORS, DARK } from "#web/pwa.ts";
-  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_BASE, SITE_LANG, SITE_URL, SOURCE, VERSION } from "#web/site.ts";
+  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_BASE, SITE_LANG, SITE_URL, SOURCE, TEST_LABEL, TEST_MAIN_URL, TEST_SOURCE_URL, VERSION } from "#web/site.ts";
   import { updates } from "#web/update.svelte.ts";
   let { children } = $props();
 
@@ -45,6 +45,7 @@
   <!-- browser and installed-app title bar: the page background (app.css --bg; previews: --warn-soft) -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content={SOURCE === "preview" ? COLORS.warnSoft : COLORS.bg} />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content={SOURCE === "preview" ? DARK.warnSoft : DARK.bg} />
+  {#if TEST_LABEL}<meta name="robots" content="noindex, nofollow" />{/if}
 </svelte:head>
 
 <div class="banners">
@@ -54,6 +55,18 @@
       ไม่ใช่เว็บของ tinkerglass และไม่ได้รับการรับรองจาก tinkerglass หรือ DJI
     </div>
   </div>
+  {#if TEST_LABEL}
+    <div class="preview" role="alert" data-testid="test-build">
+      <div class="wrap">
+        <div class="pv-top"><Icon name="alert" size={18} /><span class="pv-head">
+          <strong>หน้าทดสอบ {TEST_LABEL} สำหรับผู้ร่วมพัฒนา: ยังไม่ได้ลองบนแว่นและยังไม่ได้บินทดสอบ</strong>
+        </span></div>
+        <span class="pv-body">ติดตั้งจากหน้านี้แล้ว mod บนแว่นจะเป็นรุ่นนี้แทนรุ่นปกติ
+          {#if TEST_MAIN_URL}จะกลับไปใช้รุ่นปกติ ให้ติดตั้งใหม่จาก <a href={TEST_MAIN_URL}>เว็บหลัก</a>{/if}
+          {#if TEST_SOURCE_URL}· <a href={TEST_SOURCE_URL}>ซอร์สของรุ่นนี้</a>{/if}</span>
+      </div>
+    </div>
+  {/if}
   {#if SOURCE === "preview"}
     <div class="preview" role="alert">
       <div class="wrap">
