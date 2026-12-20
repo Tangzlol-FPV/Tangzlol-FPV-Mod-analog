@@ -905,7 +905,7 @@ class App {
       if (r?.set) this.log(`goggles clock set to this computer's (was ${r.behind} s ${r.behind >= 0 ? "behind" : "ahead"})`);
       else if (r && !r.set && Math.abs(r.behind) > 30) this.log("goggles clock: could not be set");
       if (r?.kept === true) this.log("goggles clock: the time kept while off is set too");
-      else if (r?.kept === false) this.log(`goggles clock: the time kept while off could not be set (if analog is on, leave it first; ${DATE_STATUS} on the goggles says why)`);
+      else if (r?.kept === false) this.log(`goggles clock: the time kept while off could not be set: ${r.keepError ?? "no reason given"} (if analog is on, leave it first; also in ${DATE_STATUS} on the goggles)`);
     } catch (e) {
       this.log(`goggles clock not read: ${e instanceof Error ? e.message : e}`);
     }

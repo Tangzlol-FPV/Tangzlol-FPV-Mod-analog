@@ -11,7 +11,7 @@ function fake(theirs: string, code = 0, keep = "skipped\n") {
     async sh(cmd: string): Promise<ShellResult> {
       cmds.push(cmd);
       if (cmd === "date +%s") return { out: theirs, code };
-      if (cmd.includes("set-date")) return { out: keep, code: keep.includes("ok=0") ? 1 : 0 };
+      if (cmd.includes("set-date")) return { out: keep, code: keep.startsWith("usage") ? 2 : /ok=0|^set-date:/.test(keep) ? 1 : 0 };
       return { out: "", code: 0 };
     },
     async push() {},
@@ -62,7 +62,22 @@ test("a set clock goes into DJI's lasting clock too, with this computer's zone",
 
 test("a lasting clock that cannot be set is told apart", async () => {
   const { dev } = fake(String(NOW / 1000 - 3600), 0, "ok=0\nerror=the date service did not answer\n");
-  assert.deepEqual(await syncClock(dev, () => NOW, 420), { behind: 3600, set: true, kept: false });
+  assert.deepEqual(await syncClock(dev, () => NOW, 420), {
+    behind: 3600,
+    set: true,
+    kept: false,
+    keepError: "the date service did not answer",
+  });
+});
+
+test("an analog 0.3.7 that fails before its answer counts as not set", async () => {
+  const { dev } = fake(String(NOW / 1000 - 3600), 0, "set-date: not set: stopped while waiting for another set\n");
+  assert.deepEqual(await syncClock(dev, () => NOW, 420), {
+    behind: 3600,
+    set: true,
+    kept: false,
+    keepError: "set-date: not set: stopped while waiting for another set",
+  });
 });
 
 test("a clock in step whose lasting clock the analog mod lost is set there", async () => {

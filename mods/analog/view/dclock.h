@@ -4,11 +4,12 @@
  * The Goggles 3 have no RTC chip: dji_sys stores the time in the 2.4 GHz module ("TIME_SYNC: sync time to GFSK
  * success" in its log) and reads it back at boot ("recover utc from GFSK success"), as measured by Dmitrii
  * Galantsev for tinkerglass-mod-clock on fw 01.00.1600. gfsk_quiet() holds that module in reset while analog is
- * on, so the time it keeps is lost and every later boot starts at a wrong date. Once the module's agent runs
+ * on, so the time it keeps is (inferred, not yet measured) lost and every later boot starts at a wrong date. Once the module's agent runs
  * again, dclock_set() sends DJI's own set-date message (dji_sys's sys_event_set_date, 00/4a) with the system's
  * time, and dji_sys writes it to the module.
  *
- * The message part is ported from tinkerglass-mod-clock src/clock.c (AGPL-3.0-or-later, Dmitrii Galantsev,
+ * The message part is ported, with changes made for this fork in December 2026, from tinkerglass-mod-clock
+ * src/clock.c (AGPL-3.0-or-later, Dmitrii Galantsev,
  * https://github.com/dmitrii-galantsev/tinkerglass-mod-clock): the payload, the duss_shell route through the
  * agent's channel 0x0e03, the shared config put back and duss_shell's flock files removed. */
 #ifndef ANALOG_DCLOCK_H

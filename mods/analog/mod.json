@@ -20,7 +20,7 @@
   "capabilities": [
     "restarts the goggles' O4 radio with a small receive program in its RAM while analog is on, and with DJI's firmware afterwards",
     "switches off the goggles' 2.4 GHz link to DJI's remotes while analog is on",
-    "sets the goggles' date with DJI's own date message after analog, because the 2.4 GHz module, switched off for analog, is where DJI keeps the time while the goggles are off",
+    "sets the goggles' date with DJI's own date message after analog, because the 2.4 GHz module, switched off for analog, is (most likely) where DJI keeps the time while the goggles are off",
     "adds an ANALOG row to the stock Select Aircraft menu",
     "records what the goggles show with their own recorder while analog is on",
     "sets DJI's recorder to the camera's frame rate for each analog recording and gives it back after, and rewrites the frame times of its own analog recordings on the SD card in place",

@@ -28,18 +28,28 @@ export interface ClockResult {
   set: boolean;
   /** DJI's lasting clock (the one kept while the goggles are off) set too; absent when not tried */
   kept?: boolean;
+  /** why kept is false: the analog mod's error line */
+  keepError?: string;
 }
 
 /** The goggles' lasting clock to `now`, through the analog mod's program, when the shell clock was just set
  *  or the analog mod lost that clock. Undefined: not tried (no analog mod, nothing to do). */
-async function keepDate(dev: Device, now: () => number, offsetMin: number, force: boolean): Promise<boolean | undefined> {
+async function keepDate(
+  dev: Device,
+  now: () => number,
+  offsetMin: number,
+  force: boolean,
+): Promise<{ kept: boolean; keepError?: string } | undefined> {
   const when = force ? "true" : `[ -e ${DATE_PENDING} ]`;
   const r = await dev.sh(
     `if [ -x ${ANALOG_VIEW} ] && ${when}; then ${ANALOG_VIEW} set-date --epoch=${Math.round(now())} --offset=${offsetMin}; else echo skipped; fi`,
   );
-  // skipped, or an analog mod older than 0.3.7 (its usage, no ok= line): not tried
-  if (r.out.trim() === "skipped" || !/(^|\n)ok=[01](\n|$)/.test(r.out)) return undefined;
-  return r.code === 0 && /(^|\n)ok=1(\n|$)/.test(r.out);
+  const ok = /(^|\n)ok=([01])(\n|$)/.exec(r.out);
+  // skipped, or an analog mod older than 0.3.7 (its usage, exit 2, no ok= line): not tried
+  if (r.out.trim() === "skipped" || (!ok && r.code === 2)) return undefined;
+  if (r.code === 0 && ok?.[2] === "1") return { kept: true };
+  const why = /(^|\n)error=([^\n]*)/.exec(r.out)?.[2]?.trim();
+  return { kept: false, keepError: why || r.out.trim().split("\n").pop() || `exit ${r.code}` };
 }
 
 /** Set the goggles' clock to `now` when it is off by more than the slack. Null when the goggles'
@@ -55,14 +65,12 @@ export async function syncClock(
   if (r.code !== 0 || !Number.isFinite(theirs) || theirs <= 0 || !(ms > Date.UTC(2024, 0, 1))) return null;
   const behind = Math.round(ms / 1000 - theirs);
   if (Math.abs(behind) <= CLOCK_SLACK_S) {
-    const kept = await keepDate(dev, now, offsetMin, false);
-    return kept === undefined ? { behind, set: false } : { behind, set: false, kept };
+    return { behind, set: false, ...(await keepDate(dev, now, offsetMin, false)) };
   }
   const at = now();
   const s = await dev.sh(
     `TZ=UTC0 date ${setDateArg(at)} >/dev/null && { [ ! -d ${STATE_CLOCK.replace(/\/clock$/, "")} ] || echo ${Math.floor(at / 1000)} > ${STATE_CLOCK}; }`,
   );
   if (s.code !== 0) return { behind, set: false };
-  const kept = await keepDate(dev, now, offsetMin, true);
-  return kept === undefined ? { behind, set: true } : { behind, set: true, kept };
+  return { behind, set: true, ...(await keepDate(dev, now, offsetMin, true)) };
 }

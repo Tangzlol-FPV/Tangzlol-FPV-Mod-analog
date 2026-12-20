@@ -38,9 +38,13 @@ int __system_property_get(const char *name, char *value);
 #endif
 
 /* SIGTERM (tgd's stop_apps: SIGKILL 3 s later), SIGINT, SIGHUP and our own alarm: every wait ends, duss_shell is
- * killed, and the shared config is put back before we leave. */
+ * killed, and the shared config is put back before we leave. The CLI blocks them and lets them in only inside
+ * ppoll(), so one that comes between a look at g_stop and the wait is not missed (as tinkerglass-mod-clock does). */
 static volatile sig_atomic_t g_stop;
 static void on_stop(int sig) { g_stop = sig; }
+static sigset_t g_open, g_old;      /* g_open: the mask inside a wait; g_old: the mask before the CLI */
+static int g_masked;
+static const sigset_t *open_mask(void) { return g_masked ? &g_open : NULL; }
 
 static int fail(char *err, size_t n, const char *f, ...) __attribute__((format(printf, 3, 4)));
 static int fail(char *err, size_t n, const char *f, ...) {
@@ -69,7 +73,7 @@ static int sleep_ms(long long ms) {
         const long long left = end - mono_ms();
         if (left <= 0) break;
         struct timespec t = { left / 1000, left % 1000 * 1000000 };
-        nanosleep(&t, NULL);
+        ppoll(NULL, 0, &t, open_mask());
     }
     return g_stop ? -1 : 0;
 }
@@ -129,6 +133,11 @@ static int run(const char *const argv[], char *out, size_t n, char *err, size_t 
     }
     if (pid == 0) {
         setpgid(0, 0);
+        signal(SIGTERM, SIG_DFL);
+        signal(SIGINT, SIG_DFL);
+        signal(SIGHUP, SIG_DFL);
+        signal(SIGALRM, SIG_DFL);
+        if (g_masked) sigprocmask(SIG_SETMASK, &g_old, NULL);
         dup2(fd[1], STDOUT_FILENO);
         dup2(fd[1], STDERR_FILENO);
         execv(argv[0], (char *const *)argv);
@@ -143,7 +152,10 @@ static int run(const char *const argv[], char *out, size_t n, char *err, size_t 
         const long long left = end - mono_ms();
         if (left <= 0) break;
         struct pollfd p = { .fd = fd[0], .events = POLLIN };
-        if (poll(&p, 1, (int)left) <= 0) continue;          /* EINTR: g_stop is looked at */
+        struct timespec t = { left / 1000, left % 1000 * 1000000 };
+        const int r = ppoll(&p, 1, &t, open_mask());
+        if (r < 0 && errno != EINTR) break;                 /* treated as a timeout */
+        if (r <= 0) continue;                               /* EINTR: g_stop is looked at */
         /* the answer comes last: a full buffer drops its older half */
         if (used == n - 1) { memmove(out, out + used / 2, used - used / 2); used -= used / 2; }
         const ssize_t k = read(fd[0], out + used, n - 1 - used);
@@ -267,7 +279,7 @@ static int verify(long long epoch_ms, long long since_ms, char *err, size_t n) {
 #endif
     long long off = 0;
     for (int i = 0; i < TZ_DATE_READBACK_TRIES; i++) {
-        if (i && sleep_ms(TZ_DATE_READBACK_MS) < 0) break;
+        if (i && sleep_ms(TZ_DATE_READBACK_MS) < 0) return fail(err, n, "stopped by signal %d after the set", (int)g_stop);
         off = wall_ms() - (epoch_ms + mono_ms() - since_ms);
         if (off >= -TZ_DATE_TOLERANCE_S * 1000 && off <= TZ_DATE_TOLERANCE_S * 1000) return 0;
     }
@@ -298,26 +310,30 @@ int dclock_set(long long epoch_ms, int offset_min, int wait, long long *sent, ch
         if (len < 0 || len != st.st_size) return fail(err, n, "cannot read %s", conf);
     }
     const int listed = list_flocks(tmp, before, sizeof before);
-    int rc = 1;
+    int rc = 1, touched = 0;
     for (int i = 0; i < TZ_DATE_TRIES && rc == 1; i++) {
         if (i && sleep_ms(TZ_DATE_RETRY_MS) < 0) { rc = fail(err, n, "stopped by signal %d", (int)g_stop); break; }
         /* analog started again meanwhile: its agent is gone and the module about to be reset */
         if (!agent_running(v)) { rc = fail(err, n, "DJI's 2.4 GHz agent is %s: not sent", *v ? v : "not running"); break; }
+        touched = 1;                    /* duss_shell config may run from here: the config is put back */
         rc = send_date(epoch_ms, since_ms, offset_min, sent, err, n);
     }
     if (rc == 1) rc = -1;
-    int restored = 1;
-    if (!had) {
+    int restored = 1, why = 0;
+    if (!touched) {
+    } else if (!had) {
         restored = unlink(conf) == 0 || errno == ENOENT;
+        why = errno;
     } else {
         const int fd = open(conf, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, st.st_mode & 0777);
         restored = fd >= 0 && write_all(fd, saved, (size_t)len) == 0 && fchmod(fd, st.st_mode & 0777) == 0 &&
                    fsync(fd) == 0;
-        if (fd >= 0) close(fd);
+        why = errno;
+        if (fd >= 0 && close(fd) < 0 && restored) restored = 0, why = errno;
     }
     if (!restored) {
         const size_t k = strlen(err);
-        snprintf(err + k, n - k, "%s%s could not be put back: %s", k ? "; " : "", conf, strerror(errno));
+        snprintf(err + k, n - k, "%s%s could not be put back: %s", k ? "; " : "", conf, strerror(why));
         rc = -1;
     }
     if (listed) drop_new_flocks(tmp, before);
@@ -344,14 +360,15 @@ static void store(const char *name, const char *text) {
     if (!ok || rename(t, p) < 0) unlink(t);
 }
 
-/* the pending mark's token, "" without one */
-static void pending_token(char *out, size_t n) {
+/* the pending mark's token ("" for an empty mark), or -1 without one */
+static int pending_token(char *out, size_t n) {
     char p[300];
     dir_file(p, sizeof p, TZ_DATE_PENDING);
     const int fd = open(p, O_RDONLY | O_CLOEXEC);
     const ssize_t k = fd >= 0 ? read_all(fd, out, n - 1) : 0;
     if (fd >= 0) close(fd);
     out[k > 0 ? k : 0] = 0;
+    return fd >= 0 ? 0 : -1;
 }
 
 int dclock_cli(int argc, char **argv) {
@@ -368,25 +385,33 @@ int dclock_cli(int argc, char **argv) {
         fputs("set-date: --epoch and --offset go together\n", stderr);
         return 2;
     }
-    struct sigaction sa = { .sa_handler = on_stop };     /* no SA_RESTART: every wait sees the signal */
+    /* blocked but for ppoll(): see g_stop. The CLI leaves the process as it found it (the host test calls it). */
+    const int sigs[] = { SIGTERM, SIGINT, SIGHUP, SIGALRM };
+    struct sigaction sa = { .sa_handler = on_stop }, old_sa[4];     /* no SA_RESTART */
+    sigset_t stops;
     sigemptyset(&sa.sa_mask);
-    sigaction(SIGTERM, &sa, NULL);
-    sigaction(SIGINT, &sa, NULL);
-    sigaction(SIGHUP, &sa, NULL);
-    sigaction(SIGALRM, &sa, NULL);
+    sigemptyset(&stops);
+    for (int i = 0; i < 4; i++) sigaddset(&stops, sigs[i]);
+    g_stop = 0;
+    sigprocmask(SIG_BLOCK, &stops, &g_old);
+    g_open = g_old;
+    for (int i = 0; i < 4; i++) sigdelset(&g_open, sigs[i]);
+    g_masked = 1;
+    for (int i = 0; i < 4; i++) sigaction(sigs[i], &sa, &old_sa[i]);
 
     /* one set at a time: the shared config, the flock files and the mark are only ours while we hold it */
-    char lock[300], err[256] = "", text[400], token[64];
+    char lock[300], err[256] = "", text[400], token[64] = "", now_token[64] = "", v[PROP_VALUE_MAX];
+    int rc = 1;
     dir_file(lock, sizeof lock, TZ_DATE_LOCK);
     const int lock_fd = open(lock, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
     if (lock_fd < 0) {
         fprintf(stderr, "set-date: %s: %s\n", lock, strerror(errno));
-        return 1;
+        goto out;
     }
-    while (flock(lock_fd, LOCK_EX) < 0) {
-        if (errno != EINTR || g_stop) {
+    while (flock(lock_fd, LOCK_EX | LOCK_NB) < 0) {
+        if ((errno != EWOULDBLOCK && errno != EINTR) || sleep_ms(100) < 0) {
             fprintf(stderr, "set-date: not set: %s\n", g_stop ? "stopped while waiting for another set" : strerror(errno));
-            return 1;
+            goto out;
         }
     }
     if (epoch_ms < 0) {                         /* the system's own time and zone */
@@ -394,10 +419,11 @@ int dclock_cli(int argc, char **argv) {
         const time_t now = (time_t)(epoch_ms / 1000);
         struct tm tm;
         tzset();
-        if (!localtime_r(&now, &tm)) return 1;
+        if (!localtime_r(&now, &tm)) goto out;
         offset = tm.tm_gmtoff / 60;
     }
-    pending_token(token, sizeof token);
+    sent = epoch_ms / 1000;
+    const int had_mark = pending_token(token, sizeof token) == 0;
     const int ok = offset >= -TZ_DATE_OFFSET_MAX && offset <= TZ_DATE_OFFSET_MAX &&
                    dclock_set(epoch_ms, (int)offset, wait, &sent, err, sizeof err) == 0;
     if (!ok && !err[0]) snprintf(err, sizeof err, "the zone is out of range");
@@ -406,27 +432,43 @@ int dclock_cli(int argc, char **argv) {
     snprintf(text, sizeof text, "ok=%d\nepoch=%lld\noffset_minutes=%lld\nerror=%s\n", ok, sent, offset / 60 * 60,
              ok ? "" : err);
     fputs(text, stdout);
+    fflush(stdout);
     store(TZ_DATE_RESULT, text);
-    char now_token[64], v[PROP_VALUE_MAX];
-    pending_token(now_token, sizeof now_token);
     /* a mark analog wrote again meanwhile (a new reset after our set) stays for the next set */
-    if (ok && token[0] && !strcmp(token, now_token) && agent_running(v)) {
+    if (ok && had_mark && pending_token(now_token, sizeof now_token) == 0 && !strcmp(token, now_token) &&
+        agent_running(v)) {
         char p[300];
         dir_file(p, sizeof p, TZ_DATE_PENDING);
         unlink(p);
     }
-    close(lock_fd);
-    return !ok;
+    rc = !ok;
+out:
+    if (lock_fd >= 0) close(lock_fd);
+    for (int i = 0; i < 4; i++) sigaction(sigs[i], &old_sa[i], NULL);
+    g_masked = 0;
+    sigprocmask(SIG_SETMASK, &g_old, NULL);
+    return rc;
 }
 
 void dclock_pending(void) {
     char p[300], token[64];
     dir_file(p, sizeof p, TZ_DATE_PENDING);
-    snprintf(token, sizeof token, "%lld %d\n", wall_ms(), (int)getpid());
-    const int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-    if (fd < 0 || write_all(fd, token, strlen(token)) < 0)
-        fprintf(stderr, "gfsk: cannot mark the date as lost (%s): %s\n", p, strerror(errno));
+    char t[320];
+    unsigned rnd = 0;
+    const int r = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+    if (r >= 0) { if (read_all(r, (char *)&rnd, sizeof rnd) < 0) rnd = 0; close(r); }
+    snprintf(token, sizeof token, "%lld %d %08x\n", wall_ms(), (int)getpid(), rnd);
+    snprintf(t, sizeof t, "%s.%d.tmp", p, (int)getpid());
+    /* by rename after fsync: a power cut leaves the old mark or the new one, never an empty one */
+    const int fd = open(t, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    int ok = fd >= 0 && write_all(fd, token, strlen(token)) == 0 && fsync(fd) == 0;
+    int why = errno;
     if (fd >= 0) close(fd);
+    if (ok && rename(t, p) < 0) ok = 0, why = errno;
+    if (!ok) {
+        fprintf(stderr, "gfsk: cannot mark the date as lost (%s): %s\n", p, strerror(why));
+        unlink(t);
+    }
 }
 
 void dclock_after_gfsk(void) {
