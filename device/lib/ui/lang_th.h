@@ -35,6 +35,7 @@ static const lang_pair LANG_TH[] = {
     { "CHANNEL", "ช่อง" },
     { "CHANNELS", "ช่อง" },
     { "CP offload", "โอนงานให้ CP" },
+    { "Calm weak picture", "ภาพนิ่งเมื่อสัญญาณอ่อน" },
     { "Cancel", "ยกเลิก" },
     { "Center", "กลาง" },
     { "Channel", "ช่อง" },

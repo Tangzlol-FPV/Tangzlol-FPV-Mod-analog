@@ -67,16 +67,18 @@ In More > tinkerglass > Mods > Analog FPV (or `tg config analog key=value`):
 | `picture_shape` | 4:3 | `16:9` fills the whole panel (1920x1080), for a camera that sends 16:9: in an analog signal it looks squeezed in 4:3 (1440x1080). `Native 2x` centres 1280x960 with doubled pixels across and exact 2x NTSC height (4:3 on PAL), keeping the OSD crisp. The signal does not say which it is. The picture starts again a second or two after it changes. |
 | `click_filter` | Phase impulses | White and black dots of a weak signal. `Single samples`: a sample of frequency far outside both neighbours is replaced by their mean. `Phase impulses`: a sample of phase thrown off and back goes midway (about 2.5 dB better on recordings, see [FM-CLICKS.md](FM-CLICKS.md)). `Off`. A `1` or `0` saved before these choices counts as the default. Applies at once. |
 | `channel_filter` | on | All four antennas: a 6 MHz low-pass on the combined signal before its phase is taken. Applies at once. |
-| `steady_black` | on | Each line takes the smoothed black level instead of its own back porch's: fewer bright and dark stripes on a weak link. Applies at once. |
+| `steady_black` | on | Each line takes the black level and the sync height learnt from clean lines instead of its own back porch's: fewer bright and dark stripes on a weak link and no dark band after a Wi-Fi burst. Applies at once. |
+| `weak_picture` | on | On a weak link the decoder narrows its bandwidth as the noise grows (below): much less grain and colour confetti, softer detail and paler colour on small things. A strong picture is decoded exactly as with it off. Applies at once. |
 | `sync_flywheel` | on | Line and field syncs are taken only near where the camera's timing puts them, and missed ones are replaced by that prediction: at the edge of range the picture stays noisy but tears and jumps by rows or fields far less often (none in the bench test at -86 dB). Another timing (a camera or transmitter restarted) is taken after a few pulses agree on it. Off: any sync pulse is taken, as before. Measurements in [SYNC.md](SYNC.md). Applies at once. |
 | `hold_lost_lines` | on | Lines with nothing of the picture left (the signal gone for a moment) show the frame before's, up to two frames in a row; a weak picture is still shown as it is. Applies at once. |
-| `temporal_filter` | on | Mixes still parts of the picture with the frame before, for less grain. Applies at once. |
+| `temporal_filter` | on | Mixes still parts of the picture with the frame before, for less grain; how much follows the noise the decoder measures on the sync pulses, and on a weak link it also mends the dots that clicks leave. Applies at once. |
 | `search_on_open` | off | Off by default: opening the channel picker goes straight to the matrix on your last channel without scanning. When on, opening in analog mode searches automatically if the last search is older than 10 minutes or found no video (never while a picture is on air or an O4 aircraft is armed). |
 | `cp_offload` | on | All four antennas: the radio's idle second core (CP, `hook/cp_hook.c`) combines them instead of the goggles, and sends the combined I/Q (31 MB/s instead of 123 MB/s). The goggles still run `channel_filter` and take the phase. Without that core the goggles combine as before. The picture starts again within a second when it changes. |
 
-Every picture also writes `radio.log` beside `analog.status`: every 10 s the fields, sync, noise, signal, gain and
-the samples lost to the ring and to pauses, and each break of the stream with how long it was silent.
-The 10 s line ends with the viewer's own latency figures (Tangzlol-FPV Mod): `panel` is, while the panel follows the
+Every picture also writes `radio.log` beside `analog.status`: every 10 s the fields, sync, noise, the weak-picture level (`weak`, 0 off), signal, gain and
+the samples lost to the ring and to pauses, the fields with rows that came too late for the panel (clear and noisy
+ones apart), and each break of the stream with how long it was silent.
+The 10 s line also has the viewer's own latency figures (Tangzlol-FPV Mod): `panel` is, while the panel follows the
 camera ([view/pace.h](view/pace.h)), the mean and largest time from a row being complete on the air to the panel showing it,
 then how far ahead of the panel the rows are written, the share of rows that came too late for their refresh, and
 `whole fields` once the panel has given up following; without it, `field` is from a field's end to its buffer going to
@@ -84,13 +86,9 @@ the display. Neither counts the radio's constant delay before the samples reach 
 own light: they are a part of camera-to-eye, to be measured beside it, not instead of it. `field` leaves out the field's
 own 16.7 or 20 ms and the wait for the panel, so it is not comparable with `panel`; read `panel` together with `ahead`,
 which moves by a ms or more between pictures by itself.
-`drift` is how fast that lead grows, measured since the panel was last set (shown after 100 s); a line with
-`panel set` says how the panel was just set: its timing, from the camera's rate or from that drift, the starts it took,
-how far off the last one was, and how much the camera was still expected to slow down.
-Tangzlol-FPV Mod changes two things in [view/pace.h](view/pace.h): the picture's first panel start more than 0.6 ms late
-(0.9 upstream, and still for later settings) is done once more, as that lateness stays in the lead for the whole flight; and when the lead leaves its bounds and the panel
-is set again anyway, the timing comes from the drift measured since the last setting (good looks only; a jump of the
-lead begins the measurement again) if that one drifts less.
+A line with `panel set` says how the panel was just set: its timing, the starts it took, how far off the last one was, and
+how much the camera was still expected to slow down. (Tangzlol-FPV Mod 0.3.8 takes upstream's pacer as it is: the two
+changes to [view/pace.h](view/pace.h) of 0.3.4 to 0.3.7, both for a panel whose clock does not follow, are gone.)
 
 ### Gain
 
@@ -130,8 +128,8 @@ Not tried: several transmitters on the air (with the amplifiers always on, a str
   picture after that takes some 0.3 s more: changes of bandwidth, receivers and antenna modes count from the second receive
   window on, and the hook waits for it. Before 2026-12-12 it did not, and a first picture could run on two antennas only.
 - PAL is tested with synthetic signals only.
-- From the camera to the eye it takes about 27 ms, about 6 ms more than a Skyzone 04X Pro with the same camera (NTSC; filmed
-  at 240 fps).
+- From the camera to the eye it took about 27 ms, about 6 ms more than a Skyzone 04X Pro with the same camera (NTSC; filmed
+  at 240 fps before 2026-12-18; the goggles' own part has become about a millisecond shorter since, by its own clocks).
 - Three to four seconds after a picture begins the panel blinks, sometimes a few times: it is set to the camera's rate.
 
 ## How it works
@@ -162,19 +160,30 @@ Cortex-M7 core (after verifying the stock FreeRTOS Idle instruction word). CP co
 bias and combines in a Thumb-2 DSP loop ([hook/cp_mrc4.h](hook/cp_mrc4.h)). It sends the combined I/Q, 8 bits each, and not
 its phase: `channel_filter` only helps before the phase is taken, and its 7 taps fit on the goggles but not in the CP's
 budget. A weak signal is a step or two of those 8 bits, so the sum is sent up to 8 times finer, by the last frame's peak
-(`cp_up`): whole steps would cost it 1 to 2 dB (simulated). The frames (`IQP_FMT_IQ8_MRC4`: the four antennas' powers,
-then 2 bytes a sample) go out as soon as the CP is done with them. They are double-buffered: when the AP is behind, it
-sends one while the CP works on the next. Measured on a G3 at 20 MHz, all four antennas (budget 40.6 cycles a sample):
+(`cp_up`): whole steps would cost it 1 to 2 dB (simulated).
 
-| | `cp_offload` off | on |
+It goes out in small pieces (`IQP_FMT_IQ8_MRC4`: the four antennas' powers, then 2016 samples, 2 camera lines, 4 KiB). The CP
+polls the ring's write pointer and combines each piece as soon as its last sample is in (0.10 of the 0.13 ms a piece takes);
+the radio's other core only puts the header on and hands the buffer to the USB controller as it is, without the firmware's copy
+and without the empty packet that ends a transfer. So eight pieces run into one transfer of the goggles, which
+[view/radio.c](view/radio.c) does not wait for: it sees each piece's last word arrive in the transfer's memory. The kernel maps
+that memory uncached, so it is read through a second, cached mapping, found once at the start by signing the pages and looking for
+the signatures in the RAM the kernel does not call reserved ([view/ram_free.h](view/ram_free.h)); where `/dev/mem` refuses,
+through the slow one. The piece is cleaned in the thread that received it. The radio's core sleeps at
+nearly every tick of its clock, between two pieces: the radio's other tasks need that time, or it goes down. A piece waits
+under 0.04 ms for it (simulated).
+
+Measured on a G3 at 20 MHz, all four antennas, a picture on the bench (2026-12-19; the CPU at another time than in older tables):
+
+| | whole frames from the CP, 0.75 ms ahead | small pieces, 0.4 ms ahead |
 |---|---|---|
-| radio, cycles a sample | 30.9, then 5.8 for USB | 30.1, then 6.1 for USB |
-| from a frame's last sample to its last byte on USB | 0.28 ms | 0.46 ms |
-| samples lost | 0.02 to 0.09 % | 0 % |
-| goggles idle, with a picture | 15 % | 33 % |
-| USB | 123 MB/s | 31 MB/s |
+| a sample from the goggles' USB to the panel, mean | 2.10 ms | 1.21 to 1.23 ms |
+| the radio's own delay, ring to USB, mean | 0.29 ms | 0.12 ms |
+| fields with rows too late for the panel | 0.04 % | 0.06 to 0.08 % |
+| samples lost | 0 % | 0 % |
+| goggles idle | 33.5 % | 32.4 to 32.6 % |
 
-With `cp_offload` off, or when the CP hook is unavailable or times out, the AP hook passes `IQ8X4` on and the goggles
+With `cp_offload` off, or when the CP does not answer, the hook passes `IQ8X4` on in whole frames and the goggles
 combine all four antennas on Linux NEON ([view/mrc4.c](view/mrc4.c)).
 The 8-bit rounding is about 16 times coarser than the 16-bit samples', so the gain goes up to +35 dB instead of +20 in this mode.
 
@@ -202,11 +211,13 @@ demodulates, decodes line by line and scales every line as it comes in. It is sh
 A single-sample spike in the demodulated video, which is what a click of the receiver is, is replaced by the mean of its two
 neighbours (and only if it lies outside their range by more than 1.3 rad: edges are left as they are).
 
-**The panel.** The lines are written into the picture that is on the panel, 1 ms before it draws them, instead of
+**The panel.** The lines are written into the picture that is on the panel, 0.4 ms before it draws them (0.75 ms without the small
+pieces: whole frames come late more often), instead of
 collecting a field first. For that the panel has to run exactly as fast as the camera: its timing is set once per picture,
 to the camera's field rate (NTSC 59.94 Hz, PAL 50 Hz) within 20 millionths, and from then on its pixel clock follows the
-camera: the fraction of the PLL it comes from is moved by a few millionths (in Tangzlol-FPV Mod from 0.3.5: see below), so that the lines stay that far ahead for the
-whole flight ([view/pace.h](view/pace.h), [view/trim.c](view/trim.c)). About one field in several thousand has a strip of rows
+camera: the fraction of the PLL it comes from is moved by some millionths (in Tangzlol-FPV Mod from 0.3.5: see below), up to 250 while the lines are far from where they
+should be (there some 3 s after the picture begins), so that they stay that far ahead for the whole
+flight ([view/pace.h](view/pace.h), [view/trim.c](view/trim.c)). One to three fields in a thousand have a strip of rows
 that comes too late for that and is shown one refresh later. Where the PLL is not the one known, the timing alone is set,
 within a few millionths, and the lines are 1 to 6 ms ahead. Every field goes to the panel this way, also in noise: only the
 pacer's measurements wait for a clear picture. Before the timing is set, and if setting it fails three times, whole fields are
@@ -225,6 +236,16 @@ flight. The preload keeps the first answer while analog runs ([clip_poll.c](clip
 clips stored: the four cores' idle 15.5 % -> 23 %.
 
 A weak burst can still carry reliable colour: the decoder checks whether its phase agrees across lines (PAL: every second line).
+
+**A weak picture gets less bandwidth.** FM noise grows with frequency, so at full bandwidth a weak picture is mostly grain
+and colour confetti. The decoder measures the noise on every sync pulse; once a field's median passes about CNR 16 the
+detail lift after the line comb turns into a gentle low-pass, colour is smoothed across and down the lines and faint
+colour (noise on grey) is taken out, more as the noise grows. NTSC colour then switches on and off from the burst averaged
+over lines instead of line by line, which removes grey bands. A strong picture is decoded bit for bit as before. The cost
+is softer detail, paler and slightly spread colour on small things, and a few lines of colour shift downwards, all only on
+a weak link. Measured offline on flight footage through a simulated link and on captures at the edge of range: luma error
+-2 to -5 dB, colour noise -5 to -12 dB from CNR 12 down to 2; not yet in flight, not with a PAL camera, not at the
+10 MHz bandwidth. `weak_picture` off keeps the full bandwidth at any noise.
 
 ## Files
 
@@ -271,12 +292,16 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 
 - **The mod only receives.** The hook has no command to transmit and refuses writes to the transmitter's registers.
   Whether DJI's firmware sends anything by itself while it searches for an aircraft was not measured.
-- **The 2.4 GHz link to DJI's remotes is off while analog is on** ([view/gfsk.c](view/gfsk.c)). It is a module of its own that
-  hops over its channels without a remote too. Its DJI service is stopped and the chip held in reset; leaving analog starts
-  the service, which sets the module up again. After a killed service the next one does; if the modded UI is gone as well,
-  a power cycle does. In the first minute after the goggles' start it stays on, as DJI's updater asks it for its version
-  then. During analog a remote has no link over it and cannot be paired. Goggles in ham mode have the country's 2.4 GHz channels
-  after analog until an O4 aircraft links.
+- **The 2.4 GHz link to DJI's remotes is off while analog is on** ([view/gfsk.c](view/gfsk.c)). It is a module of its
+  own that hops over its channels without a remote too. Its DJI service is stopped and the module put to sleep the way
+  DJI leaves it with the goggles off: its radio off, its clock on. The goggles have no clock of their own and take the
+  time from this one at the next start. A module that does not answer is held in reset instead; its clock then stands
+  still, and goggles switched off in analog start with the time they had when analog started. Leaving analog starts the
+  service, which wakes the module and sets it up again. After a killed service the next one does; if the modded UI is
+  gone as well, a power cycle does. Held in reset, the module was measured silent; asleep, not yet. In the first minute
+  after the goggles' start it stays on, as DJI's updater asks it for its version then. During analog a remote has no
+  link over it and cannot be paired. Goggles in ham mode have the country's 2.4 GHz channels after analog until an O4
+  aircraft links.
 - **O4 gets its own radio back.** The channel table is changed only while analog is on: every way out of analog restarts
   the radio with DJI's firmware and tables. If the service and the modded UI are both killed at once, a power cycle does.
 - **DJI's radio firmware stays as it is.** The hook is only ever in the radio's RAM and is loaded anew each time analog
@@ -286,8 +311,8 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
-- **Tangzlol-FPV Mod 0.3.5 is built with three flags of this fork** (`mod.json`), after RAM test flights of 0.3.4 and
-  its test builds on 2026-12-18:
+- **Tangzlol-FPV Mod 0.3.5 to 0.3.8 are built with three flags of this fork** (`mod.json`), after RAM test flights of
+  0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0, not yet flown):
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
     0.3.4 was made without it.
   - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in
@@ -307,23 +332,21 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   picture that died or was killed and on every way back to digital. After a killed service it stays, within those 100
   millionths, until the next picture starts, or a power cycle; so it does where the service cannot reach it, which it says
   in its log.
-- **The goggles' date comes back after analog (Tangzlol-FPV Mod 0.3.7).** The Goggles 3 have no RTC: `dji_sys` keeps the
-  time in the 2.4 GHz module ("sync time to GFSK" in its log) and reads it back at boot ("recover utc from GFSK"), as
-  measured by dmitrii-galantsev for [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock)
-  (reboots only, not a power-off). That holding the module in reset for analog loses that time is inferred from it and
-  from the wrong dates we saw (every boot at about 11 Dec 2026), **not measured yet**. Before the reset the service marks
-  the date as lost (`date.pending` in the mod's data folder, a new token each time, kept across boots); after leaving
-  analog a detached `analog_view set-date --wait` waits for DJI's agent, sends DJI's own set-date message
-  (`sys_event_set_date`, 00/4a, through `duss_shell` and the agent's channel 0x0e03) with the system's time and zone (whole
-  hours: the goggles drop the rest), reads the clock back, and clears the mark if it is still the one it found
-  ([view/dclock.c](view/dclock.c); the outcome in `date.status`). One set runs at a time (`date.lock`); `duss_shell`'s
-  shared config is put back and its new flock files removed, also when tgd stops it. A session that stops while analog is
-  on (tgd stop, uninstall, power-off) sets nothing: the mark waits for the next way out of analog or the web. Switching
-  the goggles off while still in analog loses the time again; tgd then keeps the clock from going back before its last
-  saved minute, which a later set writes to the module as it is (it cannot be told from a right time), and the web's
-  clock button (analog off) sets it right. A power cut in the middle of a set can leave `duss_shell`'s config as the set
-  wrote it. The C tests (`test/dclock_test.c`, `test/gfsk_test.c`, `test/service_test.c`) need Linux and were **not run**
-  for this version; **not yet tested on the goggles**.
+- **The goggles' date comes back after analog where the 2.4 GHz module had to be held in reset (Tangzlol-FPV Mod 0.3.7,
+  narrowed in 0.3.8).** The Goggles 3 have no RTC: `dji_sys` keeps the time in the 2.4 GHz module and reads it back at
+  boot. Since upstream's v0.7.0 the module is put to sleep for analog, and its clock runs on (measured upstream, PR #26);
+  only where it is not heard or does not go to sleep is it held in reset as before, and its time lost. Then, and only
+  then, the service marks the date as lost before the reset (`date.pending` in the mod's data folder, a new token each
+  time, kept across boots); after leaving analog a detached `analog_view set-date --wait` waits for DJI's agent, sends
+  DJI's own set-date message (`sys_event_set_date`, 00/4a, through `duss_shell` and the agent's channel 0x0e03) with the
+  system's time and zone (whole hours: the goggles drop the rest), reads the clock back, and clears the mark if it is
+  still the one it found ([view/dclock.c](view/dclock.c), ported from dmitrii-galantsev's
+  [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock); the outcome in `date.status`).
+  A mark left by 0.3.7 is set the same way at the next way out of analog. One set runs at a time (`date.lock`);
+  `duss_shell`'s shared config is put back and its new flock files removed, also when tgd stops it. A session that stops
+  while analog is on (tgd stop, uninstall, power-off) sets nothing: the mark waits for the next way out of analog or the
+  web. A power cut in the middle of a set can leave `duss_shell`'s config as the set wrote it. The reset path and the set
+  are **not yet tested on the goggles**.
 - No writes to `/system`, `/vendor` or any partition.
 
 ## Build and test
@@ -428,8 +451,9 @@ The order does not mean roles; everyone here made the mod better.
 
 - [kalabayevaltair](https://github.com/kalabayevaltair): Live Spectrum, the continuous frequency sweep in Search
 
-Tangzlol-FPV Mod 0.3.5 (our own version numbers) is upstream's [v0.6.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.6.0)
-(11d6449) with this fork's changes: Thai on the goggles, the pacer's fallback, the raw I/Q recorder, noisy lines held and the headband's antennas left unused.
+Tangzlol-FPV Mod 0.3.8 (our own version numbers) is upstream's [v0.7.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.7.0)
+with this fork's changes: Thai on the goggles, the raw I/Q recorder, the viewer's latency figures in `radio.log`, noisy
+lines held, the headband's antennas left unused and the goggles' date set again where the 2.4 GHz module was held in reset.
 
 Thank you also to everyone who tested the mod, reported problems and shared ideas.
 

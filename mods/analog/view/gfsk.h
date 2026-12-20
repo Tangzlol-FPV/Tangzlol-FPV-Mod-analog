@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* gfsk.c: DJI's 2.4 GHz link to its remotes, silent while analog is on.
  *
- * The module hops and transmits without a remote too. Only its agent knows how to set it up, and does so at
- * each start: starting the agent is all it takes to have it back. Held in reset, the module loses the time it keeps
- * for dji_sys across power-offs (the goggles' only lasting clock): gfsk_back() has it set again (dclock.h). */
+ * The module hops and transmits without a remote too. It also keeps the goggles' time while they are off: it is
+ * put to sleep, not stopped. Only its agent knows how to set it up, and does so at each start: starting the agent
+ * is all it takes to have it back. Where it cannot be put to sleep it is held in reset, and loses that time (the
+ * goggles' only lasting clock): gfsk_back() then has the date set again (dclock.h, Tangzlol-FPV Mod). */
 #ifndef ANALOG_GFSK_H
 #define ANALOG_GFSK_H
 

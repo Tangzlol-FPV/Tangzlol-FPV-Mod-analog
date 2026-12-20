@@ -19,6 +19,8 @@ typedef struct {
     int lower;                  /* its lines lie between (below) those of the other field */
     uint64_t t_us;              /* when its last samples arrived */
     uint8_t noise[FIELD_H];     /* per line, the decoder's line_noise */
+    uint8_t tip[FIELD_H];       /* per line, the decoder's tip_noise: the picture's noise in luma codes, x4 */
+    uint8_t click[FIELD_H][FIELD_W / 8];    /* per line, the decoder's click marks, a bit a pixel */
     uint8_t y[FIELD_H][FIELD_W];
     uint8_t c[2][FIELD_H][FIELD_W / 2];     /* Cb, Cr */
 } field_t;
@@ -50,10 +52,15 @@ void field_lines_from_argb(field_t *f, const uint32_t *argb, int line0, int line
 typedef struct {
     int h;
     int burst, torn;                    /* the line before was torn; leaky count of them, in 1/256 */
+    int seen[2];                        /* fields of each parity mixed so far, to 2 */
+    unsigned hist[64], hist_n;          /* this field's tip noise, in codes, of the lines away from the edges */
+    int est, run;                       /* the last field's median and this line's running noise, x4 */
+    uint8_t above[FIELD_W];             /* the line before as the decoder drew it, before any repair */
+    uint8_t click[2][FIELD_H][FIELD_W / 8];         /* the last field's click marks, by field->lower */
     uint8_t held[2][FIELD_H];           /* times in a row; HOLD_MAX also while there is nothing to hold */
     uint8_t y[2][FIELD_H][FIELD_W], c[2][2][FIELD_H][FIELD_W / 2];      /* by field->lower */
 } calm_t;
-void field_calm(calm_t *m, field_t *f, int line0, int line1);
+void field_calm(calm_t *m, field_t *f, int line0, int line1);     /* lines in order; line0 == 0 begins a field */
 extern int g_calm;                      /* 0: no mixing with the frame before (the setting temporal_filter) */
 extern int g_hold_lost;                 /* the setting hold_lost_lines */
 
@@ -63,8 +70,13 @@ extern int g_hold_lost;                 /* the setting hold_lost_lines */
  * Whether it applies is seen from the white pixels per line of successive fields. */
 #define OSD_BLOCK 16
 typedef struct { int16_t line; uint8_t w[4]; } row_tap_t;    /* the filter's top line but one, weights */
+/* The lines across are kept for the last RING field lines only: written for all of a field they went through the
+ * cache to memory and back. A row's four lines and a chunk of eight fit; one that is gone is made again. */
+#define RING 16
 typedef struct {
-    uint8_t across[3][FIELD_H * PIC_WIDE];  /* Y, Cb, Cr; a line every `width` bytes */
+    _Alignas(64) uint8_t across[RING][PIC_WIDE];        /* Y, by field line % RING */
+    _Alignas(64) uint8_t across_c[2][RING][PIC_WIDE / 2];   /* Cb, Cr */
+    int16_t ring[RING];                     /* the field line in each, -1: none */
     uint8_t text[FIELD_H][PIC_WIDE / OSD_BLOCK];
     uint16_t white[2][FIELD_H];             /* per line: this field's and the one before */
     int h, lower, osd;                      /* osd > 0: the rule applies */
@@ -80,5 +92,5 @@ void picture_begin(scaler_t *s, const field_t *f);
 void picture_across(scaler_t *s, const field_t *f, int line0, int line1);
 /* With the field's first `lines` lines there: the picture's rows before this one can be made (from: some are known to be) */
 int picture_ready(const scaler_t *s, const field_t *f, int from, int lines);
-void picture_down(const scaler_t *s, const field_t *f, uint8_t *y, uint8_t *uv, int stride, int row0, int row1);
+void picture_down(scaler_t *s, const field_t *f, uint8_t *y, uint8_t *uv, int stride, int row0, int row1);
 #endif
