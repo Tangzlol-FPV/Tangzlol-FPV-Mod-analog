@@ -3,13 +3,16 @@ import { test } from "node:test";
 import { setDateArg, syncClock } from "../src/clock.ts";
 import type { Device, ShellResult } from "../src/device.ts";
 
-function fake(theirs: string, code = 0) {
+/** keep: what the goggles' analog program answers ("skipped": no analog mod or nothing to do) */
+function fake(theirs: string, code = 0, keep = "skipped\n") {
   const cmds: string[] = [];
   const dev: Device = {
     label: "fake",
     async sh(cmd: string): Promise<ShellResult> {
       cmds.push(cmd);
-      return cmd === "date +%s" ? { out: theirs, code } : { out: "", code: 0 };
+      if (cmd === "date +%s") return { out: theirs, code };
+      if (cmd.includes("set-date")) return { out: keep, code: keep.includes("ok=0") ? 1 : 0 };
+      return { out: "", code: 0 };
     },
     async push() {},
     async pull() { return new Uint8Array(); },
@@ -28,7 +31,7 @@ test("a clock days behind is set, with TZ=UTC0, and saved for tgd", async () => 
   const { dev, cmds } = fake(String(NOW / 1000 - 5 * 86400));
   const r = await syncClock(dev, () => NOW);
   assert.deepEqual(r, { behind: 5 * 86400, set: true });
-  assert.equal(cmds.length, 2);
+  assert.equal(cmds.length, 3);
   assert.match(cmds[1], /^TZ=UTC0 date 121608552026\.23 /);
   assert.match(cmds[1], /echo 1797411323 > \/data\/tinkerglass\/state\/clock/);
 });
@@ -36,7 +39,8 @@ test("a clock days behind is set, with TZ=UTC0, and saved for tgd", async () => 
 test("a clock within the slack is left alone", async () => {
   const { dev, cmds } = fake(String(NOW / 1000 - 12));
   assert.deepEqual(await syncClock(dev, () => NOW), { behind: 12, set: false });
-  assert.equal(cmds.length, 1);
+  assert.equal(cmds.length, 2);
+  assert.match(cmds[1], /\[ -e \/data\/tinkerglass\/data\/analog\/date\.pending \]/);   /* only a date the mod lost */
 });
 
 test("nothing is set from an unreadable clock or a host clock that is not sane", async () => {
@@ -45,4 +49,23 @@ test("nothing is set from an unreadable clock or a host clock that is not sane",
   const { dev, cmds } = fake(String(NOW / 1000));
   assert.equal(await syncClock(dev, () => Date.UTC(2001, 0, 1)), null);
   assert.equal(cmds.length, 1);
+});
+
+test("a set clock goes into DJI's lasting clock too, with this computer's zone", async () => {
+  const { dev, cmds } = fake(String(NOW / 1000 - 3600), 0, "ok=1\nepoch=1797411323\noffset_minutes=420\nerror=\n");
+  const r = await syncClock(dev, () => NOW, 420);
+  assert.deepEqual(r, { behind: 3600, set: true, kept: true });
+  assert.match(cmds[2], /^\[ -x \/vendor\/tinkerglass\/current\/mods\/analog\/bin\/analog_view \] && true /);
+  assert.match(cmds[2], /set-date --epoch=1797411323000 --offset=420$/);
+});
+
+test("a lasting clock that cannot be set is told apart", async () => {
+  const { dev } = fake(String(NOW / 1000 - 3600), 0, "ok=0\nerror=the date service did not answer\n");
+  assert.deepEqual(await syncClock(dev, () => NOW, 420), { behind: 3600, set: true, kept: false });
+});
+
+test("a clock in step whose lasting clock the analog mod lost is set there", async () => {
+  const { dev, cmds } = fake(String(NOW / 1000 - 2), 0, "ok=1\n");
+  assert.deepEqual(await syncClock(dev, () => NOW, -300), { behind: 2, set: false, kept: true });
+  assert.match(cmds[1], /--offset=-300$/);
 });

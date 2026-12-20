@@ -2,7 +2,8 @@
 /* gfsk.c: DJI's 2.4 GHz link to its remotes, silent while analog is on.
  *
  * The module hops and transmits without a remote too. Only its agent knows how to set it up, and does so at
- * each start: starting the agent is all it takes to have it back. */
+ * each start: starting the agent is all it takes to have it back. Held in reset, the module loses the time it keeps
+ * for dji_sys across power-offs (the goggles' only lasting clock): gfsk_back() has it set again (dclock.h). */
 #ifndef ANALOG_GFSK_H
 #define ANALOG_GFSK_H
 

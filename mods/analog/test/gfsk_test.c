@@ -16,6 +16,12 @@ int __system_property_set(const char *name, const char *value);
 int __system_property_get(const char *name, char *value);
 #include "../view/gfsk.c"
 
+/* dclock.c's two calls, counted: the date marked lost before the reset, and set again after the agent */
+static int g_pending, g_resets_at_pending = -1, g_after;
+static char at(const char *p);
+void dclock_pending(void) { g_pending++; g_resets_at_pending = at(g_reset); }
+void dclock_after_gfsk(void) { g_after++; }
+
 static int fails, g_running, g_stubborn, g_early;
 static int g_takes, g_dying;    /* looks until init has reaped the agent */
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __func__, __LINE__, #c); fails++; } } while (0)
@@ -38,13 +44,14 @@ int __system_property_get(const char *name, char *value) {
     if (g_dying && --g_dying == 0) g_running = 0;
     return (int)strlen(value);
 }
-static void fresh(void) { g_stubborn = g_early = g_running = g_takes = g_dying = 0; __system_property_set("dji.gfsk_agent_service", "1"); }
+static void fresh(void) { g_pending = g_after = 0; g_resets_at_pending = -1; g_stubborn = g_early = g_running = g_takes = g_dying = 0; __system_property_set("dji.gfsk_agent_service", "1"); }
 
 static void silent_once_the_agent_is_gone(void) {
     fresh();
     CHECK(gfsk_quiet() == 0);
     CHECK(!g_running && !g_early);
     CHECK(at(g_reset) == '0' && at(g_amp) == '1' && at(g_sync) == '0');
+    CHECK(g_pending == 1 && g_resets_at_pending == '1');    /* marked while the module still ran */
     CHECK(gfsk_quiet() == 0 && at(g_reset) == '0');         /* after a killed service: it already is */
 }
 static void waits_for_an_agent_still_stopping(void) {
@@ -57,15 +64,15 @@ static void back_with_the_agent(void) {
     fresh();
     gfsk_quiet();
     gfsk_back();
-    CHECK(g_running && working());
+    CHECK(g_running && working() && g_after == 1);
     gfsk_back();
-    CHECK(g_running && working());
+    CHECK(g_running && working() && g_after == 2);          /* dclock.c itself sets only a date marked lost */
 }
 static void left_alone_under_an_agent_that_stays(void) {
     fresh();
     g_stubborn = 1;
     CHECK(gfsk_quiet() < 0);
-    CHECK(g_running && working() && !g_early);
+    CHECK(g_running && working() && !g_early && g_pending == 0);   /* never reset: the date is kept */
 }
 static void back_when_a_pin_is_missing(void) {
     fresh();

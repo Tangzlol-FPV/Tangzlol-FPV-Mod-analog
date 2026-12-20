@@ -9,6 +9,7 @@
 #endif
 #include <unistd.h>
 #include "../gen/tg_analog_contract.h"
+#include "dclock.h"
 
 #define AGENT     "dji.gfsk_agent_service"      /* 1 / 0: init starts / stops it */
 #define AGENT_SVC "init.svc.dji_gfsk_agent"
@@ -34,12 +35,16 @@ static int agent_gone(void) {
 /* The agent first: stopped, it leaves the module running, and alive it resets one that does not answer. Then the
  * chip is held in reset; amplifier and sync as the agent leaves them when the goggles sleep. */
 int gfsk_quiet(void) {
-    if (__system_property_set(AGENT, "0") == 0 && agent_gone() &&
-        pin(TG_GFSK_RESET, "0") == 0 && pin(TG_GFSK_AMPLIFIER, "1") == 0 && pin(TG_GFSK_SYNC, "0") == 0) return 0;
+    if (__system_property_set(AGENT, "0") == 0 && agent_gone()) {
+        dclock_pending();       /* before the reset: the time the module keeps for dji_sys goes with it */
+        if (pin(TG_GFSK_RESET, "0") == 0 && pin(TG_GFSK_AMPLIFIER, "1") == 0 && pin(TG_GFSK_SYNC, "0") == 0) return 0;
+    }
     gfsk_back();
     return -1;
 }
 
+/* With the agent back, the date goes back into the module (dclock.h), by a detached set that waits for it. */
 void gfsk_back(void) {
     if (__system_property_set(AGENT, "1") != 0) fprintf(stderr, "gfsk: its agent cannot be started\n");
+    else dclock_after_gfsk();
 }

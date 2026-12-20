@@ -307,6 +307,18 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   picture that died or was killed and on every way back to digital. After a killed service it stays, within those 100
   millionths, until the next picture starts, or a power cycle; so it does where the service cannot reach it, which it says
   in its log.
+- **The goggles' date comes back after analog (Tangzlol-FPV Mod 0.3.7).** The Goggles 3 have no RTC: `dji_sys` keeps the
+  time in the 2.4 GHz module ("sync time to GFSK" in its log) and reads it back at boot ("recover utc from GFSK"), as
+  measured by dmitrii-galantsev for [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock).
+  Holding that module in reset for analog lost the time, so every later boot started at a wrong date, also in O4 flights.
+  Before the reset the service marks the date as lost (`date.pending` in the mod's data folder, kept across boots); after
+  `gfsk_back()` a detached `analog_view set-date --wait` waits for DJI's agent, sends DJI's own set-date message
+  (`sys_event_set_date`, 00/4a, through `duss_shell` and the agent's channel 0x0e03) with the system's time and zone, and
+  clears the mark ([view/dclock.c](view/dclock.c); the outcome in `date.status`). `duss_shell`'s shared config is put back
+  and its new flock files removed. Switching the goggles off while still in analog loses the time again: tgd then keeps
+  the clock from going back before its last saved minute, and the web's clock button (with analog off) sets it right.
+  A power cut in the middle of a set can leave `duss_shell`'s config as the set wrote it. Host-tested only; **not yet
+  tested on the goggles**.
 - No writes to `/system`, `/vendor` or any partition.
 
 ## Build and test
@@ -402,7 +414,7 @@ The order does not mean roles; everyone here made the mod better.
 - [MacieGx](https://github.com/MacieGx): the first version of the mod, combining the four antennas, gain control, picture sync, recording
 - [yi5](https://github.com/0x796935) (0x796935): antenna combining on the radio's CP core, the reception HUD, the Native 2x picture, the click filter's threshold
 - [LAP87](https://github.com/LAP87): [OpenDJI](https://github.com/LAP87/OpenDJI), where the receive hook, its loader, the sample format and the video decoder come from
-- [dmitrii-galantsev](https://github.com/dmitrii-galantsev): weak NTSC colour, a faster scaler, the channel page in the console, leaving analog without DJI's dialog
+- [dmitrii-galantsev](https://github.com/dmitrii-galantsev): weak NTSC colour, a faster scaler, the channel page in the console, leaving analog without DJI's dialog; in this fork, the way to set the goggles' date that `view/dclock.c` ports from his [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock) (AGPL-3.0-or-later)
 - [IIIEBA](https://github.com/IIIEBA): the quick bar
 - [FLORIANSV35](https://github.com/FLORIANSV35): button sounds on the quick bar, the smoothed antenna power behind the HUD's bars
 - [Zuim](https://github.com/zuim): the display code, from PC Display; working together with Aircraft list; the channel list from the Status menu

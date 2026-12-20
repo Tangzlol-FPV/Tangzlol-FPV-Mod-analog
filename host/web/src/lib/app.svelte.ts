@@ -895,14 +895,17 @@ class App {
   restart = () => this.guard("กำลังเริ่มใหม่", () => this.watched("restart", "กำลังเริ่ม mod ใหม่",
     () => this.link && this.status?.session.running ? this.reloadOverLink() : this.withAdb((dev) => reloadSession(dev, this.session()))));
 
-  /** The goggles have no battery-backed clock: each ADB connection and install sets it to this
-   *  computer's (#core/clock.ts); tgd keeps later boots from going back before it. Never throws. */
+  /** The goggles keep their time in DJI's 2.4 GHz module, which the analog mod holds in reset during
+   *  analog: each ADB connection and install sets the clock to this computer's, and DJI's lasting one
+   *  through the analog mod (#core/clock.ts); tgd keeps later boots from going back before it. Never throws. */
   private async keepClock(dev: Device) {
     try {
       const r = await syncClock(dev);
       if (r) this.clock = r;
       if (r?.set) this.log(`goggles clock set to this computer's (was ${r.behind} s ${r.behind >= 0 ? "behind" : "ahead"})`);
       else if (r && !r.set && Math.abs(r.behind) > 30) this.log("goggles clock: could not be set");
+      if (r?.kept === true) this.log("goggles clock: the time kept while off is set too");
+      else if (r?.kept === false) this.log("goggles clock: the time kept while off could not be set (leave analog first)");
     } catch (e) {
       this.log(`goggles clock not read: ${e instanceof Error ? e.message : e}`);
     }
