@@ -696,6 +696,8 @@ static void dot(tg_ui *ui, int x, int y, uint32_t c) { tg_ui_rect(ui, x, y, 20, 
 
 /* ---- the two-pane screen ----------------------------------------------- */
 
+/* Tangzlol-FPV Mod: the release shown in the rail, the analog mod's version */
+#define TZ_FORK_VERSION "0.3.8"
 #define PAD 26
 #define RAIL_W 300
 #define PANE_GAP 24
@@ -1297,7 +1299,10 @@ static void pane_draw(tg_ui *ui, const tg_ui_screen *s) {
     /* this fork's name over the platform's it is made from (Tangzlol-FPV Mod analog: NOTICE) */
     brand_mark(ui, bx, by + 1, 34);   /* the mark where the platform draws it */
     tg_ui_text(ui, TG_FONT_STRONG, bx + 64, by - 2, "TinkerGlass", C_TEXT);
-    static const char FORK[] = "mod Tangzlol_FPV thai";
+    /* with the fork's release, which is its analog mod's version (mods/analog/mod.json; test/fork_version.test.ts keeps
+     * the two in step). The rail has room for 280 px: "thai" gave its place to the number, and a longer number takes "mod"'s */
+    static const char FORK_LONG[] = "mod Tangzlol_FPV " TZ_FORK_VERSION, FORK_SHORT[] = "Tangzlol_FPV " TZ_FORK_VERSION;
+    const char *FORK = tg_ui_text_width(ui, TG_FONT_SMALL, FORK_LONG) <= rail.w - 20 ? FORK_LONG : FORK_SHORT;
     int fw = tg_ui_text_width(ui, TG_FONT_SMALL, FORK);
     text_fit(ui, TG_FONT_SMALL, fw < rail.w - 20 ? rail.x + (rail.w - fw) / 2 : rail.x + 10, by + 34, FORK, rail.w - 20, C_MUTED);
     tg_ui_rect(ui, rail.x + 22, rail.y + 86, rail.w - 44, 1, 0, C_LINE);
