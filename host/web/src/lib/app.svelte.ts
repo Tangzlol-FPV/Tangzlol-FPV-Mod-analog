@@ -9,7 +9,7 @@
 // during those). Without the link (stock USB mode, a RAM try, mods stopped) ADB does it all.
 import { asset } from "$app/paths";
 import { bootStartState, type BootStartState } from "#core/bootstart.ts";
-import { syncClock, type ClockResult } from "#core/clock.ts";
+import { DATE_STATUS, syncClock, type ClockResult } from "#core/clock.ts";
 import { readBundle, sha256Hex, type Bundle } from "#core/bundle.ts";
 import { buildMismatch, device, firmwareFromBuild, firmwareInfo, type FirmwareInfo } from "#core/contract.ts";
 import { sleep, type Device } from "#core/device.ts";
@@ -905,7 +905,7 @@ class App {
       if (r?.set) this.log(`goggles clock set to this computer's (was ${r.behind} s ${r.behind >= 0 ? "behind" : "ahead"})`);
       else if (r && !r.set && Math.abs(r.behind) > 30) this.log("goggles clock: could not be set");
       if (r?.kept === true) this.log("goggles clock: the time kept while off is set too");
-      else if (r?.kept === false) this.log("goggles clock: the time kept while off could not be set (leave analog first)");
+      else if (r?.kept === false) this.log(`goggles clock: the time kept while off could not be set (if analog is on, leave it first; ${DATE_STATUS} on the goggles says why)`);
     } catch (e) {
       this.log(`goggles clock not read: ${e instanceof Error ? e.message : e}`);
     }

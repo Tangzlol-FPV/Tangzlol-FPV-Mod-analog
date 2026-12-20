@@ -1,5 +1,6 @@
 // dclock.c against a pretended duss_shell (a shell script) and init: the payload, the shared config and
-// duss_shell's flock files as they were, retries while the route is not up, refusals, the CLI's files.
+// duss_shell's flock files as they were, retries while the route is not up, refusals, the read-back, the pending
+// mark's token, the CLI's files.
 #define DCLOCK_HOST_TEST 1
 #define DCLOCK_NO_SPAWN 1
 #define TZ_DATE_AGENT_MS 300
@@ -54,7 +55,7 @@ static void sets_and_leaves_things_as_they_were(void) {
     snprintf(old_flock, sizeof old_flock, "%s/dji_mb_ctrl_old.flock", g_tmp);
     put(old_flock, "", 0644);
     mode("ok");
-    CHECK(dclock_set(1797748215000LL, 420, 1, err, sizeof err) == 0);
+    CHECK(dclock_set(1797748215000LL, 420, 1, NULL, err, sizeof err) == 0);
     slurp(g_conf, conf, sizeof conf);
     CHECK(!strcmp(conf, "DJI's own config\n"));
     struct stat st;
@@ -73,43 +74,70 @@ static void no_config_before_none_after(void) {
     char err[256];
     unlink(g_conf);
     mode("ok");
-    CHECK(dclock_set(1797748215000LL, 420, 0, err, sizeof err) == 0);
+    CHECK(dclock_set(1797748215000LL, 420, 0, NULL, err, sizeof err) == 0);
     CHECK(access(g_conf, F_OK) < 0);
 }
 
 static void tries_again_while_the_route_comes_up(void) {
     char err[256], text[2048];
     mode("refused2");
-    CHECK(dclock_set(1797748215000LL, 420, 0, err, sizeof err) == 0);
+    CHECK(dclock_set(1797748215000LL, 420, 0, NULL, err, sizeof err) == 0);
     slurp(g_log, text, sizeof text);
     int sends = 0;
     for (const char *p = text; (p = strstr(p, "msg_send")); p++) sends++;
     CHECK(sends == 3);
     mode("refused9");
-    CHECK(dclock_set(1797748215000LL, 420, 0, err, sizeof err) < 0 && strstr(err, "did not answer"));
+    CHECK(dclock_set(1797748215000LL, 420, 0, NULL, err, sizeof err) < 0 && strstr(err, "did not answer"));
 }
 
 static void refusals(void) {
     char err[256], text[2048];
     mode("result1");
-    CHECK(dclock_set(1797748215000LL, 420, 0, err, sizeof err) < 0 && strstr(err, "answered 1"));
+    CHECK(dclock_set(1797748215000LL, 420, 0, NULL, err, sizeof err) < 0 && strstr(err, "answered 1"));
     mode("ok");
-    CHECK(dclock_set(1600000000000LL, 420, 0, err, sizeof err) < 0);     /* nothing sent for a bad time */
+    CHECK(dclock_set(1600000000000LL, 420, 0, NULL, err, sizeof err) < 0);     /* nothing sent for a bad time */
     slurp(g_log, text, sizeof text);
     CHECK(text[0] == 0);
     strcpy(g_agent, "stopped");
-    CHECK(dclock_set(1797748215000LL, 420, 1, err, sizeof err) < 0 && strstr(err, "not running"));
+    CHECK(dclock_set(1797748215000LL, 420, 1, NULL, err, sizeof err) < 0 && strstr(err, "not running"));
     slurp(g_log, text, sizeof text);
     CHECK(text[0] == 0);
+    CHECK(dclock_set(1797748215000LL, 420, 0, NULL, err, sizeof err) < 0 && strstr(err, "leave analog first"));
+    slurp(g_log, text, sizeof text);
+    CHECK(text[0] == 0);                                     /* the web's set: refused at once, nothing sent */
     strcpy(g_agent, "running");
 }
 
 static void whole_hours_only(void) {
     char err[256], text[2048];
     mode("ok");
-    CHECK(dclock_set(1797748215000LL, 330, 0, err, sizeof err) == 0);    /* UTC+5:30 goes as UTC+5 */
+    CHECK(dclock_set(1797748215000LL, 330, 0, NULL, err, sizeof err) == 0);    /* UTC+5:30 goes as UTC+5 */
     slurp(g_log, text, sizeof text);
     CHECK(strstr(text, "2c01\n") != NULL);
+}
+
+static void reads_the_clock_back(void) {
+    char err[256];
+    struct timespec t;
+    clock_gettime(CLOCK_REALTIME, &t);
+    const long long now = t.tv_sec * 1000LL + t.tv_nsec / 1000000;
+    unsetenv("TZ_DATE_NO_VERIFY");
+    mode("ok");
+    CHECK(dclock_set(now, 0, 0, NULL, err, sizeof err) == 0);               /* the time this host shows */
+    CHECK(dclock_set(now + 3600000, 0, 0, NULL, err, sizeof err) < 0 && strstr(err, "ms off"));   /* not applied */
+    setenv("TZ_DATE_NO_VERIFY", "1", 1);
+}
+
+static void a_new_mark_meanwhile_stays(void) {
+    char p[160];
+    snprintf(p, sizeof p, "%s/" TZ_DATE_PENDING, g_dir);
+    dclock_pending();
+    mode("ok_repend");          /* analog came back during the set: a new mark */
+    char *argv[] = { "analog_view", "set-date", "--epoch=1797748215000", "--offset=420", NULL };
+    CHECK(dclock_cli(4, argv) == 0);
+    CHECK(access(p, F_OK) == 0);
+    mode("ok");
+    CHECK(dclock_cli(4, argv) == 0 && access(p, F_OK) < 0);
 }
 
 static void cli_files(void) {
@@ -150,20 +178,23 @@ int main(void) {
                "n=$(grep -c msg_send \"%s\")\n"
                "case \"$FAKE_MODE\" in\n"
                "  ok) ;;\n"
+               "  ok_repend) echo new > \"%s/" TZ_DATE_PENDING "\" ;;\n"
                "  result1) printf 'resp_len 1, resp_data:\\n01 \\nfailed count: 0/1\\n'; exit 0 ;;\n"
                "  refused2) [ \"$n\" -gt 2 ] || { echo 'Connection refused'; exit 1; } ;;\n"
                "  *) echo 'host no response'; exit 1 ;;\n"
                "esac\n"
                "printf 'resp_len 1, resp_data:\\n00 \\nfailed count: 0/1\\n'\n",
-            g_log, g_conf, g_tmp, g_log);
+            g_log, g_conf, g_tmp, g_log, g_dir);
     fclose(f);
     chmod(shell, 0755);
     setenv("TZ_DATE_SHELL", shell, 1);
     setenv("TZ_DATE_CONFIG", g_conf, 1);
     setenv("TZ_DATE_TMP", g_tmp, 1);
     setenv("TZ_DATE_DIR", g_dir, 1);
+    setenv("TZ_DATE_NO_VERIFY", "1", 1);    /* the pretended service does not move this host's clock */
     payload_bytes(); sets_and_leaves_things_as_they_were(); no_config_before_none_after();
-    tries_again_while_the_route_comes_up(); refusals(); whole_hours_only(); cli_files();
+    tries_again_while_the_route_comes_up(); refusals(); whole_hours_only(); reads_the_clock_back();
+    a_new_mark_meanwhile_stays(); cli_files();
     snprintf(c, sizeof c, "rm -rf %s", g_dir);
     if (system(c) != 0) fails++;
     puts(fails ? "FAILED" : "ok");

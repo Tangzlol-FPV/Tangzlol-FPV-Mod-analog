@@ -55,8 +55,9 @@ test("a set clock goes into DJI's lasting clock too, with this computer's zone",
   const { dev, cmds } = fake(String(NOW / 1000 - 3600), 0, "ok=1\nepoch=1797411323\noffset_minutes=420\nerror=\n");
   const r = await syncClock(dev, () => NOW, 420);
   assert.deepEqual(r, { behind: 3600, set: true, kept: true });
-  assert.match(cmds[2], /^\[ -x \/vendor\/tinkerglass\/current\/mods\/analog\/bin\/analog_view \] && true /);
-  assert.match(cmds[2], /set-date --epoch=1797411323000 --offset=420$/);
+  assert.match(cmds[2], /^if \[ -x \/vendor\/tinkerglass\/current\/mods\/analog\/bin\/analog_view \] && true; then /);
+  assert.match(cmds[2], /set-date --epoch=1797411323000 --offset=420; else echo skipped; fi$/);
+  assert.doesNotMatch(cmds[2], /exit/);            /* the device's rc wrapper runs after it */
 });
 
 test("a lasting clock that cannot be set is told apart", async () => {
@@ -67,5 +68,10 @@ test("a lasting clock that cannot be set is told apart", async () => {
 test("a clock in step whose lasting clock the analog mod lost is set there", async () => {
   const { dev, cmds } = fake(String(NOW / 1000 - 2), 0, "ok=1\n");
   assert.deepEqual(await syncClock(dev, () => NOW, -300), { behind: 2, set: false, kept: true });
-  assert.match(cmds[1], /--offset=-300$/);
+  assert.match(cmds[1], /--offset=-300; else/);
+});
+
+test("an analog mod without set-date (before 0.3.7) counts as not tried", async () => {
+  const { dev } = fake(String(NOW / 1000 - 3600), 0, "usage: analog_view -f MHz ...\n");
+  assert.deepEqual(await syncClock(dev, () => NOW, 420), { behind: 3600, set: true });
 });

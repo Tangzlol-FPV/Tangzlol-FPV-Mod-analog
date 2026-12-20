@@ -324,7 +324,7 @@ int service(const char *dir, const char *self, const char *hook, volatile int *s
         }
         usleep(POLL_MS * 1000);
     }
-    if (taken) gfsk_back();             /* first: it takes no time, and tgd may not leave us any */
+    if (taken) gfsk_back(!*stop);       /* first: it takes no time, and tgd may not leave us any */
     if (capture_full(0) == CAPTURE_CHANGED) say("DJI's screen capture is as it was");      /* the UI ended while recording */
     finish(child);
     if (taken) clock_back();            /* digital gets the panel's clock as it was, whatever became of the picture */

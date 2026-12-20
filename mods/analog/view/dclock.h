@@ -42,6 +42,11 @@
 #ifndef TZ_DATE_RETRY_MS                  /* the host test waits less */
 #define TZ_DATE_RETRY_MS     1500
 #endif
+#define TZ_DATE_TOLERANCE_S  2             /* the clock read back after a set */
+#define TZ_DATE_READBACK_TRIES 5
+#define TZ_DATE_READBACK_MS  500
+#define TZ_DATE_ALARM_S      100           /* the detached set's limit: every wait above, and room to spare */
+#define TZ_DATE_LOCK         "date.lock"   /* in TG_PATH_ANALOG_DIR: one set at a time */
 #define TZ_DATE_RESULT       "date.status" /* in TG_PATH_ANALOG_DIR: the last outcome, for a look over ADB */
 #define TZ_DATE_PENDING      "date.pending" /* in TG_PATH_ANALOG_DIR: the module was held in reset, not set since */
 
@@ -50,14 +55,18 @@
 int dclock_payload(long long epoch_s, int offset_min, unsigned char out[9]);
 
 /* Sets DJI's date to epoch_ms (right at the call) and offset_min (whole hours kept), waiting first for the
- * module's agent when wait_agent. 0, or -1 with the reason in err. */
-int dclock_set(long long epoch_ms, int offset_min, int wait_agent, char *err, size_t n);
+ * module's agent when wait_agent (else refused at once without it), and reads the clock back. *sent (may be NULL):
+ * the second that went out. 0, or -1 with the reason in err. A stale system time (a boot's old date, tgd's floor
+ * after a power-off in analog) cannot be told from a right one: it is set as it is, and a host corrects it. */
+int dclock_set(long long epoch_ms, int offset_min, int wait_agent, long long *sent, char *err, size_t n);
 
-/* `analog_view set-date [--epoch=MS --offset=MIN]`: the system's time and zone without the two. Writes the
- * outcome to TZ_DATE_RESULT and clears TZ_DATE_PENDING on success. */
+/* `analog_view set-date [--epoch=MS --offset=MIN] [--wait]`: the system's time and zone without the two. One at a
+ * time (TZ_DATE_LOCK); a stop signal or the alarm ends it with the shared config put back. Writes the outcome to
+ * TZ_DATE_RESULT and, on success, clears TZ_DATE_PENDING if it is still the mark it found and the agent runs. */
 int dclock_cli(int argc, char **argv);
 
-/* gfsk_quiet() held the module in reset: its time is lost until a set (TZ_DATE_PENDING, kept across boots). */
+/* gfsk_quiet() is about to hold the module in reset: its time is lost until a set (TZ_DATE_PENDING, kept across
+ * boots; a new token each time). */
 void dclock_pending(void);
 
 /* The detached `set-date` for gfsk_back(), when the module was held in reset since the last set. */

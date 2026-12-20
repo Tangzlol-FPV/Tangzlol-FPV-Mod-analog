@@ -39,12 +39,14 @@ int gfsk_quiet(void) {
         dclock_pending();       /* before the reset: the time the module keeps for dji_sys goes with it */
         if (pin(TG_GFSK_RESET, "0") == 0 && pin(TG_GFSK_AMPLIFIER, "1") == 0 && pin(TG_GFSK_SYNC, "0") == 0) return 0;
     }
-    gfsk_back();
+    gfsk_back(1);
     return -1;
 }
 
-/* With the agent back, the date goes back into the module (dclock.h), by a detached set that waits for it. */
-void gfsk_back(void) {
+/* With the agent back, the date goes back into the module (dclock.h), by a detached set that waits for it. Not
+ * while the session stops (tgd's stop_apps() has already looked for our processes; uninstall, power-off): the mark
+ * stays for the next way out of analog or a host. */
+void gfsk_back(int set_date) {
     if (__system_property_set(AGENT, "1") != 0) fprintf(stderr, "gfsk: its agent cannot be started\n");
-    else dclock_after_gfsk();
+    else if (set_date) dclock_after_gfsk();
 }

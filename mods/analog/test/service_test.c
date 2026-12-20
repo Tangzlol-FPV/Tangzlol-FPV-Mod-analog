@@ -31,7 +31,8 @@ int radio_load(const char *hook, const volatile int *stop) {
 /* DJI's 2.4 GHz module */
 static _Atomic int g_quiet, g_quiets, g_quiet_fails, g_late;      /* late: still quiet when the radio was put back */
 int gfsk_quiet(void) { g_quiets++; if (g_quiet_fails) return -1; g_quiet = 1; return 0; }
-void gfsk_back(void) { g_quiet = 0; }
+static _Atomic int g_dated = -1;     /* gfsk_back()'s set_date: the date put back, but not while stopping */
+void gfsk_back(int set_date) { g_quiet = 0; g_dated = set_date; }
 static int g_full, g_full_late;         /* a recording's change in DJI's capture; late: made while the radio is put back */
 int capture_full(int on) { const int was = g_full; g_full = on; return was == on ? CAPTURE_OK : CAPTURE_CHANGED; }
 int radio_stock(int wait) { (void)wait; g_late |= g_quiet; g_stocks++; if (g_full_late) g_full = 1; g_hooked = 0; return 0; }
@@ -456,11 +457,11 @@ static void module_is_quiet_while_analog_is_on(void) {
     CHECK(until("analog.status", "name=R6") && g_quiet && g_quiets == 1);
     file("analog.cmd", "set-mode digital\n");
     pthread_join(T, NULL);
-    CHECK(!g_quiet);
+    CHECK(!g_quiet && g_dated == 1);
     start("search all\n", "good");
     CHECK(quiet_comes());
     end();
-    CHECK(!g_quiet);
+    CHECK(!g_quiet && g_dated == 0);
     start(R5, "crash");
     pthread_join(T, NULL);
     CHECK(g_rc == 1 && !g_quiet);

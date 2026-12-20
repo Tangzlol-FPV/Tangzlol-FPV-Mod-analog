@@ -20,6 +20,7 @@ export function setDateArg(ms: number): string {
  *  (mods/analog/view/dclock.c), and its marker for a date the mod lost there. */
 export const ANALOG_VIEW = "/vendor/tinkerglass/current/mods/analog/bin/analog_view";
 export const DATE_PENDING = "/data/tinkerglass/data/analog/date.pending";
+export const DATE_STATUS = "/data/tinkerglass/data/analog/date.status";
 
 export interface ClockResult {
   /** seconds the goggles were behind (positive) or ahead */
@@ -34,9 +35,10 @@ export interface ClockResult {
 async function keepDate(dev: Device, now: () => number, offsetMin: number, force: boolean): Promise<boolean | undefined> {
   const when = force ? "true" : `[ -e ${DATE_PENDING} ]`;
   const r = await dev.sh(
-    `[ -x ${ANALOG_VIEW} ] && ${when} || { echo skipped; exit 0; }; ${ANALOG_VIEW} set-date --epoch=${Math.round(now())} --offset=${offsetMin}`,
+    `if [ -x ${ANALOG_VIEW} ] && ${when}; then ${ANALOG_VIEW} set-date --epoch=${Math.round(now())} --offset=${offsetMin}; else echo skipped; fi`,
   );
-  if (r.out.trim() === "skipped") return undefined;
+  // skipped, or an analog mod older than 0.3.7 (its usage, no ok= line): not tried
+  if (r.out.trim() === "skipped" || !/(^|\n)ok=[01](\n|$)/.test(r.out)) return undefined;
   return r.code === 0 && /(^|\n)ok=1(\n|$)/.test(r.out);
 }
 

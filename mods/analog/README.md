@@ -309,16 +309,21 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   in its log.
 - **The goggles' date comes back after analog (Tangzlol-FPV Mod 0.3.7).** The Goggles 3 have no RTC: `dji_sys` keeps the
   time in the 2.4 GHz module ("sync time to GFSK" in its log) and reads it back at boot ("recover utc from GFSK"), as
-  measured by dmitrii-galantsev for [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock).
-  Holding that module in reset for analog lost the time, so every later boot started at a wrong date, also in O4 flights.
-  Before the reset the service marks the date as lost (`date.pending` in the mod's data folder, kept across boots); after
-  `gfsk_back()` a detached `analog_view set-date --wait` waits for DJI's agent, sends DJI's own set-date message
-  (`sys_event_set_date`, 00/4a, through `duss_shell` and the agent's channel 0x0e03) with the system's time and zone, and
-  clears the mark ([view/dclock.c](view/dclock.c); the outcome in `date.status`). `duss_shell`'s shared config is put back
-  and its new flock files removed. Switching the goggles off while still in analog loses the time again: tgd then keeps
-  the clock from going back before its last saved minute, and the web's clock button (with analog off) sets it right.
-  A power cut in the middle of a set can leave `duss_shell`'s config as the set wrote it. Host-tested only; **not yet
-  tested on the goggles**.
+  measured by dmitrii-galantsev for [tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock)
+  (reboots only, not a power-off). That holding the module in reset for analog loses that time is inferred from it and
+  from the wrong dates we saw (every boot at about 11 Dec 2026), **not measured yet**. Before the reset the service marks
+  the date as lost (`date.pending` in the mod's data folder, a new token each time, kept across boots); after leaving
+  analog a detached `analog_view set-date --wait` waits for DJI's agent, sends DJI's own set-date message
+  (`sys_event_set_date`, 00/4a, through `duss_shell` and the agent's channel 0x0e03) with the system's time and zone (whole
+  hours: the goggles drop the rest), reads the clock back, and clears the mark if it is still the one it found
+  ([view/dclock.c](view/dclock.c); the outcome in `date.status`). One set runs at a time (`date.lock`); `duss_shell`'s
+  shared config is put back and its new flock files removed, also when tgd stops it. A session that stops while analog is
+  on (tgd stop, uninstall, power-off) sets nothing: the mark waits for the next way out of analog or the web. Switching
+  the goggles off while still in analog loses the time again; tgd then keeps the clock from going back before its last
+  saved minute, which a later set writes to the module as it is (it cannot be told from a right time), and the web's
+  clock button (analog off) sets it right. A power cut in the middle of a set can leave `duss_shell`'s config as the set
+  wrote it. The C tests (`test/dclock_test.c`, `test/gfsk_test.c`, `test/service_test.c`) need Linux and were **not run**
+  for this version; **not yet tested on the goggles**.
 - No writes to `/system`, `/vendor` or any partition.
 
 ## Build and test

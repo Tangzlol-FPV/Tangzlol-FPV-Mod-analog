@@ -9,5 +9,6 @@
 
 /* 0, or -1: then it works on as before */
 int gfsk_quiet(void);
-void gfsk_back(void);
+/* set_date: the date goes back into the module too (dclock.h); not while the session stops */
+void gfsk_back(int set_date);
 #endif

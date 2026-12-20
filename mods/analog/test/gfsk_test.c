@@ -63,10 +63,13 @@ static void waits_for_an_agent_still_stopping(void) {
 static void back_with_the_agent(void) {
     fresh();
     gfsk_quiet();
-    gfsk_back();
+    gfsk_back(1);
     CHECK(g_running && working() && g_after == 1);
-    gfsk_back();
+    gfsk_back(1);
     CHECK(g_running && working() && g_after == 2);          /* dclock.c itself sets only a date marked lost */
+    gfsk_quiet();
+    gfsk_back(0);                                           /* the session stops: the mark waits */
+    CHECK(g_running && working() && g_after == 2);
 }
 static void left_alone_under_an_agent_that_stays(void) {
     fresh();
