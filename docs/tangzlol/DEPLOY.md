@@ -110,3 +110,11 @@
     bundle บนเว็บ sha256 `5d0dbeba…` ตรงกับที่ build (ไทยและอังกฤษเท่ากัน); analog ใน bundle = 0.3.5; รุ่นเว็บ `0.5.0-dev-39434196`;
     การ์ดและประวัติ 0.3.5 ขึ้นทั้งสองภาษา; เว็บหลัก `/th` = 200
   - ยังไม่ได้ทดสอบ: ติดตั้งถาวร/อัปเกรด 0.3.3 → 0.3.5 จากเว็บจริงบนแว่น, บินตัวที่ปิดเสาสายคาดหัว, กล้อง PAL, หน้าเว็บใน Chrome จริง
+- 2026-12-20: Owner "Mod เป็นต้นเหตุแน่นอน เริ่มแก้ไขได้เลย" (วันที่บนแว่น/คลิปไม่อัปเดตหลังใช้ mod) → analog **0.3.7** บน branch
+  `tz/gfsk-clock` (ฐาน live 0.3.5 `f11e624c`): ใส่วันที่กลับลงโมดูล 2.4 GHz ของ DJI หลังออกจาก analog (`view/dclock.c`, port จาก
+  tinkerglass-mod-clock) + เว็บตั้งเวลาที่แว่นจำไว้ตอนปิดเครื่อง. Antigravity Phase 15: r1 CONDITIONAL PASS (3 MAJOR) → r2 CONDITIONAL PASS
+  (1 MAJOR) → r3 CONDITIONAL PASS **0 MAJOR** บน `847b90f6` (MINOR 6 ข้อค้าง, `evidence/antigravity_phase15/`)
+  - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.7/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-7`, version id
+    `7e9d580e-…`); เว็บหลักไม่ได้ deploy ใหม่
+  - curl: `/test/0.3.7/` = 200 (มี 0.3.7), `/test/0.3.6-1/` = 200, เว็บหลัก = 200
+  - ยังไม่ได้ทดสอบ: test ภาษา C (ต้อง Linux), ทุกอย่างบนแว่นจริง (สาเหตุยังเป็น INFERRED); ห้ามขึ้นเว็บหลักจนกว่าจะทดสอบบนแว่นผ่าน
