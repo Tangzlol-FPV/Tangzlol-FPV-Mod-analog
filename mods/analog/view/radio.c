@@ -448,6 +448,7 @@ static int take_frame(unsigned bytes) {
     void (*const take)(radio_frame_t *) = R.small ? __atomic_load_n(&R.direct, __ATOMIC_ACQUIRE) : NULL;
     radio_frame_t *f = full || take ? &spare : &R.ring[R.wr % RING];
     f->body = f->u.bytes + sizeof f->u.h;
+    f->have = bytes > sizeof f->u.h ? bytes - (unsigned)sizeof f->u.h : 0;      /* Tangzlol-FPV Mod: for the recorder (view.c) */
     if (R.small) {
         const uint8_t *const p = piece_wait(), *const c = R.twin[R.head] ? R.twin[R.head] + R.piece * IQP_SMALL_BYTES : NULL;
         if (!p) return -1;

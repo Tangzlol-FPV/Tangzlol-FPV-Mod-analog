@@ -324,12 +324,12 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
     antennas, as in 0.3.3, so it takes no looks at the headband's. What this README says of the headband elsewhere is
     upstream's.
 - **The panel's clock gets its rate back.** While a picture is shown, the fraction of the PLL behind the panel's pixel clock
-  is written directly, by at most 100 millionths: the kernel has no call for it and never changes it after boot. The DSI
+  is written directly, by at most 250 millionths (100 before 0.3.8): the kernel has no call for it and never changes it after boot. The DSI
   link's reference, the front camera's clock and the second display path come from the same PLL and move with it. It is
   written only where the device tree names the known PLL, marks its rate as one the kernel leaves alone, and its
   registers read as its own rate, or as what a run that was killed may have left of it. While it follows, it moves by
-  one millionth a refresh at most; it is put back in one step: by the picture when it ends, by the service after a
-  picture that died or was killed and on every way back to digital. After a killed service it stays, within those 100
+  10 millionths a refresh at most (one before 0.3.8); it is put back in one step: by the picture when it ends, by the service after a
+  picture that died or was killed and on every way back to digital. After a killed service it stays, within those 250
   millionths, until the next picture starts, or a power cycle; so it does where the service cannot reach it, which it says
   in its log.
 - **The goggles' date comes back after analog where the 2.4 GHz module had to be held in reset (Tangzlol-FPV Mod 0.3.7,

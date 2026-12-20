@@ -787,6 +787,7 @@ static int replay(FILE *fp, radio_frame_t *r) {
         if (fread(&r->u.h, sizeof r->u.h, 1, fp) != 1) return -1;
     }
     r->body = r->u.bytes + sizeof r->u.h;
+    r->have = 0;
     /* the bytes after the header: a sample has 1, 2 or 8 of them, and some formats a prelude (iqrec.h) */
     const uint32_t body = iqrec_payload(&r->u.h);
     if (r->u.h.magic != IQP_MAGIC || !iqrec_known(&r->u.h) || r->u.h.n > OFFSET_BLOCK || body + sizeof r->u.h > sizeof r->u.bytes ||
@@ -832,7 +833,7 @@ static void frame_in(radio_frame_t *r) {
     pthread_mutex_unlock(&C.mu);
     if (r->u.h.n) __atomic_store_n(&g_heard, heard(r), __ATOMIC_RELAXED);
     clock_frame(r);
-    if (!g_file) iqrec_parts(&r->u.h, r->body, iqrec_payload(&r->u.h));    /* Tangzlol-FPV Mod: only copies, and only while a recording runs */
+    if (!g_file) iqrec_parts(&r->u.h, r->body, r->have);    /* Tangzlol-FPV Mod: only copies, and only while a recording runs */
     if (!g_file && g_auto) gain_follow(r);
     clean(r);
 }

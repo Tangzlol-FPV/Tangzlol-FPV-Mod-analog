@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Tangzlol_FPV (Tangzlol-FPV Mod analog, a fork of tinkerglass)
 // The goggles' date put back into DJI's 2.4 GHz module (view/dclock.c), with a pretended duss_shell and init.
 // Run: pnpm test (or tsx --test mods/analog/test/dclock.test.ts)
 import assert from "node:assert/strict";

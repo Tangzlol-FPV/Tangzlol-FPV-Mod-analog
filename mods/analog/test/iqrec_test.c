@@ -211,6 +211,25 @@ int main(int argc, char **argv)
         CHECK(read_back(path, &samples, &lost, &sum) == 3 && lost == 8000 + 3000, "the two left out are in the first one's lost: %llu", (unsigned long long)lost);
     }
 
+    /* ---- header and body apart (the viewer's radio_direct), and a header that claims more than came ---- */
+    {
+        static uint8_t apart[IQREC_FRAME];
+        struct iqp_frame_hdr h;
+        CHECK(iqrec_start(path, 100, RATE, 1u << 20) == 0, "start, parts");
+        g_wantn = 0;
+        const uint32_t len = make(IQP_FMT_IQ8_MRC4, 0, 2016, 0);
+        memcpy(&h, g_frame, sizeof h);
+        memcpy(apart, g_frame + sizeof h, len - sizeof h);
+        iqrec_parts(&h, apart, 4096 - (uint32_t)sizeof h);
+        want(len);
+        h.n = 4080;                     /* passes the radio's own check of a 4096 byte piece, and would be 8176 bytes */
+        iqrec_parts(&h, apart, 4096 - (uint32_t)sizeof h);
+        h.n = 2016;
+        iqrec_parts(&h, apart, 0);      /* nothing there */
+        CHECK(iqrec_stop(&r) == 0 && r.frames == 1 && r.left_out == 2, "parts: %u frames, %u left out", r.frames, r.left_out);
+        CHECK(same(path), "the one whole frame is in the file, byte for byte");
+    }
+
     /* ---- a write that fails ends it, and says why ---- */
     {
         CHECK(iqrec_start(path, 100, RATE, 1u << 30) == 0, "start");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Tangzlol_FPV (Tangzlol-FPV Mod analog, a fork of tinkerglass)
 // dclock.c against a pretended duss_shell (a shell script) and init: the payload, the shared config and
 // duss_shell's flock files as they were, retries while the route is not up, refusals, the read-back, the pending
 // mark's token, the CLI's files.

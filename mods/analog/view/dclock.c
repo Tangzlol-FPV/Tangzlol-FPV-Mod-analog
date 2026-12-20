@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* dclock.c: see dclock.h. The duss_shell part is ported from tinkerglass-mod-clock src/clock.c by Dmitrii
- * Galantsev (AGPL-3.0-or-later); changed for this fork in December 2026 (a detached set after analog, a pending
+ * Galantsev (AGPL-3.0-or-later); changed for this fork (Tangzlol-FPV Mod analog, Tangzlol_FPV) in December 2026 (a detached set after analog, a pending
  * mark, the web's set through the same program). */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE

@@ -25,6 +25,7 @@ typedef struct {
     uint32_t pos, run;                  /* the first sample's place in the stream, lost ones counted; a stream begun again is another run */
     int led;                            /* 1: the radio follows the level itself (IQP_F_FAST_GAIN) and `gain` is what it chose */
     const uint8_t *body;                /* what follows the header: in `u`, or where the radio's transfer put it (radio_direct) */
+    uint32_t have;                      /* Tangzlol-FPV Mod: the bytes that are there at `body`, whatever the header says of itself */
     union { struct iqp_frame_hdr h; uint8_t bytes[RADIO_FRAME_MAX]; } u;
 } radio_frame_t;
 
