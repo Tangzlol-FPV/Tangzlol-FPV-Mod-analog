@@ -440,6 +440,19 @@ static int piece_done(void) {
     return submit_in(i);
 }
 
+/* Tangzlol-FPV Mod: the bytes a frame holds after its header, by what the header says of itself. The decoder (view.c,
+ * clean) reads that many at `body` and writes a byte a sample into blocks of 8192 (OFFSET_BLOCK, IQLP_MAX); upstream's
+ * check below compares the samples with the bytes that came, which lets a broken header ask for up to eight times
+ * what is there */
+static unsigned held(const struct iqp_frame_hdr *h) {
+    switch (h->fmt & IQP_FMT_MASK) {
+    case IQP_FMT_PH8X2:    return h->n ? IQP_PH8X2_PRELUDE + 2u * h->n : 0;
+    case IQP_FMT_IQ8X4:    return 8u * h->n;
+    case IQP_FMT_IQ8_MRC4: return h->n ? IQP_IQ8_MRC4_PRELUDE + 2u * h->n : 0;
+    default:               return h->n;
+    }
+}
+
 static int take_frame(unsigned bytes) {
     static radio_frame_t spare;
     pthread_mutex_lock(&R.mu);
@@ -459,6 +472,7 @@ static int take_frame(unsigned bytes) {
         } else copy_uncached(f->u.bytes, p, IQP_SMALL_BYTES);
     } else if (read_exact(f->u.bytes, bytes) < 0) return -1;
     if (f->u.h.magic != IQP_MAGIC || f->u.h.n + sizeof f->u.h > bytes) return -1;
+    if (f->u.h.n > (R.small ? IQP_SMALL_N : 8192u) || held(&f->u.h) > f->have) return -1;      /* Tangzlol-FPV Mod: see held() */
     if (R.epoch_wait && --R.epoch_wait == 0) { R.epoch++; R.gain_in = R.gain_now; }
     f->led = (R.first.a[3] & IQP_F_FAST_GAIN) && f->u.h.shift >= IQP_GAIN_LEAST;
     if (f->led) {
