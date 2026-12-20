@@ -110,3 +110,11 @@
     bundle บนเว็บ sha256 `5d0dbeba…` ตรงกับที่ build (ไทยและอังกฤษเท่ากัน); analog ใน bundle = 0.3.5; รุ่นเว็บ `0.5.0-dev-39434196`;
     การ์ดและประวัติ 0.3.5 ขึ้นทั้งสองภาษา; เว็บหลัก `/th` = 200
   - ยังไม่ได้ทดสอบ: ติดตั้งถาวร/อัปเกรด 0.3.3 → 0.3.5 จากเว็บจริงบนแว่น, บินตัวที่ปิดเสาสายคาดหัว, กล้อง PAL, หน้าเว็บใน Chrome จริง
+- 2026-12-20: Owner สั่ง push และ deploy หน้าทดสอบแยก (ไม่ถามซ้ำ) → `https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/test/0.3.6-1/`
+  (ไทย, อังกฤษที่ `/en/`), Worker แยก `tinkerglass-mod-tangzlol-fpv-test-0-3-6-1` (assets อย่างเดียว, version `a06cdae6`),
+  build จาก `5bdf8460` (branch `tz/test-site-0.3.6-1`) ด้วย `host/web/build-tangzlol-test.sh 0.3.6-1 "analog 0.3.6-1.native"`;
+  Antigravity Phase 14 รอบ 1 PASS. เว็บหลักและ Worker เดิมไม่ได้ deploy ใหม่
+  - ตรวจด้วย curl: `/`, `/app/`, `/mods/`, `/about/`, `/mod/local/analog`, service worker, bundle และ `/en/`, `/en/app/`, `/en/service-worker.js` = 200;
+    path ไม่มี `/` ท้าย = 307 ไป `/`; `usb=(self)`; bundle sha256 `7e604aad…` ตรงกับที่ build; เว็บหลัก `/`, `/app/`, `/en/`, `/api/testers`, `/th` = 200 และไม่มีแถบทดสอบ
+  - Browser ในแอป Claude: แถบทดสอบ + `noindex` ขึ้น, WebUSB อนุญาต; service worker register ไม่ได้ใน browser ตัวนี้ทั้งหน้าทดสอบและเว็บหลัก (ข้อจำกัดของ browser นี้)
+  - ลบหน้าทดสอบ: `(cd host/web/deploy-test/0.3.6-1 && wrangler delete)`; รุ่นทดสอบใหม่: build ด้วยชื่อรุ่นใหม่ ได้ Worker และ path ของตัวเอง
