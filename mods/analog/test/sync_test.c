@@ -148,6 +148,26 @@ static void starts_in_noise(void) {
     steady(150, "after starting in noise");
 }
 
+/* A lock taken in 150 to 500 ms of noise runs on the line period of the standard seen before it, never the other's.
+ * Found in noise, the pulses are often nearer PAL's period: on a flight's recording (2026-12-17) an NTSC picture came
+ * back sheared, dark and grey. Here 5 of these 12 noises did that before; on this clean signal it lasts a few ms. */
+static void period_after_noise(void) {
+    for (int s = 0; s < 12; s++) {
+        memset(&d, 0, sizeof d);
+        fm_cvbs_init(&d, (uint32_t)FS, 1);
+        fed = 0; phase = 0; n0 = 400.3; rs = 88172645463325252ull + (uint64_t)s * 7919;
+        run((long)(0.25 * FS), 0);
+        run((long)((150 + (s % 8) * 50) * 1e-3 * FS), 1);
+        double worst = 0;
+        for (int k = 0; k < 40; k++) {
+            run(2048, 0);
+            const double ppm = fabs(d.p_est / PL - 1) * 1e6;
+            if (d.hsync_locked && ppm > worst) worst = ppm;
+        }
+        CHECK(worst <= CVBS_H_PPM + 1, "noise %d: locked %.0f ppm off NTSC's line period", s, worst);
+    }
+}
+
 /* Gaps at the edges of a field: one ending before line 0 (cur_line below 0 after a field sync taken early) leaves
  * the buffer's write offset in it; one starting after the predicted field sync, before that field has ended,
  * keeps the field's phase */
@@ -246,13 +266,44 @@ static void fields_known(void) {
     CHECK(!fm_cvbs_field(&d, &ago, &period), "fields known without the flywheel");
 }
 
+/* steady_black: the levels come back with the picture after a second of snow; noise lines that passed the height test
+ * by chance used to keep them from being learnt again, and the picture came back late and dark (review R1) */
+static double picture_mean(void) {
+    double s = 0; long n = 0;
+    for (int l = 40; l < 200; l++) for (int x = 100; x < 540; x++) {
+#ifdef CVBS_OUT_YUV
+        s += d.out_y[l][x];
+#else
+        s += (d.fb[l * CVBS_OUT_W + x] >> 8) & 0xff;     /* green */
+#endif
+        n++; }
+    return s / n;
+}
+static void levels_after_snow(void) {
+    memset(&d, 0, sizeof d);
+    fm_cvbs_init(&d, (uint32_t)FS, 1);
+    d.steady_black = 1;
+    fed = 0; phase = 0; rs = 7654321ull; n0 = 400.3;
+    run((long)(0.4 * FS), 0);
+    const double before = picture_mean();
+    CHECK(d.lv_n > 0, "levels learnt from the clean picture");
+    run((long)(1.2 * FS), 1);
+    CHECK(d.lv_n == 0, "forgotten in snow: %d lines", d.lv_n);
+    n0 = (double)fed + 333.3;
+    run((long)(0.1 * FS), 0);           /* six fields */
+    const double after = picture_mean();
+    CHECK(fabs(after - before) < 4, "the picture after the snow at its level: %.1f, before %.1f", after, before);
+}
+
 int main(void) {
     scenario(1);
     false_field_syncs();
     fields_move();
     fields_known();
     starts_in_noise();
+    period_after_noise();
     field_edge_gaps();
+    levels_after_snow();
     scenario(0);                        /* the old decoder: runs through, its errors are not judged */
     if (fails) return 1;
     puts("sync: ok");

@@ -41,3 +41,8 @@ export const OTHER_LANG_BASE: string = import.meta.env.VITE_TZ_LANG_OTHER || "";
 export const SITE_BASE: string = import.meta.env.VITE_TZ_BASE || "";
 /** where testers send feedback; empty until the Owner names one */
 export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";
+/** a test page for co-developers (build-tangzlol-test.sh): the version it carries ("": the live site), the live site's
+ *  edition to go back to, and the source of the commit it was built from; the page asks search engines not to list it */
+export const TEST_LABEL: string = import.meta.env.VITE_TZ_TEST || "";
+export const TEST_MAIN_URL: string = import.meta.env.VITE_TZ_TEST_MAIN || "";
+export const TEST_SOURCE_URL: string = import.meta.env.VITE_TZ_TEST_SOURCE || "";

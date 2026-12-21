@@ -164,18 +164,18 @@ static inline int iqrec_start(const char *path, unsigned secs, unsigned rate, ui
     return iqrec_start_ring(path, secs, rate, limit, IQREC_RING);
 }
 
-/* A frame from the radio: its header and the bytes after it, `have` of them in all. Never waits. */
-static inline void iqrec_frame(const uint8_t *frame, uint32_t have)
+/* A frame from the radio: its header, and `have` bytes after it at `body`, which need not follow the header (the
+ * viewer's radio_direct leaves them where the radio's transfer put them). Never waits. */
+static inline void iqrec_parts(const struct iqp_frame_hdr *hdr, const uint8_t *body, uint32_t have)
 {
     if (!__atomic_load_n(&g_iqrec.on, __ATOMIC_ACQUIRE)) return;
     struct iqp_frame_hdr h;
-    if (have < sizeof h) return;
-    memcpy(&h, frame, sizeof h);
+    memcpy(&h, hdr, sizeof h);
     if (h.magic != IQP_MAGIC) return;
     const uint32_t len = (uint32_t)sizeof h + iqrec_payload(&h);
     const uint64_t stands = (uint64_t)h.n + h.lost;
     const uint64_t rd = __atomic_load_n(&g_iqrec.rd, __ATOMIC_ACQUIRE);
-    const int whole = iqrec_known(&h) && len <= have && len <= IQREC_FRAME;
+    const int whole = iqrec_known(&h) && len - (uint32_t)sizeof h <= have && len <= IQREC_FRAME;
     if (whole && g_iqrec.queued + len > g_iqrec.limit) {
         __atomic_store_n(&g_iqrec.on, 0, __ATOMIC_RELEASE);    /* the file may not grow further */
         return;
@@ -193,17 +193,26 @@ static inline void iqrec_frame(const uint8_t *frame, uint32_t have)
         memcpy(head, &h, sizeof h);
         for (uint32_t i = 0; i < sizeof h; i++) g_iqrec.ring[(at + i) % g_iqrec.size] = head[i];
         at = (at + (uint32_t)sizeof h) % g_iqrec.size;
-        const uint32_t body = len - (uint32_t)sizeof h;
+        const uint32_t n = len - (uint32_t)sizeof h;
         uint32_t first = g_iqrec.size - at;
-        if (first > body) first = body;
-        memcpy(g_iqrec.ring + at, frame + sizeof h, first);
-        memcpy(g_iqrec.ring, frame + sizeof h + first, body - first);
+        if (first > n) first = n;
+        memcpy(g_iqrec.ring + at, body, first);
+        memcpy(g_iqrec.ring, body + first, n - first);
         g_iqrec.queued += len;
         __atomic_store_n(&g_iqrec.wr, g_iqrec.wr + len, __ATOMIC_RELEASE);
         __atomic_store_n(&g_iqrec.frames, g_iqrec.frames + 1, __ATOMIC_RELAXED);
     }
     __atomic_store_n(&g_iqrec.taken, g_iqrec.taken + stands, __ATOMIC_RELAXED);
     if (g_iqrec.taken >= g_iqrec.want) __atomic_store_n(&g_iqrec.on, 0, __ATOMIC_RELEASE);
+}
+
+/* A frame from the radio: its header and the bytes after it, `have` of them in all. Never waits. */
+static inline void iqrec_frame(const uint8_t *frame, uint32_t have)
+{
+    struct iqp_frame_hdr h;
+    if (have < sizeof h) return;
+    memcpy(&h, frame, sizeof h);
+    iqrec_parts(&h, frame + sizeof h, have - (uint32_t)sizeof h);
 }
 
 /* 1 while frames are still taken */

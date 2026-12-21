@@ -542,7 +542,11 @@ function assertSpectrumLayout(
   const cleanChip = rects.find((r) => r.h === 62 && r.x === card2.x && r.w < 300);
   const cleanLbl = texts.find((t) => t.text === "Cleanest");
   const cleanCh = texts.find((t) => t.x >= card2.x && t.y >= card2.y && t.y < card2.y + card2.h && t.text === expected.cleanCh);
-  const cleanRest = texts.find((t) => t.x >= card2.x && t.y >= card2.y && t.y < card2.y + card2.h && t.text === expected.cleanRest);
+  // Tangzlol-FPV Mod: channels.c leaves "MHz" out when the detail would not fit the card. This test draws in English,
+  // where by the reviewer's font measurement "O8" with " · 5600 MHz (-100 dB)" is 305 px for 304 px of room (Thai on
+  // the goggles has a narrower chip and keeps "MHz"). Either form is right; the checks below hold for the one drawn
+  const cleanRests = [expected.cleanRest, expected.cleanRest.replace(" MHz", "")];
+  const cleanRest = texts.find((t) => t.x >= card2.x && t.y >= card2.y && t.y < card2.y + card2.h && cleanRests.includes(t.text));
   assert.ok(cleanChip && cleanLbl, "expected cleanest chip and label");
   assert.ok(cleanLbl.x >= cleanChip.x + 4 && cleanLbl.x + cleanLbl.w <= cleanChip.x + cleanChip.w - 4,
     `"Cleanest" (${cleanLbl.w}px) overflows chip (${cleanChip.w}px)`);

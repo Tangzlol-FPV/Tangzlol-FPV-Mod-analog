@@ -454,6 +454,9 @@ Channel filter
 Steady black level
 ระดับดำคงที่
 
+Calm weak picture
+ภาพนิ่งเมื่อสัญญาณอ่อน
+
 Sync flywheel
 ซิงก์ฟลายวีล
 
