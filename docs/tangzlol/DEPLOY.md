@@ -118,3 +118,16 @@
     `7e9d580e-…`); เว็บหลักไม่ได้ deploy ใหม่
   - curl: `/test/0.3.7/` = 200 (มี 0.3.7), `/test/0.3.6-1/` = 200, เว็บหลัก = 200
   - ยังไม่ได้ทดสอบ: test ภาษา C (ต้อง Linux), ทุกอย่างบนแว่นจริง (สาเหตุยังเป็น INFERRED); ห้ามขึ้นเว็บหลักจนกว่าจะทดสอบบนแว่นผ่าน
+- 2026-12-21: Owner "เตรียมขึ้นเว็บจริง" → "รัน test Linux ก่อน" → "deploy เว็บจริง" → Analog FPV **0.3.8** ขึ้นเว็บหลัก
+  (ฐาน upstream analog v0.7.0 + วันที่ของแว่นจาก 0.3.7 + แถบ mod แสดง "mod Tangzlol_FPV 0.3.8"; flag 3 ตัวเดิม).
+  Antigravity Phase 16 รอบ 1–6 (รอบ 6 CONDITIONAL PASS บน `22fd9f48`: 0 BLOCKER, 0 MAJOR, 4 MINOR, "no code defect blocks deploying");
+  Linux CI บน fork (run 50813488333 บน `5175254e`): 1100 test, 1089 ผ่าน, 11 ข้าม, 0 ตก; บินบนแว่น 1 เที่ยว (DJI_0549, 212 s, NTSC).
+  merge `tz/port-0.7.0` (`014b5c5e`) เข้า `tangzlol/main` เป็น `a80e02cc`, push `f11e624c..a80e02cc`, build ด้วย `host/web/build-tangzlol.sh`;
+  version id `37d59e14-…`
+  - ตรวจด้วย curl: `/`, `/app/`, `/about/`, `/mods/`, `/mod/local/analog` และชุดเดียวกันใต้ `/en/`, bundle ทั้งสอง, `/api/testers`,
+    หน้าทดสอบ `/test/0.3.8/` = 200; `usb=(self)`; bundle บนเว็บ sha256 `b1c47783…` ตรงกับที่ build (ไทยและอังกฤษเท่ากัน);
+    analog ใน bundle = 0.3.8; รุ่นเว็บ `0.5.0-dev-a80e02cc`; ข้อความผลบินขึ้นทั้งสองภาษา; ไม่มี `noindex`; เว็บหลัก `/th` = 200
+  - `014b5c5e` (แก้เฉพาะ comment ใน test + หลักฐานรอบ 6) และ merge commit `a80e02cc` (เพิ่มเฉพาะ `NEWS_BRIEF_analog_0.3.5.md` ที่ค้างใน
+    `tangzlol/main`) ไม่ได้ส่ง Antigravity ตรวจซ้ำ
+  - ยังไม่ได้ทดสอบ: ติดตั้ง/อัปเกรดเป็น 0.3.8 จากเว็บหลักบนแว่น (แว่นของ Owner ลงจากหน้าทดสอบ build `ef5d927a`), หน้าเว็บใน Chrome จริง,
+    การตั้งวันที่หลังกด reset โมดูล 2.4 GHz บนแว่น, กล้อง PAL, test เทียบ NEON/ARM ใต้ qemu
