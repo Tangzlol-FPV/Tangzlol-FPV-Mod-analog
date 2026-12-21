@@ -312,7 +312,7 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
 - **Tangzlol-FPV Mod 0.3.5 to 0.3.8 are built with three flags of this fork** (`mod.json`), after RAM test flights of
-  0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0, not yet flown):
+  0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0: one NTSC flight on goggles, 2026-12-21):
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
     0.3.4 was made without it.
   - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in
