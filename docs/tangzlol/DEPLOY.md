@@ -152,3 +152,9 @@
     (`lang-overlay.test.ts` ไม่มี git ใน image เหมือนเดิม); `hud_test.c` ผ่านทั้งสองที่ (`evidence/antigravity_phase18/linux_ci_2026-12-22.md`).
     ข้อความ "test Linux ยังไม่ได้รัน" ถูกเอาออกจากซอร์สแล้ว แต่หน้าทดสอบที่ deploy อยู่ยังมีจนกว่าจะ deploy รอบหน้า
   - ยังไม่ได้ทดสอบ: ส่วนปรับภาพบนแว่นจริง และเวลาที่ใช้
+- 2026-12-22: Owner ลอง 0.3.9-b2 บนโต๊ะแล้วบอก "เมนูมันหน่วงๆ" → อ่าน log แว่น (อ่านอย่างเดียว): ปิดการ์ดใช้ 0.27–0.37 s, จากแถบไปหน้าถัดไป 0.47–0.54 s → analog
+  **0.3.9-b3** บน `tz/picture-controls`: หน้าหาโดรนกับปรับภาพเป็นหน้าในแถบเดียวกัน, การ์ดหายก่อนเก็บงาน (`device/lib/ui/ui.c`), วาดเฉพาะช่องที่เปลี่ยน, บันทึกค่าใน thread แยก.
+  Antigravity Phase 19: r1 CONDITIONAL PASS (0 MAJOR, 5 MINOR) → r2 CONDITIONAL PASS บน `3efb47f1` (0 MAJOR, 1 MINOR ค้าง: การขอจับปุ่มซ้ำไม่มี log ถ้าถูกจองนาน)
+  - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b3/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b3`, version id
+    `31bb98d8-…`, build จาก `3efb47f1`); เว็บหลักไม่ได้ deploy ใหม่; curl: ทุกหน้า = 200, bundle sha256 `e4779443…` ตรงกับที่ build, มี `noindex`
+  - ยังไม่ได้ทดสอบ: ความเร็วเมนูบนแว่นจริง, test Linux ของรุ่นนี้ (รวม `pages_test.c`) = NOT RUN, ปิดเปิดแว่นแล้วค่ายังอยู่ (แว่นยังไม่ถูกปิดตอนอ่าน log)
