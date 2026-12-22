@@ -141,3 +141,11 @@
   - Linux CI บน fork (run 51060532902 บน `7547a265`, Owner อนุมัติเปิด Actions ชั่วคราว): native 1104 test, 1093 ผ่าน, 11 ข้าม, 0 ตก; container ตก 1
     (`lang-overlay.test.ts` ไม่มี git ใน image เหมือนเดิม); `beeper_test.c` และ `hud_test.c` ผ่านทั้งสองที่ (`evidence/antigravity_phase17/linux_ci_2026-12-22.md`)
   - ยังไม่ได้ทดสอบ: ทุกอย่างบนแว่นจริง (เสียง, ปุ่ม, หน้าหาโดรน, จังหวะเตือน)
+- 2026-12-22: Owner "มาทำข้อ 3 ก่อน" → analog **0.3.9-b2** บน branch `tz/picture-controls` (ต่อจาก `tz/beep-finder`): ปรับความสว่าง คอนทราสต์ ความสดสี แยก 4 กล้อง
+  (quick bar → ภาพ). Antigravity Phase 18: r1 CONDITIONAL PASS (0 MAJOR, 9 MINOR) → r2 CONDITIONAL PASS (0 MAJOR, 3 MINOR) → r3 CONDITIONAL PASS
+  บน `207280c5` (0 MINOR; เงื่อนไข: ก่อนเกินหน้าทดสอบต้องรัน `hud_test.c` บน Linux + ลองบนแว่น); `fa3cefb3` เติมข้อความบนเว็บตามที่ r3 ขอ (ไม่ได้ส่งตรวจซ้ำ)
+  - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b2/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b2`, version id
+    `3ab3978b-…`, build จาก `fa3cefb3`); เว็บหลักไม่ได้ deploy ใหม่; หน้า 0.3.9-b1 ยังอยู่
+  - curl: ไทย/อังกฤษ (`/`, `/app/`, `/about/`), `/mods/`, bundle ทั้งสอง = 200; bundle sha256 `dc408e38…` ตรงกับที่ build; มี `noindex`; เว็บหลัก = 200 ไม่มี 0.3.9
+  - Owner ลอง 0.3.9-b1 (เสียงเตือน + หาโดรน) บนโต๊ะแล้ว "โอเคเลย" (REPORTED, ยังไม่ได้บิน)
+  - ยังไม่ได้ทดสอบ: ส่วนปรับภาพบนแว่นจริง และเวลาที่ใช้, `hud_test.c` รุ่นนี้บน Linux = NOT RUN
