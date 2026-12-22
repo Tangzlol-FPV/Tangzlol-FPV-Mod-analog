@@ -170,3 +170,10 @@
   - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b4/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b4`, version id
     `766dc21c-…`, build จาก `0ff1b40b`); เว็บหลักไม่ได้ deploy ใหม่; curl: ทุกหน้า = 200, bundle sha256 `4b536832…` ตรงกับที่ build, มี `noindex`
   - ยังไม่ได้ทดสอบ: b4 บนแว่น (ปิดเปิดหลายครั้งขณะใช้ analog), test Linux ของ b4 (`entry_test.c`) = NOT RUN, การบิน
+- 2026-12-23: Owner "ลงแล้ว ใช้ได้แล้ว" กับ 0.3.9-b4 (REPORTED; จำนวนครั้งที่ปิดเปิดแว่นไม่ทราบ, ไม่ได้อ่าน log) → analog **0.3.9-b5** = ตัวเต็งขึ้นเว็บจริง: ปิด 2 MINOR ของ Phase 20 r2,
+  รวมข้อความ b1–b4 บนเว็บเป็นรายการเดียว, แก้ `mod.json` ให้บอกความสามารถครบ
+  - Antigravity Phase 21 (ตรวจส่วนต่างทั้งหมดจาก live `924b47df`): r1 CONDITIONAL PASS บน `4355df0f` (0 MAJOR, 5 MINOR) → r2 **PASS** บน `c6a4d876` (0 MINOR, 2 NOTE)
+  - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b5/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b5`, version id
+    `fc33bd7d-…`, build จาก `c6a4d876`); เว็บหลักไม่ได้ deploy ใหม่; curl: ทุกหน้า = 200, bundle sha256 `3fd7d7a7…` ตรงกับที่ build, มี `noindex`
+  - ต้นฉบับ analog: #36 และ #37 merge เข้า `main` แล้ว (2026-12-21) แต่ยังไม่อยู่ใน release (ล่าสุด v0.8.1 = รองรับ Goggles N3, ไม่เปลี่ยน Goggles 3)
+  - ยังไม่ได้ทดสอบ: test Linux ของ b4/b5 = NOT RUN (Actions ปิดอยู่ รอ Owner อนุญาต), b5 บนแว่น, การบิน
