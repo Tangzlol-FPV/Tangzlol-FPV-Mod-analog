@@ -32,7 +32,8 @@
     "answers DJI's repeated question for the last O4 background clip from memory while analog is on, which saves CPU",
     "ignores the double tap for DJI's camera view while analog is on, and closes the view before analog starts",
     "adds an Analog FPV page to the tinkerglass console's Mods, the channel list first, and a row on its Home",
-    "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal",
+    "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal, with the finder for a lost drone and the picture's brightness, contrast and colour, kept for four cameras in the mod's data (picture.conf)",
+    "waits after switching on until DJI's UI is up, 30 s at most, before analog that was on last takes the radio again",
     "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card",
     "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Lost drone) by the strength of the drone's video signal"
   ],
@@ -182,7 +183,7 @@
         "Loud"
       ],
       "live": true,
-      "help": "Beeps from the goggles' buzzer when the analog picture gets weak: two short beeps near the end of range, three quick ones when the picture tears, two long low ones when it is gone. The Sounds mod's volume and Off apply too. Silent while the finder is open. Not a guarantee: a picture can go without a warning."
+      "help": "Beeps from the goggles' buzzer when the analog picture gets weak: two short beeps near the end of range, three quick ones when the picture tears, two long low ones when it is gone. The Sounds mod's volume and Off apply too while its Apply to all sounds is on. Silent while the finder is open. Not a guarantee: a picture can go without a warning."
     },
     "click_filter": {
       "type": "enum",

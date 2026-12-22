@@ -14,8 +14,8 @@ void stock_ui_start(const tg_host *host);
 void stock_ui_set(int analog, int connecting, int hud_battery, const char *message);
 /* Any thread */
 int stock_ui_analog(void);
-/* Any thread (Tangzlol-FPV Mod): is the focus of DJI's UI on the OSD view now, as it is once the UI has come up? Also 1 where that
- * cannot be told: without the symbols, or after stock_ui_unknown, for a UI in which nothing of ours was installed */
+/* Any thread (Tangzlol-FPV Mod): is the focus of DJI's UI on the OSD view now, as it is once the UI has come up? 2 where that
+ * cannot be told: without the symbols, or after stock_ui_unknown, for a UI in which nothing of ours was installed or once nobody asks */
 int stock_ui_ready(void);
 void stock_ui_unknown(void);
 /* until: how long a lost link still counts. A short gap must not open the way, a lost aircraft not close it for good. */

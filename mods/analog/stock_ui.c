@@ -443,19 +443,23 @@ int stock_ui_flying(void) { return __atomic_load_n(&g_flying, __ATOMIC_RELAXED);
 #define GROUP_FOCUS 0x98                /* CoreGroup's Focus, as core.display reads it (EW_GROUP_FOCUS) */
 enum { READY_UNSEEN, READY_NO, READY_YES, READY_UNKNOWN };
 static int g_ready;                     /* atomic */
-int stock_ui_ready(void) { return __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) >= READY_YES; }
+int stock_ui_ready(void)
+{
+    const int r = __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE);
+    return r == READY_UNKNOWN ? 2 : r == READY_YES;
+}
 void stock_ui_unknown(void) { __atomic_store_n(&g_ready, READY_UNKNOWN, __ATOMIC_RELEASE); }
 static void watch_ready(void *root)
 {
     static int64_t next;
-    const int was = __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE);
+    int was = __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE);
     if (!root || (was != READY_NO && was != READY_YES)) return;
     const int64_t now = mono_ms();
     if (now < next) return;
     next = now + 100;
     void *osd = child(root, U.osd, 0);
     const int is = osd && *(void **)((char *)root + GROUP_FOCUS) == osd ? READY_YES : READY_NO;
-    if (is != was) __atomic_store_n(&g_ready, is, __ATOMIC_RELEASE);
+    if (is != was) __atomic_compare_exchange_n(&g_ready, &was, is, 0, __ATOMIC_RELEASE, __ATOMIC_RELAXED);    /* not over READY_UNKNOWN */
 }
 
 static void refuse_with(const char *why)
@@ -635,7 +639,8 @@ void stock_ui_start(const tg_host *host)
     if (g_image_class) *(void **)&g_image_opacity = dlsym(RTLD_DEFAULT, "ViewsImage_OnSetOpacity");
     if (!g_group_class || !g_image_opacity) TG_LOG(H, TG_WARN, "the OSD keeps some of the last aircraft's parts in analog: missing symbols");
     const tg_display_api *d = host->service_get(TG_SERVICE_DISPLAY, 2);
-    __atomic_store_n(&g_ready, U.count && U.at && U.osd ? READY_NO : READY_UNKNOWN, __ATOMIC_RELEASE);
+    int unseen = READY_UNSEEN;          /* the wait may be over already (stock_ui_unknown): then nobody asks */
+    __atomic_compare_exchange_n(&g_ready, &unseen, U.count && U.at && U.osd ? READY_NO : READY_UNKNOWN, 0, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
     if (!ok || !d) { TG_LOG(H, TG_WARN, "the stock UI keeps its O4 parts: missing %s", d ? "symbols" : "core.display"); return; }
     g_toast_class = U.toast;
     icon_load();
