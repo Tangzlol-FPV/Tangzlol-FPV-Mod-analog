@@ -40,7 +40,8 @@ struct tg_ui {
     int pop_x, pop_y, pop_w, pop_h;  /* the card's place: POP_* or tg_ui_open_popup_at's */
     tg_popup_hdr *popup_map;
     size_t popup_len;
-    unsigned grab_due;              /* bit i: key_fd[i] is still grabbed by an app that is closing */
+    unsigned grab_due;              /* bit i: key_fd[i] is still grabbed by another, as a rule an app that is closing */
+    int64_t grab_from;              /* since when; 0: said in the log, or none */
     uint32_t *pop_last;             /* popup mode: the canvas under the card as last presented, or NULL */
     /* display */
     void *ion, *dev, *disp;

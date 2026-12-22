@@ -572,7 +572,15 @@ static const struct { const char *dev; int code; int key; } KEYMAP[] = {
  * (tg_ui_close), and until then they are busy: key_next asks again */
 static void keys_grab(tg_ui *ui, int i) {
     const int r = ioctl(ui->key_fd[i], EVIOCGRAB, 1), e = errno;
-    if (r < 0 && e == EBUSY) { ui->grab_due |= 1u << i; return; }
+    if (r < 0 && e == EBUSY) {
+        if (!ui->grab_due) ui->grab_from = tgc_mono_ms();
+        ui->grab_due |= 1u << i;
+        if (ui->grab_from && tgc_mono_ms() - ui->grab_from > 2000) {
+            ui->grab_from = 0;
+            ui_log(ui, 'W', "the buttons are still another program's; core.display keeps them from the UI");
+        }
+        return;
+    }
     ui->grab_due &= ~(1u << i);
     if (r < 0) ui_log(ui, 'I', "no grab on %s (%s): core.display filters the UI's keys", i ? TG_KEY_UP_DEV : TG_KEY_BACK_DEV, strerror(e));
 }
@@ -590,6 +598,7 @@ static int keys_open(tg_ui *ui) {
 }
 
 static void keys_close(tg_ui *ui) {
+    ui->grab_due = 0;
     for (int i = 0; i < 2; i++) if (ui->key_fd[i] >= 0) { close(ui->key_fd[i]); ui->key_fd[i] = -1; }
 }
 

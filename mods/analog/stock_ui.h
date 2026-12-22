@@ -14,6 +14,8 @@ void stock_ui_start(const tg_host *host);
 void stock_ui_set(int analog, int connecting, int hud_battery, const char *message);
 /* Any thread */
 int stock_ui_analog(void);
+/* Any thread (Tangzlol-FPV Mod): DJI's UI has come up, its focus has been on the OSD view; also 1 where that cannot be told */
+int stock_ui_ready(void);
 /* until: how long a lost link still counts. A short gap must not open the way, a lost aircraft not close it for good. */
 static inline int stock_ui_is_flying(int connected, int motors, int64_t now_ms, int64_t *until)
 {

@@ -47,6 +47,10 @@
 #define ENTER_FRESH_MS 5000
 #define POLL_MS 250
 #define START_AFTER_S 5
+/* Tangzlol-FPV Mod: analog that was on last also waits for DJI's UI, which has taken 3.3 to 6.1 s to come up (stock_ui_ready): until
+ * this long after it, and no longer than UI_WAIT_S in all */
+#define UI_SETTLE_MS 1000
+#define UI_WAIT_S 30
 
 /* Standard 5.8 GHz band letters (channels.c has the full table). */
 static const char *const BANDS[11] = { "A","B","E","F","R","L","D","U","O","H","X" };
@@ -530,19 +534,30 @@ static void flying_step(void)
     was = now;
 }
 
+/* Rounds since the UI's program started, and since it was ready (0: not yet): may analog, on last, take the radio? */
+static int resume_now(int rounds, int ready)
+{
+    if (rounds * POLL_MS < START_AFTER_S * 1000) return 0;
+    return ready * POLL_MS >= UI_SETTLE_MS || rounds * POLL_MS >= UI_WAIT_S * 1000;
+}
+
 static void *worker(void *arg)
 {
     econf_t c;
     (void)arg;
-    if (was_analog(&c)) g_coming = (START_AFTER_S + 5) * 1000 / POLL_MS;
+    const int resume = was_analog(&c);
+    if (resume) g_coming = (UI_WAIT_S + 5) * 1000 / POLL_MS;
     /* The stock service starts the radio itself at this time; taking it away
      * in the middle only costs another start, but there is no hurry either. */
-    for (int i = 0; i < START_AFTER_S * 4; i++) {
+    for (int i = 0, ready = 0; resume ? !resume_now(i, ready) : i * POLL_MS < START_AFTER_S * 1000; i++) {
         stock_ui_step();    /* the service outlives a restart of the UI */
         flying_step();
         home_step();
         usleep(POLL_MS * 1000);
+        if (stock_ui_ready()) ready++;
+        if (resume && (i + 2) * POLL_MS == UI_WAIT_S * 1000 && !ready) TG_LOG(H, TG_WARN, "DJI's UI has not come up in %d s: analog starts all the same", UI_WAIT_S);
     }
+    if (g_coming > 5 * 1000 / POLL_MS) g_coming = 5 * 1000 / POLL_MS;       /* from here on it is the service's to come */
     service_resume();
     for (;;) {
         flying_step();
@@ -601,6 +616,7 @@ entry_act_t test_decide(const char *conf, int flying, long age) { return decide(
 service_act_t test_service(const char *cmds, int ours, int flying, const char *conf) { char l[96]; last_line(cmds, l, sizeof l); return decide_service(l, ours, flying, conf); }
 int test_wants_screen(const char *cmds, int ours, const char *conf) { char l[96]; last_line(cmds, l, sizeof l); return wants_screen(decide_service(l, ours, 0, conf), l); }
 int test_works(const char *status) { return works(status); }
+int test_resume_now(int rounds, int ready) { return resume_now(rounds, ready); }
 int test_clean_exit_ack(const char *status, int changed) { return clean_exit_ack(status, changed); }
 int test_set_mode(const char *path, const char *value) { return conf_set_mode(path, value); }
 void test_tune_cmd(char *out, size_t n, const char *conf) { econf_t c; conf_load(&c, conf); tune_cmd(out, n, &c); }

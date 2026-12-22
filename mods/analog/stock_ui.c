@@ -241,10 +241,12 @@ static void set_type(void *arg)
 }
 
 static void watch_aircraft(void *root);
+static void watch_ready(void *root);
 EXPORT int CoreRoot__DoesNeedUpdate(void *root)     /* every round of the UI's loop; core.display does the same */
 {
     REAL(int, "CoreRoot__DoesNeedUpdate", void *);
     __atomic_store_n(&g_root, root, __ATOMIC_RELAXED);
+    watch_ready(root);
     watch_aircraft(root);
     return real ? real(root) : 0;
 }
@@ -434,6 +436,19 @@ static void watch_aircraft(void *root)
 
 int stock_ui_flying(void) { return __atomic_load_n(&g_flying, __ATOMIC_RELAXED); }
 
+/* ---- has DJI's UI come up? (Tangzlol-FPV Mod) -----------------------------
+ * Its last step is to put the focus on the OSD view ("focus on osd layer" in DJI's log). In one start where analog took the radio
+ * before that, it never came: the buttons went to a layer nobody sees, until the next power cycle (2026-12-22). */
+#define GROUP_FOCUS 0x98                /* CoreGroup's Focus, as core.display reads it (EW_GROUP_FOCUS) */
+static int g_ready;                     /* atomic: 0 not looked at yet, 1 waiting for it, 2 it has, or it cannot be told */
+int stock_ui_ready(void) { return __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) == 2; }
+static void watch_ready(void *root)
+{
+    if (__atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) != 1 || !root) return;
+    void *osd = child(root, U.osd, 0);
+    if (osd && *(void **)((char *)root + GROUP_FOCUS) == osd) __atomic_store_n(&g_ready, 2, __ATOMIC_RELEASE);
+}
+
 static void refuse_with(const char *why)
 {
     void *root = __atomic_load_n(&g_root, __ATOMIC_RELAXED);
@@ -611,6 +626,7 @@ void stock_ui_start(const tg_host *host)
     if (g_image_class) *(void **)&g_image_opacity = dlsym(RTLD_DEFAULT, "ViewsImage_OnSetOpacity");
     if (!g_group_class || !g_image_opacity) TG_LOG(H, TG_WARN, "the OSD keeps some of the last aircraft's parts in analog: missing symbols");
     const tg_display_api *d = host->service_get(TG_SERVICE_DISPLAY, 2);
+    __atomic_store_n(&g_ready, U.count && U.at && U.osd ? 1 : 2, __ATOMIC_RELEASE);
     if (!ok || !d) { TG_LOG(H, TG_WARN, "the stock UI keeps its O4 parts: missing %s", d ? "symbols" : "core.display"); return; }
     g_toast_class = U.toast;
     icon_load();
