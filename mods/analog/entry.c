@@ -534,11 +534,13 @@ static void flying_step(void)
     was = now;
 }
 
-/* Rounds since the UI's program started, and looks in a row that found it ready: may analog, on last, take the radio? */
+/* `ready`: looks in a row that found DJI's UI ready */
+static int ui_settled(int ready) { return (ready - 1) * POLL_MS >= UI_SETTLE_MS; }
+/* Rounds since the UI's program started: may analog, on last, take the radio? */
 static int resume_now(int rounds, int ready)
 {
     if (rounds * POLL_MS < START_AFTER_S * 1000) return 0;
-    return (ready - 1) * POLL_MS >= UI_SETTLE_MS || rounds * POLL_MS >= UI_WAIT_S * 1000;
+    return ui_settled(ready) || rounds * POLL_MS >= UI_WAIT_S * 1000;
 }
 
 static void *worker(void *arg)
@@ -549,7 +551,7 @@ static void *worker(void *arg)
     if (resume) g_coming = (UI_WAIT_S + 5) * 1000 / POLL_MS;
     /* The stock service starts the radio itself at this time; taking it away
      * in the middle only costs another start, but there is no hurry either. */
-    int i = 0, ready = 0;
+    int i = 0, ready = 0, o4 = 0;
     for (; resume ? !resume_now(i, ready) : i * POLL_MS < START_AFTER_S * 1000; i++) {
         stock_ui_step();    /* the service outlives a restart of the UI */
         flying_step();
@@ -557,13 +559,17 @@ static void *worker(void *arg)
         usleep(POLL_MS * 1000);
         ready = stock_ui_ready() ? ready + 1 : 0;
         /* no longer than ever for an O4 aircraft: one that is armed, or one that was chosen meanwhile */
-        if ((i + 1) * POLL_MS >= START_AFTER_S * 1000 && (stock_ui_flying() || access(g_leave, F_OK) == 0)) break;
+        if ((i + 1) * POLL_MS >= START_AFTER_S * 1000 && (stock_ui_flying() || access(g_leave, F_OK) == 0)) { o4 = 1; i++; break; }
     }
-    if (resume && i * POLL_MS > START_AFTER_S * 1000)
-        TG_LOG(H, ready ? TG_INFO : TG_WARN, ready ? "analog waited %d ms for DJI's UI" : "analog waited %d ms, but DJI's UI has not come up", i * POLL_MS);
-    leave_step();               /* an aircraft chosen meanwhile: nothing to resume */
-    if (g_coming > 5 * 1000 / POLL_MS) g_coming = 5 * 1000 / POLL_MS;       /* from here on it is the service's to come */
-    service_resume();
+    stock_ui_unknown();         /* nobody asks any more: the UI's thread need not look */
+    if (resume && o4) TG_LOG(H, TG_INFO, "the wait for DJI's UI ended after %d ms for an O4 aircraft", i * POLL_MS);
+    else if (resume && ui_settled(ready)) TG_LOG(H, TG_INFO, "DJI's UI is up: analog comes back %d ms after the start", i * POLL_MS);
+    else if (resume) TG_LOG(H, TG_WARN, "DJI's UI has not come up in %d ms: analog starts all the same", i * POLL_MS);
+    const int chosen = access(g_leave, F_OK) == 0;
+    leave_step();
+    /* from here on it is the service's to come; with an O4 aircraft none will */
+    g_coming = o4 && !service_runs() ? 0 : g_coming > 5 * 1000 / POLL_MS ? 5 * 1000 / POLL_MS : g_coming;
+    if (!chosen) service_resume();              /* else nothing to resume, whatever the conf still says */
     for (;;) {
         flying_step();
         leave_step();

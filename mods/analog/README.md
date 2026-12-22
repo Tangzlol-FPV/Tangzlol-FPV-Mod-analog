@@ -129,7 +129,7 @@ Not tried: several transmitters on the air (with the amplifiers always on, a str
   (2026-12-11 to 22), 13 of them power-ups. The layers of DJI's UI were there after 3.3 to 6.1 s, on three occasions later than analog had started, all three
   power-ups. In the last of the three DJI's UI never put its focus on the OSD view: no button but the joystick's up did anything until the next power cycle, and
   from the first closed quick bar on they went to its unseen dialog layer. How the buttons were in the other two is not known. That analog's early start is the cause is likely, not
-  proven: a start that is slow for another reason might look the same. `tinkerglass.log` says how long analog waited, and when the UI did not come up.
+  proven: a start that is slow for another reason might look the same. `tinkerglass.log` says at every such start when analog came back, and when the UI had not come up.
 - At 10 MHz the sharpest edges, those of the OSD, get a faint echo.
 - A change of gain costs no picture. Only while the goggles choose the gain (the fallback) and at 20 MHz, about one change in
   500 to 1000 stalls the radio, which restarts: a few seconds without a picture.
