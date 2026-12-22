@@ -176,4 +176,6 @@
   - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b5/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b5`, version id
     `fc33bd7d-…`, build จาก `c6a4d876`); เว็บหลักไม่ได้ deploy ใหม่; curl: ทุกหน้า = 200, bundle sha256 `3fd7d7a7…` ตรงกับที่ build, มี `noindex`
   - ต้นฉบับ analog: #36 และ #37 merge เข้า `main` แล้ว (2026-12-21) แต่ยังไม่อยู่ใน release (ล่าสุด v0.8.1 = รองรับ Goggles N3, ไม่เปลี่ยน Goggles 3)
-  - ยังไม่ได้ทดสอบ: test Linux ของ b4/b5 = NOT RUN (Actions ปิดอยู่ รอ Owner อนุญาต), b5 บนแว่น, การบิน
+  - ยังไม่ได้ทดสอบ (ตอน deploy): test Linux ของ b4/b5, b5 บนแว่น, การบิน
+  - test Linux (Owner "เปิดแล้วรัน test", Actions เปิดชั่วคราวแล้วปิดคืน): run 51120521732 บน `3bbc6083` ชุดหลัก 1106 ข้อ ผ่าน 1095 ข้าม 11 ตก 0; container ตก 1 ข้อเดิม (ไม่มี git)
+    → เหลือ b5 บนแว่น + การบิน + คำสั่งขึ้นเว็บจริงจาก Owner
