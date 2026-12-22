@@ -28,9 +28,10 @@ static void files(void)
     tone_parse(&t, "camera=9\n0=1 1 1\n5=1 1 1\n2=99 -99 300\n4=7 7\nhello\n\n=\n1=3 3 3");
     CHECK(t.camera == 0 && same(t.set[1], (tone_set_t){ 10, -10, 10 }) && same(t.set[3], (tone_set_t){ 0, 0, 0 }) && same(t.set[0], (tone_set_t){ 3, 3, 3 }));
     /* numbers too long for an int, something after them, a line that ends early and does not take from the next, CRLF */
-    tone_parse(&t, "camera=4294967297\n1=999999999999999999999 -999999999999999999999 2\n2=2 3 4x\n3=1 2\n4=5 6 7\r\ncamera=2 1\n");
-    CHECK(t.camera == 0 && same(t.set[0], (tone_set_t){ 10, -10, 2 }) && same(t.set[1], (tone_set_t){ 0, 0, 0 }));
+    tone_parse(&t, "camera=3\ncamera=4294967297\n1=999999999999999999999 -999999999999999999999 2\n2=2 3 4x\n3=1 2\n4=5 6 7\r\ncamera=2 1\n");
+    CHECK(t.camera == 2 && same(t.set[0], (tone_set_t){ 10, -10, 2 }) && same(t.set[1], (tone_set_t){ 0, 0, 0 }));
     CHECK(same(t.set[2], (tone_set_t){ 0, 0, 0 }) && same(t.set[3], (tone_set_t){ 5, 6, 7 }));
+    tone_parse(&t, "1=4 5 6\rx\n2=1 2 3\r"); CHECK(same(t.set[0], (tone_set_t){ 0, 0, 0 }) && same(t.set[1], (tone_set_t){ 1, 2, 3 }));
     for (int i = 0; i < TONE_CAMERAS; i++) t.set[i] = (tone_set_t){ -10, -10, -10 };
     CHECK(tone_print(text, sizeof text, &t) > 0 && tone_print(text, 20, &t) == -1);
     CHECK(same(tone_unpack(0), (tone_set_t){ 0, 0, 0 }) && same(tone_unpack(0x00050505u), (tone_set_t){ 0, 0, 0 }));

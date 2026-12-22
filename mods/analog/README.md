@@ -459,7 +459,7 @@ values are the picture's, not DJI's: O4 is not touched.
 - The flight controller's OSD is in the picture and changes with it. The levels its text is found by move along, so it is placed as before; where
   white is driven to its end, more of the picture can pass for text.
 - A change goes to the viewer as a datagram (`run/analog/picture.sock`, taken by the HUD's thread) and holds from the next field on. `picture.conf`
-  in the analog dir keeps all of it, written 1.5 s after the last change (once more on closing if that failed); the viewer reads it when a picture starts.
+  in the analog dir keeps all of it, written 1.5 s after the last change, and on closing if it is not saved yet; the viewer reads it when a picture starts.
 - DJI's recorder records the panel, so recordings have it too.
 
 ## Reception HUD

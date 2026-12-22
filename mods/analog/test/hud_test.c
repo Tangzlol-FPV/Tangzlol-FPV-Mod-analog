@@ -309,8 +309,9 @@ int main(void) {
         usleep(50000);
         /* a good one is not lost among others that come with it */
         const uint32_t w2 = tone_pack((tone_set_t){ -1, 0, 0 });
+        const uint32_t longer[3] = { tone_pack((tone_set_t){ 9, 9, 9 }), 0, 0 };     /* begins as a good one: cut to its length it would be one */
         CHECK(hud_tone() == w && dgram_send(out, TONE_SOCKET, &w2, sizeof w2));
-        CHECK(dgram_send(out, TONE_SOCKET, &other, sizeof other) && dgram_send(out, TONE_SOCKET, "x", 1) && dgram_send(out, TONE_SOCKET, "123456789", 9));
+        CHECK(dgram_send(out, TONE_SOCKET, &other, sizeof other) && dgram_send(out, TONE_SOCKET, "x", 1) && dgram_send(out, TONE_SOCKET, longer, sizeof longer));
         usleep(50000);
         CHECK(hud_tone() == w2);
         close(out);

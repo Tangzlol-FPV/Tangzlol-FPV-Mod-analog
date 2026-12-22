@@ -32,7 +32,8 @@ static inline int tone_numbers(const char *p, long *v, int n)
         if (e == p) return 0;
         p = e;
     }
-    return !*p || *p == '\n' || *p == '\r';
+    if (*p == '\r') p++;
+    return !*p || *p == '\n';
 }
 
 /* "camera=2" and "1=3 0 -2" (brightness, contrast, colour) a line; what is missing or not understood is 0 */

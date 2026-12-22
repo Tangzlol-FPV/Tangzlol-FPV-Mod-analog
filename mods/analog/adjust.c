@@ -3,8 +3,8 @@
  *
  * Opened from the quick bar: a bar at the foot of the screen over the live picture. Four cameras have a set each; which
  * one is in use is chosen here, the goggles cannot tell cameras apart. Every change goes to the viewer at once
- * (view/hud.c listens) and, a moment after the last one and when the bar closes, into picture.conf in the analog dir,
- * which the viewer reads when a picture starts.
+ * (view/hud.c listens) and, a moment after the last one or when the bar closes before that, into picture.conf in the
+ * analog dir, which the viewer reads when a picture starts.
  *
  * Left/Right choose, Up/Down change, OK on Reset takes this camera's set back to the picture as received. Back closes;
  * so does IDLE_MS without a key.
@@ -83,13 +83,14 @@ int main(void)
         if (unsaved && !tried && now - changed_at >= SAVE_MS) {
             unsaved = tried = save(&t) < 0;
             /* told once more: a picture that began since the change has read the file as it was before */
-            note = unsaved ? "Could not be saved" : tell(out, &t);
+            note = tell(out, &t);
+            if (unsaved) note = "Could not be saved";
             changed = 1;
         }
         if (now - last > IDLE_MS) break;
         if (k != TG_UI_NONE || changed) { adjust_draw(ui, &t, focus, note); tg_ui_present(ui); }
     }
-    if (unsaved) save(&t);
+    if (unsaved) { save(&t); tell(out, &t); }
     const tone_set_t *s = &t.set[t.camera];
     tgc_log('I', "analog", "adjust: camera %d: brightness %d, contrast %d, colour %d", t.camera + 1, s->bright, s->contrast, s->colour);
     if (out >= 0) close(out);
