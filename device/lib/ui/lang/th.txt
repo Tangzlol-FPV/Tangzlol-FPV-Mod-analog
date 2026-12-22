@@ -611,6 +611,58 @@ OK TO TUNE
 SIGNAL
 สัญญาณ
 
+# ---- Tangzlol-FPV Mod: the finder and the signal alarm (mods/analog/finder_draw.h, quickbar.c, mod.json)
+LOST DRONE
+โดรนตก
+
+Find
+ตามหา
+
+FIND MY DRONE
+หาโดรนตก
+
+Picture on this channel
+มีภาพในช่องนี้
+
+A signal without a picture
+มีสัญญาณแต่ไม่มีภาพ
+
+Nothing heard yet
+ยังไม่ได้ยินสัญญาณ
+
+Analog is not running
+analog ไม่ได้ทำงาน
+
+Stronger
+แรงขึ้น
+
+Weaker
+อ่อนลง
+
+Strongest %d dB
+แรงสุด %d dB
+
+Turn slowly, then walk where it beeps faster
+หมุนตัวช้าๆ แล้วเดินไปทางที่เสียงถี่ขึ้น
+
+OK  sound off
+OK  ปิดเสียง
+
+OK  sound on
+OK  เปิดเสียง
+
+LEFT  reset
+LEFT  ล้างค่า
+
+Signal alarm
+เสียงเตือนสัญญาณ
+
+Soft
+เบา
+
+Loud
+ดัง
+
 Armed
 Arm อยู่
 

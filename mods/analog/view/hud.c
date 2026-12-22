@@ -107,6 +107,33 @@ void hud_params(const hud_in_t *in, const analog_settings_t *set, hud_shown_t *s
     if (shown->weak && out->quality > 2) out->quality = 2;
 }
 
+/* ---- Tangzlol-FPV Mod: the finder's numbers and the signal alarm ---- */
+void hud_finder(const hud_in_t *in, finder_sample_t *out) {
+    *out = (finder_sample_t){ .magic = FINDER_MAGIC, .db = (int16_t)in->signal_db, .lines = (uint8_t)in->sync, .four = in->four != 0 };
+    float max = 0;
+    for (int a = 0; a < 4; a++) if (in->power[a] > max) max = in->power[a];
+    for (int a = 0; a < 4; a++) {
+        const float p = in->power[a];
+        const long db = in->four && max > 0 && p > max * 1e-6f ? in->signal_db + lrintf(10 * log10f(p / max)) : FINDER_NO_DB;
+        out->ant[a] = (int8_t)(db < FINDER_NO_DB ? FINDER_NO_DB : db > 127 ? 127 : db);
+    }
+    if (in->channel) for (size_t i = 0; i < sizeof out->channel - 1 && in->channel[i]; i++) out->channel[i] = in->channel[i];
+}
+
+static unsigned g_alarms[ALARM_LEVELS];                 /* atomic */
+void hud_alarms(unsigned out[ALARM_LEVELS]) { for (int l = 0; l < ALARM_LEVELS; l++) out[l] = __atomic_load_n(&g_alarms[l], __ATOMIC_RELAXED); }
+
+/* After hud_params: its colour is what the alarm goes by. While the finder is open there is no alarm: it beeps itself */
+static void hud_sounds(int fd, alarm_t *a, const hud_in_t *in, const g3h_params_t *p, int loud) {
+    finder_sample_t s;
+    hud_finder(in, &s);
+    if (dgram_send(fd, FINDER_SOCKET, &s, sizeof s) || !loud) { alarm_reset(a); return; }
+    const int level = alarm_look(a, p->cvbs_ok, p->quality);
+    if (!level) return;
+    const beep_msg m = alarm_sound(level, loud);
+    if (dgram_send(fd, BEEP_SOCKET, &m, sizeof m)) __atomic_fetch_add(&g_alarms[level], 1u, __ATOMIC_RELAXED);
+}
+
 static void hud_withdraw(hud_out_t *o) {
     if (unlink(o->path) == 0 || errno == ENOENT) {
         if (o->map) { munmap(o->map, o->len); o->map = NULL; }
@@ -189,6 +216,8 @@ static void *run(void *arg) {
     analog_settings_t set;
     hud_shown_t shown = { 0 };
     hud_battery_t batt = HUD_BATTERY_NONE;
+    alarm_t alarm = { 0 };
+    const int sounds = dgram_open();
     for (unsigned tick = 0;; tick++) {
         if (tick % 5 == 0) settings_read(R.config, &set);   /* live, as Settings changes them */
         if (tick % 10 == 0) hud_battery_look(&batt, TG_PATH_BLACKBOX_LOG);
@@ -198,11 +227,13 @@ static void *run(void *arg) {
         in.batt_pct = batt.pct;
         in.batt_charging = batt.charging;
         hud_params(&in, &set, &shown, &p);
+        hud_sounds(sounds, &alarm, &in, &p, set.signal_alarm);
         g3h_update_cache(&g_cache, &p);
         const int published = hud_publish(&out, &g_cache) >= 0;       /* else the card may still say --% */
         __atomic_store_n(&g_battery, published && g_cache.main_valid && batt.pct >= 0, __ATOMIC_RELAXED);
         if (wait_quit()) break;
     }
+    if (sounds >= 0) close(sounds);
     g_cache.main_valid = 0;
     hud_publish(&out, &g_cache);                    /* the card goes with the picture */
     return NULL;

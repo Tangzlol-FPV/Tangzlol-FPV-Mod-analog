@@ -42,6 +42,7 @@
 #include <unistd.h>
 
 #include "tg.h"
+#include "beeper.h"
 #include "clip_poll.h"
 #include "entry.h"
 #include "playback.h"
@@ -359,6 +360,7 @@ static void *worker(void *arg)
                 see_through_start(H);
                 clip_poll_start(H);
                 stock_ui_start(H);
+                beeper_start(H);
             }
             return NULL;
         }

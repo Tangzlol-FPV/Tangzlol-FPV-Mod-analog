@@ -107,6 +107,19 @@ int main(void) {
     CHECK(p.used == (A2 | A3 | R0 | R1) && p.shown == p.used);
     CHECK(p.bars[G3H_A2] == 4 && p.bars[G3H_A3] == 3 && p.bars[G3H_R1] == 2 && p.bars[G3H_R0] == 0);
 
+    /* the finder's numbers: each antenna's level as its bars have it; with fewer than four none is known */
+    {
+        finder_sample_t f;
+        hud_finder(&in, &f);
+        CHECK(f.magic == FINDER_MAGIC && f.db == -50 && f.lines == 95 && f.four && !strcmp(f.channel, "R6"));
+        CHECK(f.ant[0] == FINDER_NO_DB && f.ant[1] == -70 && f.ant[2] == -50 && f.ant[3] == -60);
+        hud_in_t one = { .ants = 4, .sync = 40, .signal_db = -61 };
+        hud_finder(&one, &f);
+        CHECK(!f.four && f.db == -61 && f.ant[2] == FINDER_NO_DB && !f.channel[0]);
+        analog_settings_t a = from("");
+        CHECK(a.signal_alarm == 1 && from("signal_alarm=Off\n").signal_alarm == 0 && from("signal_alarm=Loud\n").signal_alarm == 2);
+    }
+
     /* a receiver on its antenna in the headband: its row says so, in its place and with its bars; not with fewer than four */
     CHECK(p.headband == 0 && !strcmp(g3h_ant_name(&p, G3H_A2), "A2"));
     in.headband = 2; hud_params(&in, &d, &shown, &p);

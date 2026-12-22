@@ -31,12 +31,13 @@ settings open over an O4 picture.
 | Tile | |
 |---|---|
 | Search | OK: a new search of the band, then the channel list. With a picture on air it asks for a second OK (`OK?`), as the list does: a search takes the picture away for about 13 s (9 s at 10 MHz) |
+| Lost drone | OK: the finder, below (Tangzlol-FPV Mod) |
 | Band | Up/Down: the band letter |
 | Channel | Up/Down: the channel number |
 | Frequency | what band and channel give; **OK TO TUNE** over it while they are not tuned yet |
 | Signal | the picture's level, bars from its sync, NTSC or PAL; green with a picture, amber with a carrier only |
 
-Left/Right move between Search, Band and Channel. Up/Down only choose; a choice not yet tuned shows in
+Left/Right move between Search, Lost drone, Band and Channel. Up/Down only choose; a choice not yet tuned shows in
 amber. OK on Band or Channel tunes it; Back closes without tuning, and so does 10 s without a key. Only
 channels the radio takes (5470 to 5969 MHz) are offered: band X, L1-4, D1-3, U1-7 and H8 are skipped.
 In DJI's menus and panels the joystick stays theirs: the picture's process (`view/quickkey.c`) claims the key
@@ -65,6 +66,7 @@ In More > tinkerglass > Mods > Analog FPV (or `tg config analog key=value`):
 | `bandwidth` | 20 MHz | 20 MHz has less grain and stronger colour on a weak link; 10 MHz leaves the radio more spare time. The picture starts again within a second when it changes. |
 | `antennas` | All four | All four antennas combined on the goggles, the best two, or the best one alone. The picture starts again within a second when it changes. |
 | `picture_shape` | 4:3 | `16:9` fills the whole panel (1920x1080), for a camera that sends 16:9: in an analog signal it looks squeezed in 4:3 (1440x1080). `Native 2x` centres 1280x960 with doubled pixels across and exact 2x NTSC height (4:3 on PAL), keeping the OSD crisp. The signal does not say which it is. The picture starts again a second or two after it changes. |
+| `signal_alarm` | Soft | Tangzlol-FPV Mod: beeps when the picture gets weak (below): `Off`, `Soft`, `Loud`. Applies within a second. |
 | `click_filter` | Phase impulses | White and black dots of a weak signal. `Single samples`: a sample of frequency far outside both neighbours is replaced by their mean. `Phase impulses`: a sample of phase thrown off and back goes midway (about 2.5 dB better on recordings, see [FM-CLICKS.md](FM-CLICKS.md)). `Off`. A `1` or `0` saved before these choices counts as the default. Applies at once. |
 | `channel_filter` | on | All four antennas: a 6 MHz low-pass on the combined signal before its phase is taken. Applies at once. |
 | `steady_black` | on | Each line takes the black level and the sync height learnt from clean lines instead of its own back porch's: fewer bright and dark stripes on a weak link and no dark band after a Wi-Fi burst. Applies at once. |
@@ -407,6 +409,37 @@ cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && .
 
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
 payload's length from the format now.
+
+## Signal alarm and finder (Tangzlol-FPV Mod)
+
+**Host-tested only: neither has been tried on the goggles.**
+
+The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
+three seconds of a good picture, so an empty channel is silent.
+
+| | When | Beeps |
+|---|---|---|
+| weak | the HUD's amber for a second: the strongest antenna down to one bar for two seconds, or under 80 % of the lines on time | two short, again every 10 s |
+| bad | the HUD's red for 0.6 s: under 60 % of the lines on time | three quick high ones, every 1.6 s, after 16 s every 5 s |
+| lost | "No video signal" | two long low ones, every 1.6 s for 5 s, then silence until the next good picture |
+
+A better level counts after two seconds, so fading does not start an alarm anew each time. `radio.log`'s 10 s line counts the
+alarms that sounded. Switching a transmitter off sounds like a lost picture. It is a help, not a guarantee.
+
+The finder ([finder.c](finder.c)) is for a drone that is down with its battery connected: the quick bar's **Lost drone**. A card
+shows the level of the tuned channel (smoothed over about half a second), the strongest so far, whether it is stronger or weaker than 2.4 s
+ago, and the headset's left, middle and right antennas; a beep comes every 1.5 s at -88 dB and every 0.13 s at -28. OK
+switches the sound, Left starts the strongest anew, Back closes. The alarm is silent meanwhile.
+
+- It hears the channel, not the drone: another transmitter on it, or a strong one beside it, sounds the same. Without lines on time the
+  beep is lower and the card says "A signal without a picture"; that needs -76 dB, as Wi-Fi and others came up to -60 dB
+  without a picture in our logs. An empty channel measures -83 to -92 dB there.
+- Many flight controllers can lower the transmitter's power when disarmed: then it is heard from less far.
+- How much the sides tell about the direction is not measured. A body between the goggles and the drone takes more.
+
+The programs send their beeps as datagrams (`run/analog/beep.sock`, [beep.h](beep.h)) to the UI process, where
+[beeper.c](beeper.c) plays them with DJI's `BuzzerManager::playBack` as the Sounds mod does; its volume and Off apply where it is
+on for all sounds. The finder gets the viewer's numbers through `run/analog/finder.sock`, five times a second.
 
 ## Reception HUD
 

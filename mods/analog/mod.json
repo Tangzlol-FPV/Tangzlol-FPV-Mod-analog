@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.8",
+  "version": "0.3.9-b1",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -33,13 +33,15 @@
     "ignores the double tap for DJI's camera view while analog is on, and closes the view before analog starts",
     "adds an Analog FPV page to the tinkerglass console's Mods, the channel list first, and a row on its Home",
     "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal",
-    "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card"
+    "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card",
+    "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Find) by the strength of the drone's video signal"
   ],
   "assets": ["assets/icon.rgba", "assets/tile.rgba"],
   "build": {
     "preload": {
       "src": [
         "aircraft_switch.c",
+        "beeper.c",
         "capture.c",
         "clip_poll.c",
         "entry.c",
@@ -65,6 +67,17 @@
         ],
         "use": [
           "ui"
+        ]
+      },
+      "finder": {
+        "src": [
+          "finder.c"
+        ],
+        "use": [
+          "ui"
+        ],
+        "libs": [
+          "m"
         ]
       },
       "analog_view": {
@@ -165,6 +178,18 @@
       "live": true,
       "help": "The reception HUD's size."
     },
+    "signal_alarm": {
+      "type": "enum",
+      "label": "Signal alarm",
+      "default": "Soft",
+      "options": [
+        "Off",
+        "Soft",
+        "Loud"
+      ],
+      "live": true,
+      "help": "Beeps from the goggles' buzzer when the analog picture gets weak: two short beeps near the end of range, three quick ones when the picture tears, two long low ones when it is gone. The Sounds mod's volume and Off apply too. Silent while the finder is open. Not a guarantee: a picture can go without a warning."
+    },
     "click_filter": {
       "type": "enum",
       "label": "Click filter",
@@ -236,7 +261,8 @@
   },
   "menu": [
     { "label": "Analog FPV", "subtitle": "Tune the analog radio, search the band", "run": "channels", "page_label": "Band and channel", "priority": 200, "icon": "assets/icon.rgba" },
-    { "label": "Analog quick bar", "subtitle": "Band and channel at the foot of the picture", "run": "quickbar", "kind": "hidden" }
+    { "label": "Analog quick bar", "subtitle": "Band and channel at the foot of the picture", "run": "quickbar", "kind": "hidden" },
+    { "label": "Find my drone", "subtitle": "Beeps faster the stronger the drone's video signal is", "run": "finder", "kind": "hidden" }
   ],
   "home": {
     "order": 25, "glyph": "picture", "idle": "Off", "hint": "In Select Aircraft, pick ANALOG", "card": true,
