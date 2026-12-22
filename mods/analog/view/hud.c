@@ -109,12 +109,14 @@ void hud_params(const hud_in_t *in, const analog_settings_t *set, hud_shown_t *s
 
 /* ---- Tangzlol-FPV Mod: the finder's numbers and the signal alarm ---- */
 void hud_finder(const hud_in_t *in, finder_sample_t *out) {
-    *out = (finder_sample_t){ .magic = FINDER_MAGIC, .db = (int16_t)in->signal_db, .lines = (uint8_t)in->sync, .four = in->four != 0 };
+    const int any = in->ants != 0;                      /* no frame of the radio yet: signal_db's 0 is no level */
+    *out = (finder_sample_t){ .magic = FINDER_MAGIC, .db = (int16_t)(any ? in->signal_db : FINDER_NO_DB),
+                              .lines = (uint8_t)(any ? in->sync : 0), .four = any && in->four };
     float max = 0;
     for (int a = 0; a < 4; a++) if (in->power[a] > max) max = in->power[a];
     for (int a = 0; a < 4; a++) {
         const float p = in->power[a];
-        const long db = in->four && max > 0 && p > max * 1e-6f ? in->signal_db + lrintf(10 * log10f(p / max)) : FINDER_NO_DB;
+        const long db = out->four && max > 0 && p > max * 1e-6f ? in->signal_db + lrintf(10 * log10f(p / max)) : FINDER_NO_DB;
         out->ant[a] = (int8_t)(db < FINDER_NO_DB ? FINDER_NO_DB : db > 127 ? 127 : db);
     }
     if (in->channel) for (size_t i = 0; i < sizeof out->channel - 1 && in->channel[i]; i++) out->channel[i] = in->channel[i];

@@ -412,7 +412,7 @@ payload's length from the format now.
 
 ## Signal alarm and finder (Tangzlol-FPV Mod)
 
-**Host-tested only: neither has been tried on the goggles.**
+**Neither has been tried on the goggles.** Their logic is host-tested; the sockets' test needs Linux and has not run yet.
 
 The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
 three seconds of a good picture, so an empty channel is silent.
@@ -424,7 +424,8 @@ three seconds of a good picture, so an empty channel is silent.
 | lost | "No video signal" | two long low ones, every 1.6 s for 5 s, then silence until the next good picture |
 
 A better level counts after two seconds, so fading does not start an alarm anew each time. `radio.log`'s 10 s line counts the
-alarms that sounded. Switching a transmitter off sounds like a lost picture. It is a help, not a guarantee.
+alarms that sounded. Switching a transmitter off sounds like a lost picture:
+bad for a moment, then lost. It is a help, not a guarantee.
 
 The finder ([finder.c](finder.c)) is for a drone that is down with its battery connected: the quick bar's **Lost drone**. A card
 shows the level of the tuned channel (smoothed over about half a second), the strongest so far, whether it is stronger or weaker than 2.4 s

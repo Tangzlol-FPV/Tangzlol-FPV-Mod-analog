@@ -116,6 +116,10 @@ int main(void) {
         hud_in_t one = { .ants = 4, .sync = 40, .signal_db = -61 };
         hud_finder(&one, &f);
         CHECK(!f.four && f.db == -61 && f.ant[2] == FINDER_NO_DB && !f.channel[0]);
+        /* no frame of the radio yet: no level, not 0 dB */
+        hud_in_t none = { .channel = "R6" };
+        hud_finder(&none, &f);
+        CHECK(f.db == FINDER_NO_DB && !f.lines && !f.four && f.ant[0] == FINDER_NO_DB && !strcmp(f.channel, "R6"));
         analog_settings_t a = from("");
         CHECK(a.signal_alarm == 1 && from("signal_alarm=Off\n").signal_alarm == 0 && from("signal_alarm=Loud\n").signal_alarm == 2);
     }

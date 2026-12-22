@@ -64,6 +64,6 @@ void beeper_start(const tg_host *host)
     pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
     const int r = pthread_create(&th, &a, worker, (void *)(intptr_t)fd);
     pthread_attr_destroy(&a);
-    if (r != 0) { close(fd); TG_LOG(H, TG_WARN, "no beeps: no thread"); return; }
+    if (r != 0) { close(fd); dgram_unlink(BEEP_SOCKET); TG_LOG(H, TG_WARN, "no beeps: no thread"); return; }
     TG_LOG(H, TG_INFO, "beeps ready (signal alarm, finder)");
 }

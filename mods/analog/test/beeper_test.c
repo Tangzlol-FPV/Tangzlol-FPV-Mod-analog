@@ -77,6 +77,7 @@ int main(void)
     usleep(200000);
     CHECK(count() == 6 && played[5].hz == 2500);
 
+    close(out);
     /* a file in the socket's place is left alone */
     dgram_unlink(BEEP_SOCKET);
     char p[96];

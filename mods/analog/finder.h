@@ -14,7 +14,7 @@
 #define FINDER_NO_DB (-128)
 typedef struct {
     uint32_t magic;
-    int16_t db;                 /* analog.status's signal_db: the strongest antenna's */
+    int16_t db;                 /* analog.status's signal_db: the strongest antenna's; FINDER_NO_DB: no frame yet */
     uint8_t lines;              /* %, the last second's lines on time: a picture, whoever's it is */
     uint8_t four;               /* ant[] says each antenna's */
     int8_t ant[4];              /* dB as db, by mask bit R0 R1 A2 A3; FINDER_NO_DB: not received */
@@ -34,10 +34,10 @@ enum { FIND_NOTHING = 0, FIND_CARRIER, FIND_PICTURE };
 #define FIND_NEAR (-28)
 #define FIND_SLOW_MS 1500
 #define FIND_FAST_MS 130
-#define FIND_PAST 12            /* looks, 2.4 s: what "stronger" and "weaker" compare with */
+#define FIND_PAST 13            /* looks, the oldest 2.4 s ago: what "stronger" and "weaker" compare with */
 
 typedef struct {
-    int known, heard;
+    int known, heard, found;    /* found: best is one */
     float db, best;             /* smoothed (about half a second); the strongest since the start or the last reset */
     float past[FIND_PAST];
     unsigned n;
@@ -50,13 +50,14 @@ static inline void finder_gap(finder_t *f) { f->known = f->heard = 0; f->n = 0; 
 static inline void finder_look(finder_t *f, const finder_sample_t *s)
 {
     f->last = *s;
+    if (s->db <= FINDER_NO_DB) { finder_gap(f); return; }
     f->db = f->known ? f->db + (s->db - f->db) * 0.4f : s->db;
     f->known = 1;
     const int picture = s->lines >= (f->heard == FIND_PICTURE ? FIND_LINES_OFF : FIND_LINES_ON);
     const int carrier = f->db >= (f->heard ? FIND_CARRIER_OFF : FIND_CARRIER_ON);
     f->heard = picture ? FIND_PICTURE : carrier ? FIND_CARRIER : FIND_NOTHING;
     f->past[f->n++ % FIND_PAST] = f->db;
-    if (f->heard && (f->best == 0 || f->db > f->best)) f->best = f->db;     /* 0: none yet, a level is always below */
+    if (f->heard && (!f->found || f->db > f->best)) { f->best = f->db; f->found = 1; }
 }
 
 /* 1 stronger than 2.4 s ago, -1 weaker, 0 the same or not known */
@@ -84,7 +85,8 @@ static inline int finder_pace(const finder_t *f)
 /* High with a picture, low while it is only a level and may be somebody else */
 static inline beep_msg finder_sound(const finder_t *f) { return beep_row(1, f->heard == FIND_PICTURE ? 2730 : 1800, 25, 35, 0); }
 
-/* The level at the headset's left, middle and right (view/hud.h: A2, the better of R0 and R1, A3). 0: not known */
+/* The level at the headset's left, middle and right (view/hud.h: A2, the better of R0 and R1, A3). 0: not known.
+ * finder_side: the one that is stronger than both others, or -1 */
 static inline int finder_sides(const finder_t *f, int side[3])
 {
     const int8_t *a = f->last.ant;
@@ -93,5 +95,10 @@ static inline int finder_sides(const finder_t *f, int side[3])
     side[1] = a[0] > a[1] ? a[0] : a[1];
     side[2] = a[3];
     return 1;
+}
+static inline int finder_side(const int side[3])
+{
+    for (int i = 0; i < 3; i++) if (side[i] > side[(i + 1) % 3] && side[i] > side[(i + 2) % 3]) return i;
+    return -1;
 }
 #endif

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /* beeper — plays the analog programs' beeps on the goggles' buzzer (beeper.c). */
 #ifndef ANALOG_BEEPER_H
 #define ANALOG_BEEPER_H

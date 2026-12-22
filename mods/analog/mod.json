@@ -34,7 +34,7 @@
     "adds an Analog FPV page to the tinkerglass console's Mods, the channel list first, and a row on its Home",
     "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal",
     "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card",
-    "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Find) by the strength of the drone's video signal"
+    "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Lost drone) by the strength of the drone's video signal"
   ],
   "assets": ["assets/icon.rgba", "assets/tile.rgba"],
   "build": {

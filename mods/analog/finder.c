@@ -28,11 +28,9 @@
 int main(void)
 {
     /* the quick bar may still be closing: it holds the only popup there is */
-    tg_ui *ui = NULL;
-    for (int i = 0; i < 20 && !ui; i++) {
-        if (i) usleep(100000);
-        ui = tg_ui_open_popup_at("analog", FD_X, FD_Y, FD_W, FD_H);
-    }
+    const int64_t from = tgc_mono_ms();
+    tg_ui *ui;
+    while (!(ui = tg_ui_open_popup_at("analog", FD_X, FD_Y, FD_W, FD_H)) && tgc_mono_ms() - from < 2000) usleep(100000);
     if (!ui) return 1;
     tg_ui_key_sounds(ui);
     const int in = dgram_listen(FINDER_SOCKET), out = dgram_open();
@@ -50,7 +48,7 @@ int main(void)
         const int64_t now = tgc_mono_ms();
         int draw = 0;
         if (k == TG_UI_OK) { sound = !sound; draw = 1; }
-        if (k == TG_UI_LEFT) { f.best = 0; draw = 1; }
+        if (k == TG_UI_LEFT) { f.found = 0; draw = 1; }
         finder_sample_t s;
         if (in >= 0 && dgram_newest(in, &s, sizeof s) && s.magic == FINDER_MAGIC) {
             finder_look(&f, &s);
@@ -70,7 +68,8 @@ int main(void)
         }
         if (draw) { finder_draw(ui, &f, live, sound); tg_ui_present(ui); }
     }
-    tgc_log('I', "analog", "finder: closed, the strongest was %d dB", (int)lrintf(f.best));
+    if (f.found) tgc_log('I', "analog", "finder: closed, the strongest was %d dB", (int)lrintf(f.best));
+    else tgc_log('I', "analog", "finder: closed, nothing heard");
     if (in >= 0) { close(in); dgram_unlink(FINDER_SOCKET); }
     if (out >= 0) close(out);
     tg_ui_close(ui);

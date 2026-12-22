@@ -39,14 +39,14 @@ static inline void finder_draw(tg_ui *ui, const finder_t *f, int live, int sound
     const uint32_t color = finder_color(heard);
     char t[48];
     tg_ui_text(ui, TG_FONT_SMALL, FD_X + 30, FD_Y + 22, "FIND MY DRONE", FD_CAPTION);
-    if (live) snprintf(t, sizeof t, "%d", (int)lrintf(f->db));
+    if (live && f->known) snprintf(t, sizeof t, "%d", (int)lrintf(f->db));
     else snprintf(t, sizeof t, "--");
     const int w = tg_ui_text(ui, TG_FONT_TITLE, FD_X + 30, FD_Y + 62, t, heard ? FD_VALUE : FD_CAPTION);
-    tg_ui_text(ui, TG_FONT_SMALL, FD_X + 30 + w + 10, FD_Y + 82, "dB", FD_CAPTION);
+    const int end = FD_X + 30 + w + 10 + tg_ui_text(ui, TG_FONT_SMALL, FD_X + 30 + w + 10, FD_Y + 82, "dB", FD_CAPTION);
     if (live && f->last.channel[0]) {
         char ch[sizeof f->last.channel + 1] = "";
         memcpy(ch, f->last.channel, sizeof f->last.channel);
-        tg_ui_text(ui, TG_FONT_STRONG, FD_X + 200, FD_Y + 72, ch, FD_VALUE);
+        tg_ui_text(ui, TG_FONT_STRONG, end + 20 > FD_X + 200 ? end + 20 : FD_X + 200, FD_Y + 72, ch, FD_VALUE);
     }
 
     /* what it hears, over the bar; the strongest so far is the mark on it */
@@ -61,8 +61,8 @@ static inline void finder_draw(tg_ui *ui, const finder_t *f, int live, int sound
     tg_ui_rect(ui, FD_BAR_X, FD_BAR_Y, FD_BAR_W, FD_BAR_H, 8, FD_DIM);
     const int fill = heard ? (int)(finder_near(f->db) * FD_BAR_W) : 0;
     if (fill > 16) tg_ui_rect(ui, FD_BAR_X, FD_BAR_Y, fill, FD_BAR_H, 8, color);
-    if (f->best) {
-        int x = FD_BAR_X + (int)(finder_near(f->best) * (FD_BAR_W - 4));
+    if (f->found) {
+        const int x = FD_BAR_X + (int)(finder_near(f->best) * (FD_BAR_W - 4));
         tg_ui_rect(ui, x, FD_BAR_Y - 6, 4, FD_BAR_H + 12, 2, FD_VALUE);
         snprintf(t, sizeof t, "Strongest %d dB", (int)lrintf(f->best));
         tg_ui_text(ui, TG_FONT_SMALL, FD_BAR_X, FD_BAR_Y + FD_BAR_H + 14, t, FD_CAPTION);
@@ -70,9 +70,8 @@ static inline void finder_draw(tg_ui *ui, const finder_t *f, int live, int sound
 
     /* the headset's sides */
     static const char *const SIDE[3] = { "Left", "Middle", "Right" };
-    int side[3], top = -1;
-    const int sides = live && heard && finder_sides(f, side);
-    for (int i = 0; sides && i < 3; i++) if (top < 0 || side[i] > side[top]) top = i;
+    int side[3];
+    const int sides = live && heard && finder_sides(f, side), top = sides ? finder_side(side) : -1;
     for (int i = 0; i < 3; i++) {
         const int cx = FD_X + 976 + i * 94, h = 74, y = FD_Y + 60;
         tg_ui_rect(ui, cx - 14, y, 28, h, 6, FD_DIM);

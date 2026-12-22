@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The signal alarm (view/alarm.h), the finder's logic (finder.h) and the beeps they send (beep.h, without its sockets).
- * With a file's name: the finder's card and the quick bar's tile text drawn by draw.c for the host, as PPM. */
+/* The signal alarm (view/alarm.h), the finder's logic (finder.h) and the beeps they send (beep.h, without its sockets). */
 #define BEEP_NO_SOCKET
 #include <stdio.h>
 #include "../view/alarm.h"
@@ -75,7 +74,7 @@ static void finds(void)
     finder_t f = { 0 };
     CHECK(finder_pace(&f) == 0 && finder_trend(&f) == 0);
     /* the noise of an empty channel, as measured: silent */
-    for (int db = -92; db <= -83; db++) { f = (finder_t){ 0 }; hear(&f, 100, db, 8); CHECK(f.heard == FIND_NOTHING && !finder_pace(&f) && f.best == 0); }
+    for (int db = -92; db <= -83; db++) { f = (finder_t){ 0 }; hear(&f, 100, db, 8); CHECK(f.heard == FIND_NOTHING && !finder_pace(&f) && !f.found); }
     /* a level without lines is a signal, with lines a picture, also down in the noise */
     hear(&f, 50, -70, 5); CHECK(f.heard == FIND_CARRIER && finder_pace(&f) > 0 && finder_sound(&f).note[0].hz == 1800);
     hear(&f, 50, -70, 90); CHECK(f.heard == FIND_PICTURE && finder_sound(&f).note[0].hz == 2730);
@@ -94,9 +93,20 @@ static void finds(void)
     hear(&f, 8, -75, 95); CHECK(finder_trend(&f) == -1 && f.best > -60.5f && f.best < -59.5f);
     finder_gap(&f); CHECK(!finder_pace(&f) && finder_trend(&f) == 0 && f.best > -60.5f);
     hear(&f, 1, -80, 95); CHECK(f.db == -80 && finder_trend(&f) == 0);
-    /* the headset's sides */
+    /* no frame of the radio yet: no level, no beep, and it does not count as one afterwards either */
+    f = (finder_t){ 0 };
+    hear(&f, 10, FINDER_NO_DB, 0); CHECK(!f.known && !f.heard && !f.found && !finder_pace(&f) && !finder_trend(&f));
+    hear(&f, 1, -88, 5); CHECK(f.db == -88 && !f.heard && !f.found);
+    hear(&f, 30, -50, 95); hear(&f, 1, FINDER_NO_DB, 0); CHECK(!finder_pace(&f) && f.found && f.best > -51);
+    /* right beside it a level can be 0 or more */
+    f = (finder_t){ 0 }; hear(&f, 1, 0, 95); CHECK(f.found && f.best == 0); hear(&f, 60, 8, 95); CHECK(f.best > 7 && finder_pace(&f) == FIND_FAST_MS);
+    /* the headset's sides; none stands out when two are alike */
     int side[3];
+    f = (finder_t){ 0 };
+    hear(&f, 1, -80, 95);
     CHECK(!finder_sides(&f, side));
+    CHECK(finder_side((int[3]){ -50, -60, -70 }) == 0 && finder_side((int[3]){ -60, -50, -70 }) == 1 && finder_side((int[3]){ -60, -61, -50 }) == 2);
+    CHECK(finder_side((int[3]){ -50, -50, -70 }) == -1 && finder_side((int[3]){ FINDER_NO_DB, FINDER_NO_DB, FINDER_NO_DB }) == -1);
     finder_sample_t s = at(-50, 95);
     s.four = 1; s.ant[0] = -70; s.ant[1] = -60; s.ant[2] = -50; s.ant[3] = FINDER_NO_DB;
     finder_look(&f, &s);
