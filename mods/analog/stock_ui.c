@@ -437,16 +437,25 @@ static void watch_aircraft(void *root)
 int stock_ui_flying(void) { return __atomic_load_n(&g_flying, __ATOMIC_RELAXED); }
 
 /* ---- has DJI's UI come up? (Tangzlol-FPV Mod) -----------------------------
- * Its last step is to put the focus on the OSD view ("focus on osd layer" in DJI's log). In one start where analog took the radio
- * before that, it never came: the buttons went to a layer nobody sees, until the next power cycle (2026-12-22). */
+ * It then has its focus on the OSD view ("focus on osd layer" in DJI's log). In one start where analog took the radio before that,
+ * it never came to it, and no button but the joystick's up did anything until the next power cycle (2026-12-22). While the UI is
+ * being built the focus may pass there too: who asks waits until it stays (entry.c). */
 #define GROUP_FOCUS 0x98                /* CoreGroup's Focus, as core.display reads it (EW_GROUP_FOCUS) */
-static int g_ready;                     /* atomic: 0 not looked at yet, 1 waiting for it, 2 it has, or it cannot be told */
-int stock_ui_ready(void) { return __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) == 2; }
+enum { READY_UNSEEN, READY_NO, READY_YES, READY_UNKNOWN };
+static int g_ready;                     /* atomic */
+int stock_ui_ready(void) { return __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) >= READY_YES; }
+void stock_ui_unknown(void) { __atomic_store_n(&g_ready, READY_UNKNOWN, __ATOMIC_RELEASE); }
 static void watch_ready(void *root)
 {
-    if (__atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) != 1 || !root) return;
+    static int64_t next;
+    const int was = __atomic_load_n(&g_ready, __ATOMIC_ACQUIRE);
+    if (!root || (was != READY_NO && was != READY_YES)) return;
+    const int64_t now = mono_ms();
+    if (now < next) return;
+    next = now + 100;
     void *osd = child(root, U.osd, 0);
-    if (osd && *(void **)((char *)root + GROUP_FOCUS) == osd) __atomic_store_n(&g_ready, 2, __ATOMIC_RELEASE);
+    const int is = osd && *(void **)((char *)root + GROUP_FOCUS) == osd ? READY_YES : READY_NO;
+    if (is != was) __atomic_store_n(&g_ready, is, __ATOMIC_RELEASE);
 }
 
 static void refuse_with(const char *why)
@@ -626,7 +635,7 @@ void stock_ui_start(const tg_host *host)
     if (g_image_class) *(void **)&g_image_opacity = dlsym(RTLD_DEFAULT, "ViewsImage_OnSetOpacity");
     if (!g_group_class || !g_image_opacity) TG_LOG(H, TG_WARN, "the OSD keeps some of the last aircraft's parts in analog: missing symbols");
     const tg_display_api *d = host->service_get(TG_SERVICE_DISPLAY, 2);
-    __atomic_store_n(&g_ready, U.count && U.at && U.osd ? 1 : 2, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ready, U.count && U.at && U.osd ? READY_NO : READY_UNKNOWN, __ATOMIC_RELEASE);
     if (!ok || !d) { TG_LOG(H, TG_WARN, "the stock UI keeps its O4 parts: missing %s", d ? "symbols" : "core.display"); return; }
     g_toast_class = U.toast;
     icon_load();

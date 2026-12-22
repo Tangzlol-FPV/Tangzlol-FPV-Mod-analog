@@ -124,12 +124,12 @@ Not tried: several transmitters on the air (with the amplifiers always on, a str
 
 ## Limits
 
-- Analog that was on when the goggles were switched off comes back by itself, 5 s after the UI's program started and at least 1 s after DJI's UI has
-  come up (its focus on the OSD view), at 30 s in any case (Tangzlol-FPV Mod 0.3.9-b4; until then always at 5 s). In 42 such starts in the logs of one pair of goggles
-  (2026-12-11 to 22) the UI took 3.3 to 6.1 s, three times longer than analog waited. In the last of these DJI's UI never put its focus on the OSD: every
-  button but the joystick's up went to its unseen dialog layer until the next power cycle. What the other two were like is not known, and that
-  analog's early start is the cause is likely, not proven: a start that is slow for another reason would look the same. `tinkerglass.log` says when the UI
-  did not come up in time.
+- Analog that was on when the goggles were switched off comes back by itself: 5 s after the UI's program started, and not before DJI's UI has come up (its focus
+  on the OSD view for a second without a break), at 30 s in any case (Tangzlol-FPV Mod 0.3.9-b4; until then always at 5 s). The logs of one pair of goggles have 42 such starts
+  (2026-12-11 to 22), 13 of them power-ups. The layers of DJI's UI were there after 3.3 to 6.1 s, on three occasions later than analog had started, all three
+  power-ups. In the last of the three DJI's UI never put its focus on the OSD view: no button but the joystick's up did anything until the next power cycle, and
+  from the first closed quick bar on they went to its unseen dialog layer. How the buttons were in the other two is not known. That analog's early start is the cause is likely, not
+  proven: a start that is slow for another reason might look the same. `tinkerglass.log` says how long analog waited, and when the UI did not come up.
 - At 10 MHz the sharpest edges, those of the OSD, get a faint echo.
 - A change of gain costs no picture. Only while the goggles choose the gain (the fallback) and at 20 MHz, about one change in
   500 to 1000 stalls the radio, which restarts: a few seconds without a picture.

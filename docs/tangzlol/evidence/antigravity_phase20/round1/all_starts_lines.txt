@@ -1,0 +1,200 @@
+2026-12-11T10:38:03.984Z I loader[2394] SDK 1.1.0, 5 module(s) expected
+2026-12-11T10:38:08.070Z I core.display[2394] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:38:09.007Z I analog[2394] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:38:09.008Z I analog[2394] starting the radio's service
+2026-12-11T10:39:34.237Z I loader[2919] SDK 1.1.0, 5 module(s) expected
+2026-12-11T10:39:37.964Z I core.display[2919] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:39:39.254Z I analog[2919] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:39:39.255Z I analog[2919] starting the radio's service
+2026-12-11T10:40:56.422Z I loader[2964] SDK 1.1.0, 7 module(s) expected
+2026-12-11T10:41:00.664Z I core.display[2964] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:41:01.448Z I analog[2964] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:41:01.449Z I analog[2964] starting the radio's service
+2026-12-11T10:42:56.325Z I loader[4205] SDK 1.1.0, 5 module(s) expected
+2026-12-11T10:42:59.604Z I core.display[4205] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:43:01.343Z I analog[4205] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:43:01.343Z I analog[4205] starting the radio's service
+2026-12-11T10:43:57.824Z I loader[2860] SDK 1.1.0, 5 module(s) expected
+2026-12-11T10:44:02.089Z I core.display[2860] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:44:02.843Z I analog[2860] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:44:02.845Z I analog[2860] starting the radio's service
+2026-12-11T10:46:41.117Z I loader[5362] SDK 1.1.0, 5 module(s) expected
+2026-12-11T10:46:44.790Z I core.display[5362] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T10:46:46.135Z I analog[5362] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T10:46:46.135Z I analog[5362] starting the radio's service
+2026-12-11T11:10:45.504Z I loader[7946] SDK 1.1.0, 5 module(s) expected
+2026-12-11T11:10:49.837Z I core.display[7946] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:10:51.003Z I analog[7946] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:10:51.003Z I analog[7946] starting the radio's service
+2026-12-11T11:18:08.225Z I loader[9982] SDK 1.1.0, 5 module(s) expected
+2026-12-11T11:18:11.823Z I core.display[9982] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:18:13.245Z I analog[9982] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:18:13.245Z I analog[9982] starting the radio's service
+2026-12-11T11:21:33.833Z I loader[7908] SDK 1.1.0, 7 module(s) expected
+2026-12-11T11:21:38.099Z I core.display[7908] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:21:39.109Z I analog[7908] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:21:39.110Z I analog[7908] starting the radio's service
+2026-12-11T11:30:34.133Z I loader[9979] SDK 1.1.0, 7 module(s) expected
+2026-12-11T11:30:37.811Z I core.display[9979] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:30:39.156Z I analog[9979] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:30:39.156Z I analog[9979] starting the radio's service
+2026-12-11T11:41:48.434Z I loader[12805] SDK 1.1.0, 5 module(s) expected
+2026-12-11T11:41:52.398Z I core.display[12805] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:41:53.454Z I analog[12805] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:41:53.455Z I analog[12805] starting the radio's service
+2026-12-11T11:48:15.940Z I loader[2350] SDK 1.1.0, 5 module(s) expected
+2026-12-11T11:48:21.002Z I analog[2350] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:48:21.370Z I analog[2350] starting the radio's service
+2026-12-11T11:48:21.998Z I core.display[2350] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:49:12.799Z I loader[14449] SDK 1.1.0, 5 module(s) expected
+2026-12-11T11:49:16.567Z I core.display[14449] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T11:49:17.820Z I analog[14449] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T11:49:17.820Z I analog[14449] starting the radio's service
+2026-12-11T12:10:37.438Z I loader[2411] SDK 1.1.0, 5 module(s) expected
+2026-12-11T12:10:41.371Z I core.display[2411] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T12:10:42.549Z I analog[2411] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T12:10:42.595Z I analog[2411] starting the radio's service
+2026-12-11T12:42:10.996Z I loader[21013] SDK 1.1.0, 5 module(s) expected
+2026-12-11T12:42:14.677Z I core.display[21013] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T12:42:16.015Z I analog[21013] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T12:42:16.016Z I analog[21013] starting the radio's service
+2026-12-11T12:44:19.430Z I loader[2365] SDK 1.1.0, 5 module(s) expected
+2026-12-11T12:44:23.746Z I core.display[2365] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T12:44:37.728Z I analog[2365] starting the radio's service
+2026-12-11T15:41:46.537Z I loader[2363] SDK 1.1.0, 5 module(s) expected
+2026-12-11T15:41:51.611Z I core.display[2363] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T15:43:33.257Z I analog[2363] starting the radio's service
+2026-12-11T16:14:18.751Z I loader[2355] SDK 1.1.0, 5 module(s) expected
+2026-12-11T16:14:22.979Z I core.display[2355] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T16:14:32.289Z I analog[2355] starting the radio's service
+2026-12-11T16:51:15.668Z I loader[2377] SDK 1.1.0, 5 module(s) expected
+2026-12-11T16:51:19.622Z I core.display[2377] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T16:51:20.706Z I analog[2377] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T16:51:20.707Z I analog[2377] starting the radio's service
+2026-12-11T16:53:03.211Z I loader[3528] SDK 1.1.0, 5 module(s) expected
+2026-12-11T16:53:06.880Z I core.display[3528] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T16:53:08.232Z I analog[3528] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T16:53:08.233Z I analog[3528] starting the radio's service
+2026-12-11T18:10:16.128Z I loader[11483] SDK 1.1.0, 5 module(s) expected
+2026-12-11T18:10:19.666Z I core.display[11483] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-11T18:10:21.150Z I analog[11483] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-11T18:10:21.151Z I analog[11483] starting the radio's service
+2026-12-15T12:14:11.656Z I loader[2920] SDK 1.1.0, 7 module(s) expected
+2026-12-15T12:14:16.155Z I core.display[2920] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-15T12:17:44.903Z I analog[2920] starting the radio's service
+2026-12-15T12:20:26.138Z I analog[2920] starting the radio's service
+2026-12-16T08:59:07.100Z I loader[4889] SDK 1.1.0, 7 module(s) expected
+2026-12-16T08:59:10.675Z I core.display[4889] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T08:59:12.127Z I analog[4889] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T08:59:12.128Z I analog[4889] starting the radio's service
+2026-12-16T09:13:34.940Z I loader[7237] SDK 1.1.0, 7 module(s) expected
+2026-12-16T09:13:39.308Z I core.display[7237] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T09:13:39.962Z I analog[7237] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T09:13:39.962Z I analog[7237] starting the radio's service
+2026-12-16T09:18:23.262Z I loader[8516] SDK 1.1.0, 7 module(s) expected
+2026-12-16T09:18:26.815Z I core.display[8516] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T09:18:28.284Z I analog[8516] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T09:18:28.285Z I analog[8516] starting the radio's service
+2026-12-16T09:19:26.596Z I loader[2375] SDK 1.1.0, 7 module(s) expected
+2026-12-16T09:19:30.543Z I core.display[2375] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T09:19:31.640Z I analog[2375] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T09:19:31.641Z I analog[2375] starting the radio's service
+2026-12-16T09:26:38.438Z I loader[2382] SDK 1.1.0, 7 module(s) expected
+2026-12-16T09:26:42.525Z I core.display[2382] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T09:26:43.474Z I analog[2382] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T09:26:43.475Z I analog[2382] starting the radio's service
+2026-12-16T09:29:17.860Z I loader[3832] SDK 1.1.0, 7 module(s) expected
+2026-12-16T09:29:21.313Z I core.display[3832] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T09:29:22.897Z I analog[3832] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T09:29:22.898Z I analog[3832] starting the radio's service
+2026-12-16T10:11:59.795Z I loader[8798] SDK 1.1.0, 7 module(s) expected
+2026-12-16T10:12:03.637Z I core.display[8798] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T10:12:04.944Z I analog[8798] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T10:12:04.945Z I analog[8798] starting the radio's service
+2026-12-16T10:37:01.944Z I loader[12221] SDK 1.1.0, 7 module(s) expected
+2026-12-16T10:37:05.595Z I core.display[12221] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-16T10:37:06.978Z I analog[12221] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-16T10:37:06.978Z I analog[12221] starting the radio's service
+2026-12-18T10:24:24.359Z I loader[17128] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:24:27.861Z I core.display[17128] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-18T10:24:29.394Z I analog[17128] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-18T10:24:29.394Z I analog[17128] starting the radio's service
+2026-12-18T10:25:30.068Z I loader[18079] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:25:33.797Z I core.display[18079] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-18T10:25:35.101Z I analog[18079] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-18T10:25:35.101Z I analog[18079] starting the radio's service
+2026-12-18T10:26:23.075Z I loader[18740] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:26:26.477Z I core.display[18740] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-18T10:26:28.120Z I analog[18740] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-18T10:26:28.121Z I analog[18740] starting the radio's service
+2026-12-18T10:26:34.556Z I loader[2375] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:26:38.819Z I core.display[2375] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-18T10:26:39.606Z I analog[2375] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-18T10:26:39.608Z I analog[2375] starting the radio's service
+2026-12-18T10:28:32.264Z I loader[2378] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:28:36.318Z I core.display[2378] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-18T10:28:37.332Z I analog[2378] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-18T10:28:37.333Z I analog[2378] starting the radio's service
+2026-12-18T10:53:56.326Z I loader[2362] SDK 1.1.0, 7 module(s) expected
+2026-12-18T10:54:01.356Z I core.display[2362] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T06:29:03.910Z I loader[2360] SDK 1.1.0, 7 module(s) expected
+2026-12-20T06:29:08.063Z I core.display[2360] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T09:10:42.674Z I loader[2358] SDK 1.1.0, 7 module(s) expected
+2026-12-20T09:10:46.608Z I core.display[2358] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T09:29:41.736Z I analog[2358] starting the radio's service
+2026-12-20T12:46:43.197Z I loader[2364] SDK 1.1.0, 7 module(s) expected
+2026-12-20T12:46:47.603Z I core.display[2364] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T12:46:48.246Z I analog[2364] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-20T12:46:48.247Z I analog[2364] starting the radio's service
+2026-12-20T14:44:48.550Z I loader[10579] SDK 1.1.0, 7 module(s) expected
+2026-12-20T14:44:52.516Z I core.display[10579] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T14:44:53.609Z I analog[10579] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-20T14:44:53.609Z I analog[10579] starting the radio's service
+2026-12-20T15:08:07.605Z I loader[13418] SDK 1.1.0, 7 module(s) expected
+2026-12-20T15:08:11.171Z I core.display[13418] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T15:08:12.644Z I analog[13418] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-20T15:08:12.646Z I analog[13418] starting the radio's service
+2026-12-20T15:13:27.561Z I loader[14462] SDK 1.1.0, 7 module(s) expected
+2026-12-20T15:13:31.232Z I core.display[14462] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T15:13:32.598Z I analog[14462] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-20T15:13:32.598Z I analog[14462] starting the radio's service
+2026-12-20T15:47:36.407Z I loader[20052] SDK 1.1.0, 7 module(s) expected
+2026-12-20T15:47:40.431Z I core.display[20052] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-20T15:47:41.447Z I analog[20052] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-20T15:47:41.447Z I analog[20052] starting the radio's service
+2026-12-21T10:31:01.421Z I loader[2374] SDK 1.1.0, 7 module(s) expected
+2026-12-21T10:31:06.405Z I core.display[2374] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-21T10:31:06.475Z I analog[2374] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-21T10:31:06.477Z I analog[2374] starting the radio's service
+2026-12-21T13:15:16.348Z I loader[2378] SDK 1.1.0, 7 module(s) expected
+2026-12-21T13:15:21.399Z I analog[2378] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-21T13:15:21.401Z I analog[2378] starting the radio's service
+2026-12-21T13:15:21.451Z I core.display[2378] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T13:50:55.931Z I core.display[3317] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T13:52:21.477Z I loader[4092] SDK 1.1.0, 7 module(s) expected
+2026-12-22T13:52:25.706Z I core.display[4092] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T13:54:14.176Z I analog[4092] starting the radio's service
+2026-12-22T13:54:53.148Z I analog[4092] starting the radio's service
+2026-12-22T15:12:34.791Z I loader[2361] SDK 1.1.0, 7 module(s) expected
+2026-12-22T15:12:39.159Z I core.display[2361] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T15:13:23.107Z I loader[3271] SDK 1.1.0, 7 module(s) expected
+2026-12-22T15:13:26.931Z I core.display[3271] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T15:14:41.828Z I loader[4032] SDK 1.1.0, 7 module(s) expected
+2026-12-22T15:14:45.603Z I core.display[4032] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T15:32:48.266Z I analog[4032] starting the radio's service
+2026-12-22T16:00:40.509Z I loader[2397] SDK 1.1.0, 7 module(s) expected
+2026-12-22T16:00:44.712Z I core.display[2397] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T16:00:45.554Z I analog[2397] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-22T16:00:45.556Z I analog[2397] starting the radio's service
+2026-12-22T16:15:54.982Z I loader[4957] SDK 1.1.0, 7 module(s) expected
+2026-12-22T16:15:58.688Z I core.display[4957] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T16:16:00.034Z I analog[4957] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-22T16:16:00.035Z I analog[4957] starting the radio's service
+2026-12-22T16:17:48.637Z I loader[5976] SDK 1.1.0, 7 module(s) expected
+2026-12-22T16:17:52.310Z I core.display[5976] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T16:17:53.675Z I analog[5976] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-22T16:17:53.676Z I analog[5976] starting the radio's service
+2026-12-22T16:22:32.314Z I loader[2398] SDK 1.1.0, 7 module(s) expected
+2026-12-22T16:22:37.360Z I analog[2398] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-22T16:22:37.362Z I analog[2398] starting the radio's service
+2026-12-22T16:22:38.420Z I core.display[2398] UI layers: osd found, dialogs found, drawer found, background found, osd view found

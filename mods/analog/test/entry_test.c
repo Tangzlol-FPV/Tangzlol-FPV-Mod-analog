@@ -21,6 +21,7 @@ static int fake_analog = 1;
 int stock_ui_analog(void) { return fake_analog; }
 int stock_ui_flying(void) { return 0; }
 int stock_ui_ready(void) { return 1; }
+void stock_ui_unknown(void) { }
 void stock_ui_set(int analog, int connecting, int hud_battery, const char *message) { (void)analog; (void)connecting; (void)hud_battery; (void)message; }
 void stock_ui_refuse_later(const char *why) { (void)why; }
 
@@ -142,8 +143,8 @@ int main(void)
     int64_t until = 0;
     /* analog on last at a start, in rounds of 250 ms: not before 5 s, not before DJI's UI has been up for a second, at 30 s anyhow */
     CHECK(!test_resume_now(0, 0) && !test_resume_now(19, 19), "the first 5 s are DJI's");
-    CHECK(test_resume_now(20, 4) && !test_resume_now(20, 3) && !test_resume_now(20, 0), "a UI that is up for a second");
-    CHECK(!test_resume_now(24, 0) && !test_resume_now(27, 3) && test_resume_now(28, 4), "a slow one (6.1 s, 2026-12-22) is waited for");
+    CHECK(test_resume_now(20, 5) && !test_resume_now(20, 4) && !test_resume_now(20, 0), "a UI that is up for a second: five looks");
+    CHECK(!test_resume_now(25, 0) && !test_resume_now(29, 4) && test_resume_now(30, 5), "a slow one (6.1 s, 2026-12-22) is waited for");
     CHECK(!test_resume_now(119, 0) && test_resume_now(120, 0), "one that does not come up is not waited for for ever");
     CHECK(!stock_ui_is_flying(0, 0, 1000, &until) && !stock_ui_is_flying(0, 1, 1000, &until), "no aircraft, whatever its last motors: free");
     CHECK(!stock_ui_is_flying(1, 0, 2000, &until) && stock_ui_is_flying(1, 1, 3000, &until), "connected: the motors decide");

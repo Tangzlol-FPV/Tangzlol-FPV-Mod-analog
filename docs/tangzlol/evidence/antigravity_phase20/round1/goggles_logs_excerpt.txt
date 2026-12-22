@@ -1,0 +1,268 @@
+# Unedited excerpts of the goggles' logs, 2026-12-22, copied read-only. tinkerglass.log is UTC, DJI's system.log local time (UTC+7).
+
+## tinkerglass.log, the bad start (pid 2398) from its beginning to the last key
+2026-12-22T16:22:30.563Z I tgd[2343] hub started (pid 2399)
+2026-12-22T16:22:30.565Z I tgd[2343] link started (pid 2400)
+2026-12-22T16:22:30.575Z I hub[2399] 0.5.0-dev-3efb47f1: listening on /data/tinkerglass/run/hub/hub.sock (protocol 1)
+2026-12-22T16:22:30.579Z I link[2400] started (protocol 1, build 0.5.0-dev-3efb47f1)
+2026-12-22T16:22:30.579Z I link[2400] control 0: no endpoints at /dev/usb-ffs/tgc0 (the USB mode is off); waiting
+2026-12-22T16:22:30.580Z I link[2400] control 1: no endpoints at /dev/usb-ffs/tgc1 (the USB mode is off); waiting
+2026-12-22T16:22:30.698Z I usbd[2408] functions ready: control 0, control 1, video
+2026-12-22T16:22:30.774Z I usb[2402] functions ready after 100 ms; switching USB rndis,mass_storage,bulk,acm -> tinkerglass
+2026-12-22T16:22:31.580Z I link[2400] control 0: serving /dev/usb-ffs/tgc0
+2026-12-22T16:22:31.580Z I link[2400] control 1: serving /dev/usb-ffs/tgc1
+2026-12-22T16:22:31.975Z I usb[2402] USB mode bound after 201 ms
+2026-12-22T16:22:32.314Z I loader[2398] SDK 1.1.0, 7 module(s) expected
+2026-12-22T16:22:32.316Z I core.display[2398] status badge: pills from 3 mods
+2026-12-22T16:22:32.319Z I core.display[2398] push_frame detoured
+2026-12-22T16:22:32.319Z I loader[2398] core.display initialised
+2026-12-22T16:22:32.323Z I core.menu[2398] 6 menu entries from manifests
+2026-12-22T16:22:32.324Z I loader[2398] core.menu initialised
+2026-12-22T16:22:32.325Z I aircraft_list[2398] 0 of 10 aircraft hidden
+2026-12-22T16:22:32.325Z I loader[2398] aircraft_list initialised
+2026-12-22T16:22:32.329Z I loader[2398] analog initialised
+2026-12-22T16:22:32.647Z I analog[2398] installed: ANALOG added to Select Aircraft
+2026-12-22T16:22:32.647Z I background[2398] background tinkerglass
+2026-12-22T16:22:32.650Z I loader[2398] background initialised
+2026-12-22T16:22:32.654Z I analog[2398] beeps ready (signal alarm, finder)
+2026-12-22T16:22:32.657Z I osd_fonts[2398] ready: BF canvas: text /vendor/tinkerglass/current/mods/osd_fonts/assets/text-betaflight.dpf, icons /vendor/tinkerglass/current/mods/osd_fonts/assets/icons-betaflight.dpf
+2026-12-22T16:22:32.657Z I osd_fonts[2398] ready: INAV canvas: text /vendor/tinkerglass/current/mods/osd_fonts/assets/text-inav.dpf, icons /vendor/tinkerglass/current/mods/osd_fonts/assets/icons-inav.dpf
+2026-12-22T16:22:32.657Z I osd_fonts[2398] ready: DJI's own OSD text faces (nothing served)
+2026-12-22T16:22:32.657Z I loader[2398] osd_fonts initialised
+2026-12-22T16:22:32.659Z I sounds[2398] sound set: Wood, volume 50 %, all sounds on
+2026-12-22T16:22:32.659Z I loader[2398] sounds initialised
+2026-12-22T16:22:35.928Z I core.display[2398] the tutorial's state pointer was 0x73 before its init: cleared
+2026-12-22T16:22:37.360Z I analog[2398] analog was on last: set-mode analog band R ch 8 freq 5917
+2026-12-22T16:22:37.362Z I analog[2398] starting the radio's service
+2026-12-22T16:22:38.420Z I core.display[2398] UI layers: osd found, dialogs found, drawer found, background found, osd view found
+2026-12-22T16:22:38.592Z I analog[2398] the last background clip: asked once, the answer kept while analog
+2026-12-22T16:22:38.677Z I analog[2398] the stock UI's O4 parts are hidden
+2026-12-22T16:22:41.471Z I core.display[2398] GUI plane at alpha 255 (1 claimed keys)
+2026-12-22T16:22:41.476Z I core.display[2398] background suppressed (opacity 255)
+2026-12-22T16:22:41.515Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:22:42.026Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:22:44.974Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:23:02.703Z I loader[2398] health at 30 s: loaded 7/7, frames 23
+2026-12-22T16:23:05.669Z I tgd[2343] boot: healthy (pid=2398 loaded=7 expected=7 frames=23 t=30)
+2026-12-22T16:23:30.979Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:24:59.064Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:25:18.964Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:25:25.240Z I core.menu[2398] launch request: analog.1 (0 args)
+2026-12-22T16:25:25.241Z I core.menu[2398] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T16:25:25.432Z I analog[3238] first popup frame
+2026-12-22T16:25:25.456Z I core.display[2398] popup shown (1624x236 at 148,808)
+2026-12-22T16:25:25.459Z I analog[3238] popup in front
+2026-12-22T16:25:28.308Z I core.display[2398] popup: owner gone, request removed
+2026-12-22T16:25:28.309Z I core.display[2398] popup closed (2 button events kept from the UI)
+2026-12-22T16:25:28.319Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:25:28.597Z I analog[3238] closed
+2026-12-22T16:25:30.695Z I core.menu[2398] launch request: analog.1 (0 args)
+2026-12-22T16:25:30.696Z I core.menu[2398] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T16:25:30.909Z I analog[3249] first popup frame
+2026-12-22T16:25:30.928Z I core.display[2398] popup shown (1624x236 at 148,808)
+2026-12-22T16:25:30.952Z I analog[3249] popup in front
+2026-12-22T16:25:31.663Z I core.display[2398] popup: owner gone, request removed
+2026-12-22T16:25:31.664Z I core.display[2398] popup closed (2 button events kept from the UI)
+2026-12-22T16:25:31.690Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:25:31.987Z I analog[3249] closed
+2026-12-22T16:25:41.630Z I core.menu[2398] launch request: analog.1 (0 args)
+2026-12-22T16:25:41.633Z I core.menu[2398] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T16:25:41.826Z I analog[3273] first popup frame
+2026-12-22T16:25:41.860Z I core.display[2398] popup shown (1624x236 at 148,808)
+2026-12-22T16:25:41.868Z I analog[3273] popup in front
+2026-12-22T16:25:43.436Z I core.display[2398] popup: owner gone, request removed
+2026-12-22T16:25:43.440Z I core.display[2398] popup closed (2 button events kept from the UI)
+2026-12-22T16:25:43.470Z I core.display[2398] overlay shown (749x56 at 585,18)
+2026-12-22T16:25:43.727Z I analog[3273] closed
+2026-12-22T16:25:55.925Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:26:04.954Z I core.menu[2398] launch request: analog.1 (0 args)
+2026-12-22T16:26:04.955Z I core.menu[2398] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T16:26:05.115Z I analog[3323] first popup frame
+2026-12-22T16:26:05.147Z I core.display[2398] popup shown (1624x236 at 148,808)
+2026-12-22T16:26:05.157Z I analog[3323] popup in front
+2026-12-22T16:26:06.324Z I core.display[2398] popup: owner gone, request removed
+2026-12-22T16:26:06.326Z I core.display[2398] popup closed (2 button events kept from the UI)
+2026-12-22T16:26:06.337Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:26:06.608Z I analog[3323] closed
+2026-12-22T16:26:18.822Z I core.menu[2398] launch request: analog.1 (0 args)
+2026-12-22T16:26:18.822Z I core.menu[2398] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T16:26:18.998Z I analog[3350] first popup frame
+2026-12-22T16:26:19.032Z I core.display[2398] popup shown (1624x236 at 148,808)
+2026-12-22T16:26:19.039Z I analog[3350] popup in front
+2026-12-22T16:26:19.795Z I core.display[2398] popup: owner gone, request removed
+2026-12-22T16:26:19.795Z I core.display[2398] popup closed (2 button events kept from the UI)
+2026-12-22T16:26:19.822Z I core.display[2398] overlay shown (389x56 at 765,18)
+2026-12-22T16:26:20.067Z I analog[3350] closed
+
+## DJI's system.log, UI trace lines about focus and layers: the bad start (pid 2398)
+23:22:38.379 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuThemedControls::Arrow, "dialog focus engine", null
+23:22:38.379 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::InteractiveOSDView, "dialog focus engine", null
+23:22:38.380 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuHSI::OA, "dialog focus engine", null
+23:22:38.380 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuTracking::TargetBoxGroup, "dialog focus engine", null
+23:22:38.381 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuSafetyFrame::SafetyFrameView, "dialog focus engine", null
+23:22:38.382 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuFancyMode::InViewMenu, "dialog focus engine", null
+23:22:38.382 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxView::BackgroundProxy, "dialog focus engine", null
+23:22:38.382 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxView::BorderProxy, "dialog focus engine", null
+23:22:38.383 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:22:38.388 "[LayerActive] GlobalDialogLayer changed, vst state/dialog active", MxCondition::AndCondition, false, false, "value", false
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuDiopter::ResidentLayer, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuGlobalDialogs::GlobalDialogLayer, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::OALayer, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::View, "dialog focus engine", null
+23:22:38.388 "[LayerActive] NotificationLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::View, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxLayer::Layer, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxLayer::Layer, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuDrawer::Container, "dialog focus engine", null
+23:22:38.388 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::HintWindowView, "dialog focus engine", null
+23:22:38.872 "DuPowerManagement::IdleManager.getMappedSceneModeByBusySource 36: busy source: ", "ConnectedWithPC", ", mapped scene mode: ", 1
+23:22:38.872 "DuPowerManagement::IdleManager.configSceneModeMigrationInfo 11: busy source: ", "ConnectedWithPC", ", In? ", true, ", priority: Base + ", 20, ", counter: ", 1, ", hit? ", true
+23:22:38.872 "DuPowerManagement::IdleManager.getMappedSceneModeByBusySource 36: busy source: ", "ConnectedWithPC", ", mapped scene mode: ", 1
+23:23:12.471 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:23:13.121 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:25:08.430 "MxPowerManagement::IdleManager.onApproach 1"
+23:25:08.430 "MxPowerManagement::IdleManager.onApproach 12: tick on ", enum:@
+23:25:08.435 "VstManager:: proximity state changed"
+23:25:08.436 "VstManager:: IsNormalVSTSwitchPermitted: vst state =", false, "proximity away=", false, "upgrade=", false, "inClearData=", false, "inNovice=", false, "inMCTutorial=", false, "inMediaLiveviewWorkMo
+23:25:08.436 "DuFPV::Application.onTrackpad", true
+23:25:23.034 "DuFPV::Application.DriveKeyboardHitting:18", enum:@, 0x0000, true
+23:25:23.213 "DuFPV::Application.DriveKeyboardHitting:18", enum:@, 0x0000, false
+
+## the same for a good start (pid 2397, 23:00:40)
+23:00:44.569 "VstManager:: IsNormalVSTSwitchPermitted: vst state =", false, "proximity away=", false, "upgrade=", false, "inClearData=", false, "inNovice=", false, "inMCTutorial=", false, "inMediaLiveviewWorkMo
+23:00:44.569 "[LayerActive] GlobalDialogLayer changed, vst state/dialog active", MxCondition::AndCondition, false, false, "value", false
+23:00:44.571 "[LayerActive] BgLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.572 "[LayerActive] OALayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.572 "[LayerActive] OSDLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.573 "[LayerActive] NotificationLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.573 "[LayerActive] MenuLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.574 "[LayerActive] DialogLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.574 "[LayerActive] DrawerContainerLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.574 "[LayerActive] HintWindowLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.575 "Device Post: set Condition_DeviceMCTutorial_IsOnOsd", false
+23:00:44.578 "[LayerActive] MenuEntranceLayer changed, pointer/vst/fpv", MxCondition::AndCondition, false, false, "value", false
+23:00:44.580 "MxState::State.enter 26: on entering state", "IdleManager"
+23:00:44.641 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::GimbalDirBallSmall, "dialog focus engine", null
+23:00:44.641 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxView::Group, "dialog focus engine", null
+23:00:44.641 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuAuxiliaryLiveview::AuxiliaryLiveviewContainer, "dialog focus engine", null
+23:00:44.641 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxBindable::BackgroundClearedGroup, "dialog focus engine", null
+23:00:44.641 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuAuxiliaryLiveview::AuxiliaryLiveviewGroup, "dialog focus engine", null
+23:00:44.650 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuThemedControls::Arrow, "dialog focus engine", null
+23:00:44.650 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::InteractiveOSDView, "dialog focus engine", null
+23:00:44.651 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuHSI::OA, "dialog focus engine", null
+23:00:44.653 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuTracking::TargetBoxGroup, "dialog focus engine", null
+23:00:44.653 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuSafetyFrame::SafetyFrameView, "dialog focus engine", null
+23:00:44.653 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuFancyMode::InViewMenu, "dialog focus engine", null
+23:00:44.653 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxView::BackgroundProxy, "dialog focus engine", null
+23:00:44.653 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxView::BorderProxy, "dialog focus engine", null
+23:00:44.666 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:44.676 "[LayerActive] GlobalDialogLayer changed, vst state/dialog active", MxCondition::AndCondition, false, false, "value", false
+23:00:44.676 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuDiopter::ResidentLayer, "dialog focus engine", null
+23:00:44.676 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuGlobalDialogs::GlobalDialogLayer, "dialog focus engine", null
+23:00:44.676 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::OALayer, "dialog focus engine", null
+23:00:44.676 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::View, "dialog focus engine", null
+23:00:44.676 "[LayerActive] NotificationLayer changed", MxCondition::AndCondition, false, false, "value", false
+23:00:44.677 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::View, "dialog focus engine", null
+23:00:44.677 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxLayer::Layer, "dialog focus engine", null
+23:00:44.677 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, MxLayer::Layer, "dialog focus engine", null
+23:00:44.677 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuDrawer::Container, "dialog focus engine", null
+23:00:44.677 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::HintWindowView, "dialog focus engine", null
+23:00:44.678 "[LayerActive] MenuEntranceLayer changed, pointer/vst/fpv", MxCondition::AndCondition, false, false, "value", false
+23:00:44.678 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuMenuEntrance::MenuEntranceTop, "dialog focus engine", null
+23:00:44.678 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuMenuEntrance::MenuEntranceBottom, "dialog focus engine", null
+23:00:44.678 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuMenuEntrance::MenuEntranceLayer, "dialog focus engine", null
+23:00:44.678 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuMenuEntrance::MenuEntranceLeft, "dialog focus engine", null
+23:00:44.678 "[LayerActive] HintWindowLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "[LayerActive] DrawerContainerLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "[LayerActive] DialogLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "[LayerActive] MenuLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "[LayerActive] OSDLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "[LayerActive] BgLayer changed", MxCondition::AndCondition, true, false, "value", false
+23:00:44.678 "VstManager:: IsNormalVSTSwitchPermitted: vst state =", false, "proximity away=", false, "upgrade=", false, "inClearData=", false, "inNovice=", false, "inMCTutorial=", false, "inMediaLiveviewWorkMo
+23:00:44.678 "Device Post: set Condition_DeviceMCTutorial_IsOnOsd", true
+23:00:44.678 "[LayerActive] OALayer changed", MxCondition::AndCondition, true, true, "value", true
+23:00:44.679 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuBackground::BackgroundLayer, "dialog focus engine", null
+23:00:44.682 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuAuxiliaryLiveview::AuxiliaryLiveviewGroup, "dialog focus engine", null
+23:00:44.682 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuSafetyFrame::SafetyFrameView, "dialog focus engine", null
+23:00:44.682 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuHSI::IndicatorView, "dialog focus engine", null
+23:00:44.682 "[LayerActive] GlobalDialogLayer changed, vst state/dialog active", MxCondition::AndCondition, true, false, "value", false
+23:00:44.682 "[LayerActive] NotificationLayer changed", MxCondition::AndCondition, true, true, "value", true
+23:00:44.682 "[LayerActive] DrawerContainerLayer changed", MxCondition::AndCondition, true, true, "value", true
+23:00:44.683 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::OALayer, "dialog focus engine", null
+23:00:44.683 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::View, "dialog focus engine", null
+23:00:44.683 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuDrawer::Container, "dialog focus engine", null
+23:00:44.684 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:44.684 "[LayerActive] BgLayer changed", MxCondition::AndCondition, true, true, "value", true
+23:00:44.684 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuBackground::BackgroundLayer, "dialog focus engine", null
+23:00:44.684 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuBackground::BackgroundLayer, "dialog focus engine", null
+23:00:44.684 "MxPowerManagement::IdleManager.onBecomeBusy 1"
+23:00:44.684 "MxPowerManagement::IdleManager.OnSetState 5: old ", enum:@, " new ", enum:@
+23:00:44.684 "DuPowerManagement::IdleManager.applyPowerStrategy 13: now goggles is in busy state but needn't handle null string!!!"
+23:00:44.684 "DuPowerManagement::IdleManager.updateScreenSaver 1"
+23:00:44.684 "DuPowerManagement::IdleManager.updateAlarmState 1"
+23:00:44.711 "DuExhibitPlayback::ExhibitPlaybackManager.onIdleManagerStateChanged: IdleManagerState:", enum:@
+23:00:44.740 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuSafetyFrame::SafetyFrameView, "dialog focus engine", null
+23:00:44.743 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:44.790 "Device Post: set Condition_DeviceMCTutorial_FlightTutorialEntryEnable", true
+23:00:44.790 "DuPowerManagement::IdleManager.onSdrPairStateChanged 2: sdr pair state changed to", 2
+23:00:44.815 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:45.073 "DuPowerManagement::IdleManager.onSYSModeLevelChanged 1: level", 1
+23:00:45.105 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:45.124 "[Pairing] DuPairing::Pairing.onNoviceEvent value:", 2
+23:00:45.141 "[LayerActive] OSDLayer changed", MxCondition::AndCondition, true, true, "value", true
+23:00:45.141 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuSafetyFrame::SafetyFrameView, "dialog focus engine", null
+23:00:45.141 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuHSI::IndicatorView, "dialog focus engine", null
+23:00:45.141 "[LayerActive] MenuEntranceLayer changed, pointer/vst/fpv", MxCondition::AndCondition, false, true, "value", false
+23:00:45.141 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::View, "dialog focus engine", null
+23:00:45.142 "DuFPV::Application.updateFocus 35: focus on osd layer"
+23:00:45.142 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuTracking::TargetBoxGroup, "dialog focus engine", null
+23:00:45.142 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuOSD::View, "dialog focus engine", null
+23:00:45.227 "DuPowerManagement::IdleManager.onConfirmSysmodeModuleState 1: module state of sysmode is ", 1
+23:00:45.320 "DuRedCertify::Controller.OnSetIsNeedPasswordSetNovice: RedCertify: need password set novice", true
+23:00:45.340 "MxPowerManagement::IdleManager.EnterBusy 1: Enter busy: ", "ConnectedWithPC"
+23:00:45.340 "MxPowerManagement::IdleManager.onBecomeBusy 1"
+23:00:45.340 "MxPowerManagement::IdleManager.onBecomeBusy 11: funny but let it happen ", enum:@
+23:00:45.340 "DuPowerManagement::IdleManager.getMappedSceneModeByBusySource 36: busy source: ", "ConnectedWithPC", ", mapped scene mode: ", 1
+23:00:45.340 "DuPowerManagement::IdleManager.configSceneModeMigrationInfo 11: busy source: ", "ConnectedWithPC", ", In? ", true, ", priority: Base + ", 20, ", counter: ", 1, ", hit? ", true
+23:00:45.341 "DuPowerManagement::IdleManager.getMappedSceneModeByBusySource 36: busy source: ", "ConnectedWithPC", ", mapped scene mode: ", 1
+23:00:45.344 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:47.257 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:50.883 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+23:00:50.974 "MxFocus::FocusEngine.FocusChanged", (MxFocus::FocusEngine)@, DuNotificationView::Capsule, "dialog focus engine", null
+
+## keys in the bad start
+23:25:23.035 2398 "key code", enum:0x00000005, "handled in group", @, ZV902::Application
+23:25:25.456     MOD core.display[2398] popup shown (1624x236 at 148,808)
+23:25:28.309     MOD core.display[2398] popup closed (2 button events kept from the UI)
+23:25:28.328 2398 FOCUS DuGlobalDialogs::GlobalDialogLayer
+23:25:28.961 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:30.928     MOD core.display[2398] popup shown (1624x236 at 148,808)
+23:25:31.664     MOD core.display[2398] popup closed (2 button events kept from the UI)
+23:25:32.058 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:33.381 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:34.776 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:37.441 2398 "key code", enum:0x00000006, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:39.003 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:40.704 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:41.860     MOD core.display[2398] popup shown (1624x236 at 148,808)
+23:25:43.440     MOD core.display[2398] popup closed (2 button events kept from the UI)
+23:25:44.173 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:45.064 2398 "key code", enum:0x00000001, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:46.037 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:47.420 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:56.132 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:57.707 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:25:59.644 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:00.735 2398 "key code", enum:0x00000006, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:02.181 2398 "key code", enum:0x00000002, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:03.465 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:04.197 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:05.147     MOD core.display[2398] popup shown (1624x236 at 148,808)
+23:26:06.326     MOD core.display[2398] popup closed (2 button events kept from the UI)
+23:26:06.864 2398 "key code", enum:0x00000006, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:08.328 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:09.172 2398 "key code", enum:0x00000005, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:09.781 2398 "key code", enum:0x00000001, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:10.615 2398 "key code", enum:0x00000007, "handled in group", @, DuGlobalDialogs::GlobalDialogLayer
+23:26:19.032     MOD core.display[2398] popup shown (1624x236 at 148,808)
+23:26:19.795     MOD core.display[2398] popup closed (2 button events kept from the UI)
