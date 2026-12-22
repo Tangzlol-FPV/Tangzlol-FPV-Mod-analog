@@ -34,7 +34,8 @@ static int save(const tone_file_t *t)
 {
     char text[128];
     const int n = tone_print(text, sizeof text, t);
-    if (n > 0 && tgc_write_atomic(g_path, text, (size_t)n, 0644) == 0) return 0;
+    if (n <= 0) errno = EOVERFLOW;
+    else if (tgc_write_atomic(g_path, text, (size_t)n, 0644) == 0) return 0;
     tgc_log('W', "analog", "adjust: not saved: %s", strerror(errno));
     return -1;
 }
@@ -133,10 +134,11 @@ void adjust_page(tg_ui *ui)
 /* The page's last values, after the card is gone: nobody waits for the flash any more */
 void adjust_finish(void)
 {
-    if (g_saving) save_end(1);
+    const int saving = g_saving;
+    if (saving) save_end(1);
     g_saving = 0;
-    if (!g_unsaved) return;
-    save(&g_set);
+    if (!g_unsaved && !saving) return;
+    if (g_unsaved) save(&g_set);
     g_unsaved = 0;
     const int out = dgram_open();
     tell(out);

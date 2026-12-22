@@ -1,0 +1,90 @@
+2026-12-22T15:32:50.041Z I analog[4032] the last background clip: asked once, the answer kept while analog
+2026-12-22T15:32:52.389Z I core.display[4032] GUI plane at alpha 255 (1 claimed keys)
+2026-12-22T15:32:52.390Z I core.display[4032] background suppressed (opacity 255)
+2026-12-22T15:32:52.433Z I core.display[4032] overlay shown (389x56 at 765,18)
+2026-12-22T15:32:53.112Z I core.display[4032] overlay shown (749x56 at 585,18)
+2026-12-22T15:32:55.458Z I core.menu[4032] launch request: analog.1 (0 args)
+2026-12-22T15:32:55.459Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T15:32:55.738Z I core.display[4032] popup shown (1624x168 at 148,876)
+2026-12-22T15:32:55.731Z I analog[6090] first popup frame
+2026-12-22T15:32:55.761Z I analog[6090] popup in front
+2026-12-22T15:32:58.389Z I analog[6090] quickbar: analog.3
+2026-12-22T15:32:58.473Z I core.menu[4032] launch request: analog.3 (0 args)
+2026-12-22T15:32:58.474Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/adjust
+2026-12-22T15:32:58.606Z W analog[6096] popup: another app has one open
+2026-12-22T15:32:58.608Z I analog[6096] closed
+2026-12-22T15:32:58.712Z W analog[6096] popup: another app has one open
+2026-12-22T15:32:58.712Z I analog[6096] closed
+2026-12-22T15:32:58.718Z I analog[6090] closed
+2026-12-22T15:32:58.732Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:32:58.733Z I core.display[4032] popup closed (3 button events kept from the UI)
+2026-12-22T15:32:58.743Z I core.display[4032] overlay shown (389x56 at 765,18)
+2026-12-22T15:32:58.894Z I analog[6096] first popup frame
+2026-12-22T15:32:58.906Z I core.display[4032] popup shown (1192x212 at 364,832)
+2026-12-22T15:32:58.915Z I analog[6096] popup in front
+2026-12-22T15:33:23.615Z I analog[6096] adjust: camera 1: brightness 0, contrast 0, colour 0
+2026-12-22T15:33:23.915Z I analog[6096] closed
+2026-12-22T15:33:23.923Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:33:23.924Z I core.display[4032] popup closed (0 button events kept from the UI)
+2026-12-22T15:33:23.942Z I core.display[4032] overlay shown (389x56 at 765,18)
+2026-12-22T15:33:25.802Z I core.display[4032] console key: console requested
+2026-12-22T15:33:25.867Z I core.menu[4032] launch request: core.settings.0 (1 arg)
+2026-12-22T15:33:25.867Z I core.menu[4032] starting /vendor/tinkerglass/current/core/bin/tinkerglass_settings
+2026-12-22T15:33:25.994Z I settings[6139] start
+2026-12-22T15:33:26.244Z I settings[6139] first popup frame
+2026-12-22T15:33:26.321Z I core.display[4032] popup shown (1240x940 at 340,70)
+2026-12-22T15:33:26.330Z I settings[6139] popup in front
+2026-12-22T15:33:30.067Z I settings[6139] closed
+2026-12-22T15:33:30.076Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:33:30.076Z I core.display[4032] popup closed (2 button events kept from the UI)
+2026-12-22T15:33:30.110Z I core.display[4032] overlay shown (389x56 at 765,18)
+2026-12-22T15:33:30.704Z I core.menu[4032] launch request: analog.1 (0 args)
+2026-12-22T15:33:30.704Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T15:33:30.885Z I analog[6147] first popup frame
+2026-12-22T15:33:30.905Z I core.display[4032] popup shown (1624x168 at 148,876)
+2026-12-22T15:33:30.908Z I analog[6147] popup in front
+2026-12-22T15:33:33.668Z I analog[6147] quickbar: analog.3
+2026-12-22T15:33:33.771Z I core.menu[4032] launch request: analog.3 (0 args)
+2026-12-22T15:33:33.772Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/adjust
+2026-12-22T15:33:33.870Z W analog[6153] popup: another app has one open
+2026-12-22T15:33:33.871Z I analog[6153] closed
+2026-12-22T15:33:33.973Z W analog[6153] popup: another app has one open
+2026-12-22T15:33:33.973Z I analog[6153] closed
+2026-12-22T15:33:34.007Z I analog[6147] closed
+2026-12-22T15:33:34.024Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:33:34.027Z I core.display[4032] popup closed (3 button events kept from the UI)
+2026-12-22T15:33:34.059Z I core.display[4032] overlay shown (389x56 at 765,18)
+2026-12-22T15:33:34.118Z I analog[6153] first popup frame
+2026-12-22T15:33:34.137Z I core.display[4032] popup shown (1192x212 at 364,832)
+2026-12-22T15:33:34.138Z I analog[6153] popup in front
+2026-12-22T15:34:27.120Z I analog[6153] adjust: camera 1: brightness 2, contrast -1, colour 0
+2026-12-22T15:34:27.428Z I analog[6153] closed
+2026-12-22T15:34:27.446Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:34:27.446Z I core.display[4032] popup closed (0 button events kept from the UI)
+2026-12-22T15:34:27.463Z I core.display[4032] overlay shown (749x56 at 585,18)
+2026-12-22T15:34:29.200Z I analog[4032] recording: frame rate 60000/1001, was 3276800/65536: 0
+2026-12-22T15:34:29.216Z I analog[4032] recording: every field
+2026-12-22T15:34:29.300Z I analog[4032] recording: start (trigger 1, was 1): 0
+2026-12-22T15:34:31.446Z I core.display[4032] overlay shown (749x56 at 585,18)
+2026-12-22T15:34:31.611Z I core.menu[4032] launch request: analog.1 (0 args)
+2026-12-22T15:34:31.613Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/quickbar
+2026-12-22T15:34:32.026Z I analog[6249] first popup frame
+2026-12-22T15:34:32.070Z I core.display[4032] popup shown (1624x168 at 148,876)
+2026-12-22T15:34:32.091Z I analog[6249] popup in front
+2026-12-22T15:34:34.327Z I analog[6249] quickbar: analog.3
+2026-12-22T15:34:34.360Z I core.menu[4032] launch request: analog.3 (0 args)
+2026-12-22T15:34:34.360Z I core.menu[4032] starting /vendor/tinkerglass/current/mods/analog/bin/adjust
+2026-12-22T15:34:34.538Z W analog[6254] popup: another app has one open
+2026-12-22T15:34:34.541Z I analog[6254] closed
+2026-12-22T15:34:34.596Z I analog[6249] closed
+2026-12-22T15:34:34.606Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:34:34.609Z I core.display[4032] popup closed (3 button events kept from the UI)
+2026-12-22T15:34:34.658Z I core.display[4032] overlay shown (749x56 at 585,18)
+2026-12-22T15:34:34.822Z I analog[6254] first popup frame
+2026-12-22T15:34:34.845Z I core.display[4032] popup shown (1192x212 at 364,832)
+2026-12-22T15:34:34.863Z I analog[6254] popup in front
+2026-12-22T15:34:53.053Z I analog[6254] adjust: camera 2: brightness 0, contrast 0, colour 0
+2026-12-22T15:34:53.425Z I analog[6254] closed
+2026-12-22T15:34:53.442Z I core.display[4032] popup: owner gone, request removed
+2026-12-22T15:34:53.442Z I core.display[4032] popup closed (1 button events kept from the UI)
+2026-12-22T15:34:53.449Z I core.display[4032] overlay shown (749x56 at 585,18)

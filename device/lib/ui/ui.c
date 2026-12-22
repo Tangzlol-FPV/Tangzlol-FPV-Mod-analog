@@ -567,6 +567,16 @@ static const struct { const char *dev; int code; int key; } KEYMAP[] = {
     { TG_KEY_OK_DEV, TG_KEY_OK_CODE, TG_UI_OK },       { TG_KEY_BACK_DEV, TG_KEY_BACK_CODE, TG_UI_BACK },
 };
 
+/* exclusive where the policy allows it (permissive, as sessions are); under enforcing the grab is refused and core.display
+ * keeps the keys from the hidden UI. Tangzlol-FPV Mod: an app that is closing lets its card go before its buttons
+ * (tg_ui_close), and until then they are busy: key_next asks again */
+static void keys_grab(tg_ui *ui, int i) {
+    const int r = ioctl(ui->key_fd[i], EVIOCGRAB, 1), e = errno;
+    if (r < 0 && e == EBUSY) { ui->grab_due |= 1u << i; return; }
+    ui->grab_due &= ~(1u << i);
+    if (r < 0) ui_log(ui, 'I', "no grab on %s (%s): core.display filters the UI's keys", i ? TG_KEY_UP_DEV : TG_KEY_BACK_DEV, strerror(e));
+}
+
 static int keys_open(tg_ui *ui) {
     const char *devs[2] = { TG_KEY_BACK_DEV, TG_KEY_UP_DEV };
     for (int i = 0; i < 2; i++) {
@@ -574,9 +584,7 @@ static int keys_open(tg_ui *ui) {
         snprintf(p, sizeof p, "%s/%s", TG_PATH_INPUT_DIR, devs[i]);
         ui->key_fd[i] = open(p, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
         if (ui->key_fd[i] < 0) { ui_log(ui, 'E', "cannot open %s: %s", p, strerror(errno)); return -1; }
-        /* exclusive where the policy allows it (permissive, as sessions are); under
-         * enforcing the grab is refused and core.display keeps the keys from the hidden UI */
-        if (ioctl(ui->key_fd[i], EVIOCGRAB, 1) < 0) ui_log(ui, 'I', "no grab on %s (%s): core.display filters the UI's keys", p, strerror(errno));
+        keys_grab(ui, i);
     }
     return 0;
 }
@@ -591,6 +599,7 @@ static int key_next(tg_ui *ui, int timeout_ms) {
     while (!g_stop) {
         answer_screencap(ui);
         ui_state_poll(ui);
+        for (int i = 0; i < 2; i++) if (ui->grab_due >> i & 1u) keys_grab(ui, i);
         int64_t now = tgc_mono_ms();
         if (ui->back_down_ms && now - ui->back_down_ms >= 1500) { ui->back_down_ms = 0; return UI_KEY_BACK_HELD; }
         if (end >= 0 && now >= end) return TG_UI_NONE;
@@ -812,8 +821,8 @@ tg_ui *tg_ui_open_popup_at(const char *app, int x, int y, int w, int h) {
 void tg_ui_close(tg_ui *ui) {
     if (!ui) return;
     st_write(ui, 0);
-    /* Tangzlol-FPV Mod: the card first. Closing took 0.27 to 0.37 s on the goggles (their log, 2026-12-22) with the card still up;
-     * the kernel gives the grabbed buttons back in its own time. The UI does not get them before that */
+    /* Tangzlol-FPV Mod: the card first. Closing took 0.27 to 0.37 s on the goggles (their log, 2026-12-22) with the card still up,
+     * most of it probably for giving back the grabbed buttons (inferred). The UI does not get them before that */
     popup_close(ui);
     if (ui->sound_fd >= 0) close(ui->sound_fd);
     keys_close(ui);
