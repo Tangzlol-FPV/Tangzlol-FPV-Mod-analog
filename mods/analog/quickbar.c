@@ -5,8 +5,8 @@
  *
  *   Search    OK: a new search of the band and the channel list (channels.c), as the list's own Search;
  *             while a picture is on air it needs a second OK within CONFIRM_MS, as in the list
- *   Find      OK: the finder (finder.c), for a drone that is down (Tangzlol-FPV Mod)
- *   Picture   OK: brightness, contrast and colour (adjust.c) (Tangzlol-FPV Mod)
+ *   Find      OK: the finder, a page in the bar's place (finder.c), for a drone that is down (Tangzlol-FPV Mod)
+ *   Picture   OK: brightness, contrast and colour, a page too (adjust.c) (Tangzlol-FPV Mod)
  *   Band      Up/Down: the band letter
  *   Channel   Up/Down: the channel number
  *   ---
@@ -28,12 +28,17 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <unistd.h>
 
 #include "tg_ui.h"
+#include "adjust_draw.h"
+#include "finder_draw.h"
+#include "pages.h"
 #include "tg_request.h"
 #include "files_lock.h"
 #include "tgc.h"
@@ -44,8 +49,6 @@
 #define RADIO_MAX 5969
 #define POLL_MS 250
 #define CHANNELS_ENTRY "analog.0"   /* mod.json's first menu entry: Analog Channel */
-#define FINDER_ENTRY "analog.2"     /* its third (hidden): the finder */
-#define ADJUST_ENTRY "analog.3"     /* its fourth (hidden): the picture's brightness, contrast and colour */
 
 /* As in view/scan.c */
 #define NBANDS 11
@@ -113,6 +116,11 @@ static void band_step(int *b, int *c, int dir)
 #define BAR_H (TILE_H + 2 * PAD)
 #define BAR_X ((TG_UI_W - BAR_W) / 2)
 #define BAR_Y (TG_UI_H - BAR_H - 36)
+/* the popup: room for the bar and its pages, which stand on the same line; what is not drawn on is not seen */
+#define POP_Y FD_Y
+#define POP_H (BAR_Y + BAR_H - POP_Y)
+_Static_assert(FD_Y <= AD_Y && FD_Y <= BAR_Y && FD_Y + FD_H <= BAR_Y + BAR_H && AD_Y + AD_H <= BAR_Y + BAR_H, "pages");
+_Static_assert(FD_X >= BAR_X && AD_X >= BAR_X && FD_X + FD_W <= BAR_X + BAR_W && AD_X + AD_W <= BAR_X + BAR_W, "pages");
 
 #define C_BAR      0xd8101214u
 #define C_BAR_EDGE 0x40ffffffu
@@ -258,17 +266,6 @@ static int search(void)
     return 0;
 }
 
-/* Another program in the bar's place (the finder, the picture's settings): it opens once the bar has closed */
-static int start(const char *entry)
-{
-    char prefix[TGC_PATH_MAX], path[TG_REQUEST_PATH], req[32];
-    const int n = snprintf(req, sizeof req, "%s\n", entry);
-    tgc_join(prefix, sizeof prefix, TG_PATH_RUN, TG_FILE_LAUNCH);
-    if (tg_request_put(prefix, "quickbar", req, (size_t)n, path, sizeof path) != 0) return -1;
-    tgc_log('I', "analog", "quickbar: %s", entry);
-    return 0;
-}
-
 /* ---- drawing ------------------------------------------------------------------ */
 
 /* a small filled triangle, pointing up (dir -1) or down (1), centred on cx with its flat side at y */
@@ -312,28 +309,62 @@ static void tile(tg_ui *ui, int i, int focused, const char *caption, const char 
     }
 }
 
-static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note, int failed, const char *apply_note)
+/* All of the popup as it was before anything was on it */
+static void wipe(tg_ui *ui)
 {
     uint32_t *px = tg_ui_pixels(ui);
-    for (int y = BAR_Y; y < BAR_Y + BAR_H; y++) memset(px + (size_t)y * TG_UI_W + BAR_X, 0, BAR_W * 4);
-    tg_ui_rect(ui, BAR_X, BAR_Y, BAR_W, BAR_H, 28, C_BAR);
-    tg_ui_outline(ui, BAR_X, BAR_Y, BAR_W, BAR_H, 28, 1, C_BAR_EDGE);
-    const int sep = tile_x(T_FREQ) - SEP / 2 - GAP / 2;
-    tg_ui_rect(ui, sep - 1, BAR_Y + PAD + 18, 2, TILE_H - 36, 1, C_BAR_EDGE);
+    for (int y = POP_Y; y < POP_Y + POP_H; y++) memset(px + (size_t)y * TG_UI_W + BAR_X, 0, BAR_W * 4);
+}
+
+/* Tangzlol-FPV Mod: a tile is drawn again only when what it shows is not what it showed. 1: it is to be drawn, and its place
+ * is the bare bar again */
+static char g_drawn[TILES][96];
+static uint32_t g_card;                 /* the bar's own pixel */
+static int fresh(tg_ui *ui, int i, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+static int fresh(tg_ui *ui, int i, const char *fmt, ...)
+{
+    char now[sizeof g_drawn[0]];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(now, sizeof now, fmt, ap);
+    va_end(ap);
+    if (!strcmp(now, g_drawn[i])) return 0;
+    memcpy(g_drawn[i], now, strlen(now) + 1);
+    uint32_t *px = tg_ui_pixels(ui);
+    for (int y = BAR_Y + PAD; y < BAR_Y + PAD + TILE_H; y++)
+        for (int x = tile_x(i); x < tile_x(i) + TILE_W; x++) px[(size_t)y * TG_UI_W + x] = g_card;
+    return 1;
+}
+
+static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note, const char *apply_note, int all)
+{
+    if (all) {
+        wipe(ui);
+        tg_ui_rect(ui, BAR_X, BAR_Y, BAR_W, BAR_H, 28, C_BAR);
+        tg_ui_outline(ui, BAR_X, BAR_Y, BAR_W, BAR_H, 28, 1, C_BAR_EDGE);
+        g_card = tg_ui_pixels(ui)[(size_t)(BAR_Y + PAD / 2) * TG_UI_W + TG_UI_W / 2];
+        const int sep = tile_x(T_FREQ) - SEP / 2 - GAP / 2;
+        tg_ui_rect(ui, sep - 1, BAR_Y + PAD + 18, 2, TILE_H - 36, 1, C_BAR_EDGE);
+        for (int i = 0; i < TILES; i++) g_drawn[i][0] = 0;
+    }
 
     const int pending = s->band != s->tuned_band || s->channel != s->tuned_channel;
     char band[4], ch[4], fr[8];
     snprintf(band, sizeof band, "%c", LETTER[s->band]);
     snprintf(ch, sizeof ch, "%d", s->channel + 1);
     snprintf(fr, sizeof fr, "%d", MHZ[s->band][s->channel]);
-    tile(ui, T_SEARCH, focus == T_SEARCH, "SEARCH", search_note ? search_note : "Scan", NULL,
+    if (fresh(ui, T_SEARCH, "%d %s", focus == T_SEARCH, search_note ? search_note : "-"))
+        tile(ui, T_SEARCH, focus == T_SEARCH, "SEARCH", search_note ? search_note : "Scan", NULL,
          search_note ? C_PENDING : C_VALUE, 0, 0, 0);
-    tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", failed == T_FIND ? "Failed" : "Find", NULL, failed == T_FIND ? C_PENDING : C_VALUE, 0, 0, 0);
-    tile(ui, T_PICTURE, focus == T_PICTURE, "PICTURE", failed == T_PICTURE ? "Failed" : "Adjust", NULL, failed == T_PICTURE ? C_PENDING : C_VALUE, 0, 0, 0);
-    tile(ui, T_BAND, focus == T_BAND, "BAND", band, NULL, pending ? C_PENDING : C_VALUE, focus == T_BAND, 0, 0);
-    tile(ui, T_CHANNEL, focus == T_CHANNEL, "CHANNEL", ch, NULL, pending ? C_PENDING : C_VALUE, focus == T_CHANNEL, 0, 0);
+    if (fresh(ui, T_FIND, "%d", focus == T_FIND)) tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", "Find", NULL, C_VALUE, 0, 0, 0);
+    if (fresh(ui, T_PICTURE, "%d", focus == T_PICTURE)) tile(ui, T_PICTURE, focus == T_PICTURE, "PICTURE", "Adjust", NULL, C_VALUE, 0, 0, 0);
+    if (fresh(ui, T_BAND, "%d %s %d", focus == T_BAND, band, pending))
+        tile(ui, T_BAND, focus == T_BAND, "BAND", band, NULL, pending ? C_PENDING : C_VALUE, focus == T_BAND, 0, 0);
+    if (fresh(ui, T_CHANNEL, "%d %s %d", focus == T_CHANNEL, ch, pending))
+        tile(ui, T_CHANNEL, focus == T_CHANNEL, "CHANNEL", ch, NULL, pending ? C_PENDING : C_VALUE, focus == T_CHANNEL, 0, 0);
     /* what OK would tune, or what the last OK did */
-    if (apply_note) tile(ui, T_FREQ, 0, "FREQUENCY", apply_note, NULL, C_PENDING, 0, 0, 0);
+    if (!fresh(ui, T_FREQ, "%s %s %d", apply_note ? apply_note : "-", fr, pending)) { }
+    else if (apply_note) tile(ui, T_FREQ, 0, "FREQUENCY", apply_note, NULL, C_PENDING, 0, 0, 0);
     else tile(ui, T_FREQ, 0, pending ? "OK TO TUNE" : "FREQUENCY", fr, "MHz", pending ? C_PENDING : C_VALUE, 0, 0, 0);
     /* the signal: its level, and green with a picture, amber with a carrier only */
     char sig[16], cap[32];
@@ -341,9 +372,11 @@ static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note
     if (s->has_status && s->link) snprintf(sig, sizeof sig, "%d", s->signal_db);
     else snprintf(sig, sizeof sig, "--");
     snprintf(cap, sizeof cap, s->has_status && s->link && s->standard[0] ? "SIGNAL · %s" : "SIGNAL", s->standard);
-    tile(ui, T_SIGNAL, 0, cap, sig, s->has_status && s->link ? "dB" : NULL, s->link ? C_VALUE : C_DIM, 0, 56, 0);
     const int level = !s->link ? 0 : s->sync >= 90 ? 5 : s->sync >= 70 ? 4 : s->sync >= 45 ? 3 : s->sync >= 20 ? 2 : 1;
-    bars(ui, tile_x(T_SIGNAL) + 16, BAR_Y + PAD + TILE_H - BARS_LIFT, level, col);
+    if (fresh(ui, T_SIGNAL, "%s %s %d %d %x", cap, sig, s->has_status && s->link, level, col)) {
+        tile(ui, T_SIGNAL, 0, cap, sig, s->has_status && s->link ? "dB" : NULL, s->link ? C_VALUE : C_DIM, 0, 56, 0);
+        bars(ui, tile_x(T_SIGNAL) + 16, BAR_Y + PAD + TILE_H - BARS_LIFT, level, col);
+    }
     tg_ui_present(ui);
 }
 
@@ -356,7 +389,10 @@ int main(void)
     tgc_join(g_status, sizeof g_status, g_dir, "analog.status");
     tgc_join(g_cmd, sizeof g_cmd, g_dir, "analog.cmd");
 
-    tg_ui *ui = tg_ui_open_popup_at("analog", BAR_X, BAR_Y, BAR_W, BAR_H);
+    /* Tangzlol-FPV Mod: a key is answered ahead of what else waits for a core (the goggles have more to run than cores while
+     * analog is on); far behind the picture's threads, which are real-time */
+    setpriority(PRIO_PROCESS, 0, -10);
+    tg_ui *ui = tg_ui_open_popup_at("analog", BAR_X, POP_Y, BAR_W, POP_H);
     if (!ui) return 1;
     tg_ui_key_sounds(ui);
     tg_ui_key_sound(ui, TG_UI_UP);      /* the push that opened the bar */
@@ -368,8 +404,7 @@ int main(void)
     int focus = T_BAND;
     int64_t last_key = tgc_mono_ms(), search_armed = 0;
     const char *search_note = NULL, *apply_note = NULL;
-    int failed = -1;                    /* the tile whose program could not be started */
-    draw(ui, &s, focus, search_note, failed, apply_note);
+    draw(ui, &s, focus, search_note, apply_note, 1);
 
     for (;;) {
         const int k = tg_ui_key(ui, POLL_MS);
@@ -378,7 +413,6 @@ int main(void)
         if (k != TG_UI_NONE) {
             last_key = now;
             apply_note = NULL;
-            failed = -1;
             if (k != TG_UI_OK || focus != T_SEARCH) { search_note = NULL; search_armed = 0; }
         }
         if (search_armed && now - search_armed > CONFIRM_MS) { search_armed = 0; search_note = NULL; }
@@ -401,8 +435,9 @@ int main(void)
                 if (r == 0) close_after = 1;
                 else { search_note = r == -2 ? "Armed" : "Failed"; search_armed = 0; }
             } else if (focus == T_FIND || focus == T_PICTURE) {
-                if (start(focus == T_FIND ? FINDER_ENTRY : ADJUST_ENTRY) == 0) close_after = 1;
-                else failed = focus;
+                wipe(ui);
+                if (focus == T_FIND) finder_page(ui); else adjust_page(ui);
+                close_after = 1;
             } else if (s.band != s.tuned_band || s.channel != s.tuned_channel) {
                 const int r = tune(&s);
                 if (r == 0) { s.tuned_band = s.band; s.tuned_channel = s.channel; }
@@ -413,8 +448,9 @@ int main(void)
         if (close_after) break;
         if (now - last_key > IDLE_MS) break;
         load_status(&s);
-        draw(ui, &s, focus, search_note, failed, apply_note);
+        draw(ui, &s, focus, search_note, apply_note, 0);
     }
     tg_ui_close(ui);
+    adjust_finish();
     return 0;
 }

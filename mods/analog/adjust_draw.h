@@ -56,20 +56,41 @@ static inline int adjust_reset(tone_file_t *t)
     return tone_pack(t->set[t->camera]) != was;
 }
 
-/* note: over the keys' line, e.g. that it could not be saved, or NULL */
-static inline void adjust_draw(tg_ui *ui, tone_file_t *t, int focus, const char *note)
+/* A rectangle inside the card as the card was drawn, before what is on it */
+static inline void adjust_clear(tg_ui *ui, int x, int y, int w, int h, uint32_t card)
 {
+    uint32_t *px = tg_ui_pixels(ui);
+    for (int r = y; r < y + h; r++) for (int c = x; c < x + w; c++) px[(size_t)r * TG_UI_W + c] = card;
+}
+
+/* note: over the keys' line, e.g. that it could not be saved, or NULL. all: the whole bar; else only the tiles and the line
+ * that are not as they were drawn last */
+static inline void adjust_draw(tg_ui *ui, tone_file_t *t, int focus, const char *note, int all)
+{
+    static char drawn[AD_TILES][16];
+    static const char *line;
+    static uint32_t card;
     static const char *const CAPTION[AD_TILES] = { "CAMERA", "BRIGHTNESS", "CONTRAST", "COLOUR", "RESET" };
     uint32_t *px = tg_ui_pixels(ui);
-    for (int y = AD_Y; y < AD_Y + AD_H; y++) memset(px + (size_t)y * TG_UI_W + AD_X, 0, AD_W * 4);
-    tg_ui_rect(ui, AD_X, AD_Y, AD_W, AD_H, 28, AD_CARD);
-    tg_ui_outline(ui, AD_X, AD_Y, AD_W, AD_H, 28, 1, AD_EDGE);
+    if (all) {
+        for (int y = AD_Y; y < AD_Y + AD_H; y++) memset(px + (size_t)y * TG_UI_W + AD_X, 0, AD_W * 4);
+        tg_ui_rect(ui, AD_X, AD_Y, AD_W, AD_H, 28, AD_CARD);
+        tg_ui_outline(ui, AD_X, AD_Y, AD_W, AD_H, 28, 1, AD_EDGE);
+        card = px[(size_t)(AD_Y + AD_PAD / 2) * TG_UI_W + TG_UI_W / 2];
+        memset(drawn, 0, sizeof drawn);
+        line = NULL;
+    }
     for (int i = 0; i < AD_TILES; i++) {
         const int x = AD_X + AD_PAD + i * (AD_TILE_W + AD_GAP), y = AD_Y + AD_PAD;
+        const int8_t *v = adjust_value(t, i);
+        char now[sizeof drawn[0]];
+        snprintf(now, sizeof now, "%d %d", i == focus, v ? *v : i == AD_CAMERA ? t->camera : 0);
+        if (!strcmp(now, drawn[i])) continue;
+        memcpy(drawn[i], now, sizeof now);
+        adjust_clear(ui, x, y, AD_TILE_W, AD_TILE_H, card);
         tg_ui_rect(ui, x, y, AD_TILE_W, AD_TILE_H, 18, i == focus ? AD_TILE_ON : AD_TILE);
         if (i == focus) tg_ui_outline(ui, x, y, AD_TILE_W, AD_TILE_H, 18, 3, AD_FOCUS);
         tg_ui_text(ui, TG_FONT_SMALL, x + (AD_TILE_W - tg_ui_text_width(ui, TG_FONT_SMALL, CAPTION[i])) / 2, y + 14, CAPTION[i], AD_CAPTION);
-        const int8_t *v = adjust_value(t, i);
         char s[8];
         if (v) snprintf(s, sizeof s, *v > 0 ? "+%d" : "%d", *v);
         else if (i == AD_CAMERA) snprintf(s, sizeof s, "%d", t->camera + 1);
@@ -85,6 +106,11 @@ static inline void adjust_draw(tg_ui *ui, tone_file_t *t, int focus, const char 
             tg_ui_rect(ui, x + AD_TILE_W / 2 - TONE_CAMERAS * 10 + c * 20 + 5, gy - 2, 10, 10, 5, c == t->camera ? AD_VALUE : AD_DIM);
     }
     const char *keys = "UP DOWN  change  \xc2\xb7  LEFT RIGHT  next  \xc2\xb7  BACK  save and close";
-    tg_ui_text(ui, TG_FONT_SMALL, AD_X + AD_PAD + 12, AD_Y + AD_H - AD_HINT - 2, note ? note : keys, note ? AD_CHANGED : AD_CAPTION);
+    if (note) keys = note;
+    if (keys == line) return;
+    line = keys;
+    const int ly = AD_Y + AD_PAD + AD_TILE_H + 4;
+    adjust_clear(ui, AD_X + AD_PAD, ly, AD_W - 2 * AD_PAD, AD_Y + AD_H - 6 - ly, card);     /* a letter may begin left of its place */
+    tg_ui_text(ui, TG_FONT_SMALL, AD_X + AD_PAD + 12, AD_Y + AD_H - AD_HINT - 2, keys, note ? AD_CHANGED : AD_CAPTION);
 }
 #endif

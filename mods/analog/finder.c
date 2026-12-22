@@ -1,11 +1,11 @@
 /*
  * finder — find a drone that is down by its video transmitter (Tangzlol-FPV Mod).
  *
- * Opened from the quick bar over the analog picture: a card at the foot of the screen with the level the goggles
+ * A page of the quick bar over the analog picture (pages.h): a card at the foot of the screen with the level the goggles
  * receive, the strongest so far and the headset's sides, and a beep that comes faster the stronger the signal is.
  * The picture's program goes on receiving and sends its numbers five times a second (view/hud.c) to the socket this
- * program holds; the signal alarm is silent meanwhile. The beeps go to the UI (beeper.c), one at a time, so they
- * end with this program. It only listens: the drone's battery has to be connected and its transmitter on.
+ * page holds; the signal alarm is silent meanwhile. The beeps go to the UI (beeper.c), one at a time, so they
+ * end with this page. It only listens: the drone's battery has to be connected and its transmitter on.
  *
  * OK: sound on or off. Left: the strongest so far starts anew. Back closes.
  *
@@ -19,20 +19,15 @@
 #include "beep.h"
 #include "finder.h"
 #include "finder_draw.h"
+#include "pages.h"
 #include "tgc.h"
 
 #define TICK_MS 60
 #define STALE_MS 1500           /* no numbers for this long: the picture is starting again, or analog is off */
 #define GONE_MS 15000           /* then the finder closes */
 
-int main(void)
+void finder_page(tg_ui *ui)
 {
-    /* the quick bar may still be closing: it holds the only popup there is */
-    const int64_t from = tgc_mono_ms();
-    tg_ui *ui;
-    while (!(ui = tg_ui_open_popup_at("analog", FD_X, FD_Y, FD_W, FD_H)) && tgc_mono_ms() - from < 2000) usleep(100000);
-    if (!ui) return 1;
-    tg_ui_key_sounds(ui);
     const int in = dgram_listen(FINDER_SOCKET), out = dgram_open();
     if (in < 0) tgc_log('W', "analog", "finder: no socket: %s", strerror(errno));
     tgc_log('I', "analog", "finder: open");
@@ -72,6 +67,4 @@ int main(void)
     else tgc_log('I', "analog", "finder: closed, nothing heard");
     if (in >= 0) { close(in); dgram_unlink(FINDER_SOCKET); }
     if (out >= 0) close(out);
-    tg_ui_close(ui);
-    return 0;
 }

@@ -35,14 +35,18 @@ static inline uint32_t *tg_popup_pixels(tg_popup_hdr *h) { return (uint32_t *)(h
  * is premultiplied here, `premultiplied` pixels are taken as they are. Only pixels that differ
  * from the previous frame are written; a frame without changes is not published. Returns 1
  * published, 0 nothing changed. */
-static inline int tg_popup_write_card(tg_popup_hdr *h, const uint32_t *card, int stride, int premultiplied) {
+static inline int tg_popup_write_card(tg_popup_hdr *h, const uint32_t *card, int stride, int premultiplied);
+/* The same for a writer that knows that nothing changed outside the rows [row0, row1); the first frame takes all */
+static inline int tg_popup_write_rows(tg_popup_hdr *h, const uint32_t *card, int stride, int premultiplied, int row0, int row1) {
     uint32_t seq = __atomic_load_n(&h->seq, __ATOMIC_RELAXED);
     int first = seq == 0;
     __atomic_store_n(&h->seq, seq + 1, __ATOMIC_RELAXED);
     __atomic_thread_fence(__ATOMIC_RELEASE);
+    if (first || row0 < 0) row0 = 0;
+    if (first || row1 > h->h) row1 = h->h;
     int x0 = h->w, y0 = h->h, x1 = 0, y1 = 0;
     uint32_t *o = tg_popup_pixels(h);
-    for (int y = 0; y < h->h; y++) {
+    for (int y = row0; y < row1; y++) {
         const uint32_t *s = card + (size_t)y * stride;
         uint32_t *d = o + (size_t)y * h->w;
         int lo = -1, hi = -1;
@@ -76,6 +80,9 @@ static inline int tg_popup_write_card(tg_popup_hdr *h, const uint32_t *card, int
 }
 
 /* Writer: the card (w x h at the header's place) out of a canvas of the screen, straight alpha */
+static inline int tg_popup_write_card(tg_popup_hdr *h, const uint32_t *card, int stride, int premultiplied) {
+    return tg_popup_write_rows(h, card, stride, premultiplied, 0, h->h);
+}
 static inline int tg_popup_write(tg_popup_hdr *h, const uint32_t *canvas, int stride) {
     return tg_popup_write_card(h, canvas + (size_t)h->y * stride + h->x, stride, 0);
 }

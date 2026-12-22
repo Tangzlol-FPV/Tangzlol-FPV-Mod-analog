@@ -446,9 +446,11 @@ on for all sounds. The finder gets the viewer's numbers through `run/analog/find
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
-**Not tried on the goggles yet**; host-tested ([test/tone_test.c](test/tone_test.c)).
+Tried on the goggles on the bench (2026-12-22, `radio.log` and `picture.conf` read after it), **not flown**; host-tested
+([test/tone_test.c](test/tone_test.c)). With the settings, the bar and DJI's recorder all in use, 13 of 3582 clear fields had rows late for the
+panel, by 0.5 ms at most (0.15 % of the fields in the flight of 2026-12-21, without them); what the settings' own share is was not taken apart.
 
-The quick bar's **Picture** opens a bar over the live picture ([adjust.c](adjust.c)): the camera (1 to 4, a set of values each; the goggles
+The quick bar's **Picture** opens a page in its place over the live picture ([adjust.c](adjust.c)): the camera (1 to 4, a set of values each; the goggles
 cannot tell cameras apart, so it is chosen here), brightness, contrast and colour from -10 to +10, and Reset for the camera in use. The
 values are the picture's, not DJI's: O4 is not touched.
 
@@ -459,8 +461,17 @@ values are the picture's, not DJI's: O4 is not touched.
 - The flight controller's OSD is in the picture and changes with it. The levels its text is found by move along, so it is placed as before; where
   white is driven to its end, more of the picture can pass for text.
 - A change goes to the viewer as a datagram (`run/analog/picture.sock`, taken by the HUD's thread) and holds from the next field on. `picture.conf`
-  in the analog dir keeps all of it, written 1.5 s after the last change, and on closing if it is not saved yet; the viewer reads it when a picture starts.
+  in the analog dir keeps all of it, written by a thread of its own 1.5 s after the last change, or, if that has not happened or has failed, once the bar is off the
+  screen; the viewer reads it when a picture starts.
 - DJI's recorder records the panel, so recordings have it too.
+
+### The quick bar's speed
+
+In 0.3.9-b2 the finder and the picture's settings were programs of their own: from OK in the bar to the next card it took 0.47 to 0.54 s, of which
+0.27 to 0.37 s went by between a card's last key and its end, with the card still on the screen (the goggles' `tinkerglass.log`,
+2026-12-22; that most of it is the kernel giving back the grabbed buttons is inferred). Since 0.3.9-b3 they are pages in the bar's own card
+([pages.h](pages.h)), the toolkit takes a card off the screen before it closes the rest (`device/lib/ui/ui.c`), a key draws only the tiles that
+change ([test/pages_test.c](test/pages_test.c): the same pixels), and the bar's program runs at nice -10. Not timed on the goggles yet.
 
 ## Reception HUD
 

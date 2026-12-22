@@ -32,6 +32,14 @@ linuxC.test("beeps over the socket: the newest one plays, others and broken ones
 
 hostC.test("the picture's brightness, contrast and colour", () => ok(build("tone_test", ["-O2", "-Wno-unused-function", "-I", join(DIR, "../../../device/lib/ui")])));
 
+linuxC.test("the quick bar and its pages: what is drawn again after a key is what drawing all of it gives", () => {
+  const ui = join(DIR, "../../../device/lib/ui");
+  const bin = build("pages_test", ["-O2", "-Wno-unused-parameter", "-Wno-format-truncation", "-DTG_HOST", "-D_GNU_SOURCE", "-I", ui,
+    "-I", join(DIR, "../../../device/sdk"), "-I", join(DIR, "../../../device/runtime/common")]);
+  const r = spawnSync(bin, [join(ui, "font")], { encoding: "utf8", timeout: 120000 });
+  assert.equal(r.status, 0, `the C test failed:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
+});
+
 hostC.test("the setting's options are the viewer's", () => {
   const f = JSON.parse(readFileSync(join(MOD, "mod.json"), "utf8")).config.signal_alarm;
   assert.deepEqual(f.options, ["Off", "Soft", "Loud"]);

@@ -40,6 +40,7 @@ struct tg_ui {
     int pop_x, pop_y, pop_w, pop_h;  /* the card's place: POP_* or tg_ui_open_popup_at's */
     tg_popup_hdr *popup_map;
     size_t popup_len;
+    uint32_t *pop_last;             /* popup mode: the canvas under the card as last presented, or NULL */
     /* display */
     void *ion, *dev, *disp;
     int8_t plane;

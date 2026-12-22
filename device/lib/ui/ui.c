@@ -301,16 +301,20 @@ static int popup_open(tg_ui *ui) {
     return 0;
 }
 
+/* Tangzlol-FPV Mod: the file's name goes while the lock is ours (the next popup makes a file of that name), then the lock,
+ * which takes the card off the screen; what takes time comes after */
 static void popup_close(tg_ui *ui) {
-    if (ui->popup_map) munmap(ui->popup_map, ui->popup_len);
-    ui->popup_map = NULL;
     if (ui->popup_fd >= 0) {
         char p[TGC_PATH_MAX];
         tgc_join(p, sizeof p, TG_PATH_RUN, TG_FILE_POPUP);
         unlink(p);
-        close(ui->popup_fd);
     }
     if (ui->popup_lock >= 0) close(ui->popup_lock);
+    if (ui->popup_map) munmap(ui->popup_map, ui->popup_len);
+    ui->popup_map = NULL;
+    if (ui->popup_fd >= 0) close(ui->popup_fd);
+    free(ui->pop_last);
+    ui->pop_last = NULL;
     ui->popup_fd = ui->popup_lock = -1;
     ui->popup = 0;
 }
@@ -318,7 +322,18 @@ static void popup_close(tg_ui *ui) {
 /* the card's changed pixels, premultiplied (the UI's bitmaps are), published with the changed
  * area so core.display copies and redraws only that (tg_popup.h) */
 static int popup_present(tg_ui *ui) {
-    if (tg_popup_write(ui->popup_map, ui->px, TG_UI_W) && !ui->pushed++) ui_log(ui, 'I', "first popup frame");
+    /* Tangzlol-FPV Mod: a key changes a few rows; the others are only compared with the canvas as it was, which is quick,
+     * and not blended again */
+    const int w = ui->pop_w, h = ui->pop_h;
+    const uint32_t *card = ui->px + (size_t)ui->pop_y * TG_UI_W + ui->pop_x;
+    int row0 = 0, row1 = h;
+    if (ui->pop_last) {
+        while (row0 < h && !memcmp(card + (size_t)row0 * TG_UI_W, ui->pop_last + (size_t)row0 * w, (size_t)w * 4)) row0++;
+        while (row1 > row0 && !memcmp(card + (size_t)(row1 - 1) * TG_UI_W, ui->pop_last + (size_t)(row1 - 1) * w, (size_t)w * 4)) row1--;
+        if (row0 == row1) return 0;
+    } else ui->pop_last = malloc((size_t)w * (size_t)h * 4);
+    if (ui->pop_last) for (int y = row0; y < row1; y++) memcpy(ui->pop_last + (size_t)y * w, card + (size_t)y * TG_UI_W, (size_t)w * 4);
+    if (tg_popup_write_rows(ui->popup_map, card, TG_UI_W, 0, row0, row1) && !ui->pushed++) ui_log(ui, 'I', "first popup frame");
     return 0;
 }
 
@@ -797,9 +812,11 @@ tg_ui *tg_ui_open_popup_at(const char *app, int x, int y, int w, int h) {
 void tg_ui_close(tg_ui *ui) {
     if (!ui) return;
     st_write(ui, 0);
+    /* Tangzlol-FPV Mod: the card first. Closing took 0.27 to 0.37 s on the goggles (their log, 2026-12-22) with the card still up;
+     * the kernel gives the grabbed buttons back in its own time. The UI does not get them before that */
+    popup_close(ui);
     if (ui->sound_fd >= 0) close(ui->sound_fd);
     keys_close(ui);
-    popup_close(ui);
     lease_give(ui);              /* the GUI comes back on top first */
     screen_close(ui);
     ui_log(ui, 'I', "closed");
