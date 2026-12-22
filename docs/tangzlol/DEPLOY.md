@@ -138,4 +138,6 @@
     `c835b535-…`, build จาก `a35d60b0`); เว็บหลักไม่ได้ deploy ใหม่
   - curl: ไทยและอังกฤษ (`/`, `/app/`, `/about/`), `/mods/`, bundle ทั้งสอง = 200 (ครั้งแรกหลัง deploy บางหน้า 404 ราว 1 นาที); bundle sha256 `48d488f4…` ตรงกับที่ build;
     มี `noindex`; เว็บหลัก = 200 และไม่มีข้อความ 0.3.9-b1
-  - ยังไม่ได้ทดสอบ: ทุกอย่างบนแว่นจริง (เสียง, ปุ่ม, หน้าหาโดรน, จังหวะเตือน), `beeper_test.c` และ `hud_test.c` (ต้อง Linux) = NOT RUN
+  - Linux CI บน fork (run 51060532902 บน `7547a265`, Owner อนุมัติเปิด Actions ชั่วคราว): native 1104 test, 1093 ผ่าน, 11 ข้าม, 0 ตก; container ตก 1
+    (`lang-overlay.test.ts` ไม่มี git ใน image เหมือนเดิม); `beeper_test.c` และ `hud_test.c` ผ่านทั้งสองที่ (`evidence/antigravity_phase17/linux_ci_2026-12-22.md`)
+  - ยังไม่ได้ทดสอบ: ทุกอย่างบนแว่นจริง (เสียง, ปุ่ม, หน้าหาโดรน, จังหวะเตือน)
