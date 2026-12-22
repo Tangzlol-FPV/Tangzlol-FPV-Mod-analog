@@ -131,3 +131,11 @@
     `tangzlol/main`) ไม่ได้ส่ง Antigravity ตรวจซ้ำ
   - ยังไม่ได้ทดสอบ: ติดตั้ง/อัปเกรดเป็น 0.3.8 จากเว็บหลักบนแว่น (แว่นของ Owner ลงจากหน้าทดสอบ build `ef5d927a`), หน้าเว็บใน Chrome จริง,
     การตั้งวันที่หลังกด reset โมดูล 2.4 GHz บนแว่น, กล้อง PAL, test เทียบ NEON/ARM ใต้ qemu
+- 2026-12-22: Owner "เริ่มจากเสียงเตือน+หาโดรนตกเลย" → analog **0.3.9-b1** บน branch `tz/beep-finder` (ฐาน live 0.3.8 `924b47df`): เสียงเตือนสัญญาณ
+  (`signal_alarm`: Off/Soft/Loud) และโหมดหาโดรนตกใน quick bar. Antigravity Phase 17: r1 CONDITIONAL PASS (1 MAJOR) → r2 **PASS** บน `23478f0a`;
+  `a35d60b0` แก้ข้อความ 2 จุดตาม MINOR ของ r2 + หลักฐาน (ไม่ได้ส่งตรวจซ้ำ)
+  - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b1/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b1`, version id
+    `c835b535-…`, build จาก `a35d60b0`); เว็บหลักไม่ได้ deploy ใหม่
+  - curl: ไทยและอังกฤษ (`/`, `/app/`, `/about/`), `/mods/`, bundle ทั้งสอง = 200 (ครั้งแรกหลัง deploy บางหน้า 404 ราว 1 นาที); bundle sha256 `48d488f4…` ตรงกับที่ build;
+    มี `noindex`; เว็บหลัก = 200 และไม่มีข้อความ 0.3.9-b1
+  - ยังไม่ได้ทดสอบ: ทุกอย่างบนแว่นจริง (เสียง, ปุ่ม, หน้าหาโดรน, จังหวะเตือน), `beeper_test.c` และ `hud_test.c` (ต้อง Linux) = NOT RUN
