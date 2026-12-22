@@ -157,6 +157,9 @@
   Antigravity Phase 19: r1 CONDITIONAL PASS (0 MAJOR, 5 MINOR) → r2 CONDITIONAL PASS บน `3efb47f1` (0 MAJOR, 1 MINOR ค้าง: การขอจับปุ่มซ้ำไม่มี log ถ้าถูกจองนาน)
   - deploy **หน้าทดสอบเท่านั้น** `/TinkerGlassModTangzlolFPV/test/0.3.9-b3/` (Worker `tinkerglass-mod-tangzlol-fpv-test-0-3-9-b3`, version id
     `31bb98d8-…`, build จาก `3efb47f1`); เว็บหลักไม่ได้ deploy ใหม่; curl: ทุกหน้า = 200, bundle sha256 `e4779443…` ตรงกับที่ build, มี `noindex`
-  - ยังไม่ได้ทดสอบ: ความเร็วเมนูบนแว่นจริง, test Linux ของรุ่นนี้ (รวม `pages_test.c`) = NOT RUN, ปิดเปิดแว่นแล้วค่ายังอยู่ (แว่นยังไม่ถูกปิดตอนอ่าน log)
+  - Linux CI บน fork (run 51105015104 บน `c39ff121`, Owner อนุมัติเปิด Actions ชั่วคราว): native 1106 test, 1095 ผ่าน, 11 ข้าม, 0 ตก; container ตก 1
+    (`lang-overlay.test.ts` ไม่มี git ใน image เหมือนเดิม); `pages_test.c` ผ่านทั้งสองที่ (`evidence/antigravity_phase19/linux_ci_2026-12-22.md`)
+  - Owner: ค่าปรับภาพยังอยู่หลังปิดเปิดแว่น (REPORTED)
+  - ยังไม่ได้ทดสอบ: ความเร็ว quick bar บนแว่นจริง, การจับปุ่มเมื่อเปิดหน้าต่อกัน (ค้นหาจากแถบ), การบิน
   - **แก้ข้อมูล (2026-12-22):** Owner แจ้งภายหลังว่าที่หน่วงคือ**หน้าตั้งค่าใหญ่ของ tinkerglass** ไม่ใช่ quick bar และหายไปหลังปิดเปิดแว่น สาเหตุ UNKNOWN.
     0.3.9-b3 จึงไม่ใช่การแก้อาการนั้น เวลาปิดการ์ดและสลับหน้าของ quick bar ที่วัดจาก log ยังเป็นจริง; ข้อความของ 0.3.9-b2 บนเว็บแก้ในซอร์สแล้ว ยังไม่ได้ deploy
