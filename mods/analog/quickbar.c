@@ -6,13 +6,14 @@
  *   Search    OK: a new search of the band and the channel list (channels.c), as the list's own Search;
  *             while a picture is on air it needs a second OK within CONFIRM_MS, as in the list
  *   Find      OK: the finder (finder.c), for a drone that is down (Tangzlol-FPV Mod)
+ *   Picture   OK: brightness, contrast and colour (adjust.c) (Tangzlol-FPV Mod)
  *   Band      Up/Down: the band letter
  *   Channel   Up/Down: the channel number
  *   ---
  *   Frequency what band and channel give (shown only); "OK TO TUNE" over it while they are not tuned
  *   Signal    the picture's level, its sync and NTSC/PAL, from analog.status (shown only)
  *
- * Left/Right move between the first four. Up/Down only choose: nothing is tuned until OK on Band or
+ * Left/Right move between the first five. Up/Down only choose: nothing is tuned until OK on Band or
  * Channel. Only channels the radio takes (RADIO_MIN..RADIO_MAX, as view/service.c) are offered: a
  * band without any is skipped, and so is a channel outside it. Back closes without tuning; so does
  * IDLE_MS without a key. Everything goes through
@@ -44,6 +45,7 @@
 #define POLL_MS 250
 #define CHANNELS_ENTRY "analog.0"   /* mod.json's first menu entry: Analog Channel */
 #define FINDER_ENTRY "analog.2"     /* its third (hidden): the finder */
+#define ADJUST_ENTRY "analog.3"     /* its fourth (hidden): the picture's brightness, contrast and colour */
 
 /* As in view/scan.c */
 #define NBANDS 11
@@ -97,7 +99,7 @@ static void band_step(int *b, int *c, int dir)
 
 /* ---- the bar's place and look --------------------------------------------- */
 
-#define TILES 6
+#define TILES 7
 #define TILE_W 210
 #define TILE_H 132
 #define GAP 14
@@ -123,7 +125,7 @@ static void band_step(int *b, int *c, int dir)
 #define C_PENDING  0xffffb020u
 #define C_GOOD     0xff3ec46du
 
-enum { T_SEARCH, T_FIND, T_BAND, T_CHANNEL, T_FREQ, T_SIGNAL };
+enum { T_SEARCH, T_FIND, T_PICTURE, T_BAND, T_CHANNEL, T_FREQ, T_SIGNAL };
 
 typedef struct {
     int band, channel;             /* what Band and Channel show */
@@ -256,14 +258,14 @@ static int search(void)
     return 0;
 }
 
-/* The finder, in the bar's place: it opens once the bar has closed */
-static int find(void)
+/* Another program in the bar's place (the finder, the picture's settings): it opens once the bar has closed */
+static int start(const char *entry)
 {
-    char prefix[TGC_PATH_MAX], path[TG_REQUEST_PATH];
-    static const char req[] = FINDER_ENTRY "\n";
+    char prefix[TGC_PATH_MAX], path[TG_REQUEST_PATH], req[32];
+    const int n = snprintf(req, sizeof req, "%s\n", entry);
     tgc_join(prefix, sizeof prefix, TG_PATH_RUN, TG_FILE_LAUNCH);
-    if (tg_request_put(prefix, "quickbar", req, sizeof req - 1, path, sizeof path) != 0) return -1;
-    tgc_log('I', "analog", "quickbar: the finder");
+    if (tg_request_put(prefix, "quickbar", req, (size_t)n, path, sizeof path) != 0) return -1;
+    tgc_log('I', "analog", "quickbar: %s", entry);
     return 0;
 }
 
@@ -310,7 +312,7 @@ static void tile(tg_ui *ui, int i, int focused, const char *caption, const char 
     }
 }
 
-static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note, const char *find_note, const char *apply_note)
+static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note, int failed, const char *apply_note)
 {
     uint32_t *px = tg_ui_pixels(ui);
     for (int y = BAR_Y; y < BAR_Y + BAR_H; y++) memset(px + (size_t)y * TG_UI_W + BAR_X, 0, BAR_W * 4);
@@ -326,7 +328,8 @@ static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note
     snprintf(fr, sizeof fr, "%d", MHZ[s->band][s->channel]);
     tile(ui, T_SEARCH, focus == T_SEARCH, "SEARCH", search_note ? search_note : "Scan", NULL,
          search_note ? C_PENDING : C_VALUE, 0, 0, 0);
-    tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", find_note ? find_note : "Find", NULL, find_note ? C_PENDING : C_VALUE, 0, 0, 0);
+    tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", failed == T_FIND ? "Failed" : "Find", NULL, failed == T_FIND ? C_PENDING : C_VALUE, 0, 0, 0);
+    tile(ui, T_PICTURE, focus == T_PICTURE, "PICTURE", failed == T_PICTURE ? "Failed" : "Adjust", NULL, failed == T_PICTURE ? C_PENDING : C_VALUE, 0, 0, 0);
     tile(ui, T_BAND, focus == T_BAND, "BAND", band, NULL, pending ? C_PENDING : C_VALUE, focus == T_BAND, 0, 0);
     tile(ui, T_CHANNEL, focus == T_CHANNEL, "CHANNEL", ch, NULL, pending ? C_PENDING : C_VALUE, focus == T_CHANNEL, 0, 0);
     /* what OK would tune, or what the last OK did */
@@ -364,8 +367,9 @@ int main(void)
         band_step(&s.band, &s.channel, band_usable(s.band) ? 0 : 1);
     int focus = T_BAND;
     int64_t last_key = tgc_mono_ms(), search_armed = 0;
-    const char *search_note = NULL, *find_note = NULL, *apply_note = NULL;
-    draw(ui, &s, focus, search_note, find_note, apply_note);
+    const char *search_note = NULL, *apply_note = NULL;
+    int failed = -1;                    /* the tile whose program could not be started */
+    draw(ui, &s, focus, search_note, failed, apply_note);
 
     for (;;) {
         const int k = tg_ui_key(ui, POLL_MS);
@@ -373,7 +377,8 @@ int main(void)
         if (k == TG_UI_EXIT || k == TG_UI_BACK) break;
         if (k != TG_UI_NONE) {
             last_key = now;
-            apply_note = find_note = NULL;
+            apply_note = NULL;
+            failed = -1;
             if (k != TG_UI_OK || focus != T_SEARCH) { search_note = NULL; search_armed = 0; }
         }
         if (search_armed && now - search_armed > CONFIRM_MS) { search_armed = 0; search_note = NULL; }
@@ -395,9 +400,9 @@ int main(void)
                 const int r = search();
                 if (r == 0) close_after = 1;
                 else { search_note = r == -2 ? "Armed" : "Failed"; search_armed = 0; }
-            } else if (focus == T_FIND) {
-                if (find() == 0) close_after = 1;
-                else find_note = "Failed";
+            } else if (focus == T_FIND || focus == T_PICTURE) {
+                if (start(focus == T_FIND ? FINDER_ENTRY : ADJUST_ENTRY) == 0) close_after = 1;
+                else failed = focus;
             } else if (s.band != s.tuned_band || s.channel != s.tuned_channel) {
                 const int r = tune(&s);
                 if (r == 0) { s.tuned_band = s.band; s.tuned_channel = s.channel; }
@@ -408,7 +413,7 @@ int main(void)
         if (close_after) break;
         if (now - last_key > IDLE_MS) break;
         load_status(&s);
-        draw(ui, &s, focus, search_note, find_note, apply_note);
+        draw(ui, &s, focus, search_note, failed, apply_note);
     }
     tg_ui_close(ui);
     return 0;

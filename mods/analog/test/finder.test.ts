@@ -1,5 +1,6 @@
-// The signal alarm, the finder and their beeps (Tangzlol-FPV Mod): when they sound (view/alarm.h, finder.h), what the
-// UI's player accepts (beep.h), and the way there over the sockets (Linux).
+// Tangzlol-FPV Mod's own parts. The signal alarm, the finder and their beeps: when they sound (view/alarm.h, finder.h), what
+// the UI's player accepts (beep.h), and the way there over the sockets (Linux). The picture's brightness, contrast and
+// colour (tone.h, view/picture.c) and the adjuster's keys (adjust_draw.h).
 // Run: pnpm test (or tsx --test mods/analog/test/finder.test.ts)
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -28,6 +29,8 @@ hostC.test("when the alarm and the finder sound", () => ok(build("finder_test"))
 
 linuxC.test("beeps over the socket: the newest one plays, others and broken ones do not", () =>
   ok(build("beeper_test", ["-I", join(DIR, "../../../device/sdk"), "-ldl", "-lpthread"])));
+
+hostC.test("the picture's brightness, contrast and colour", () => ok(build("tone_test", ["-O2", "-Wno-unused-function", "-I", join(DIR, "../../../device/lib/ui")])));
 
 hostC.test("the setting's options are the viewer's", () => {
   const f = JSON.parse(readFileSync(join(MOD, "mod.json"), "utf8")).config.signal_alarm;

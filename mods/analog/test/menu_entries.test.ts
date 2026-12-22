@@ -26,3 +26,7 @@ test("the quick bar's Find opens the finder", () => {
   const n = readFileSync(join(MOD, "quickbar.c"), "utf8").match(/FINDER_ENTRY "analog\.(\d+)"/)?.[1];
   assert.equal(menu[Number(n)]?.run, "finder");
 });
+test("the quick bar's Picture opens the adjuster", () => {
+  const n = readFileSync(join(MOD, "quickbar.c"), "utf8").match(/ADJUST_ENTRY "analog\.(\d+)"/)?.[1];
+  assert.equal(menu[Number(n)]?.run, "adjust");
+});

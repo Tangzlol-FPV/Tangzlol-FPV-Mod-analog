@@ -246,6 +246,7 @@ static void *scaler(void *arg) {
 
         field_t *f = &P.f[i];
         picture_begin(&s, f);
+        const tone_t tone = tone_make(tone_unpack(hud_tone()));    /* Tangzlol-FPV Mod: one for the whole field */
         screen_buf_t *b = NULL;
         int lines = 0, rows = 0, state;
         unsigned late = 0;
@@ -274,6 +275,7 @@ static void *scaler(void *arg) {
                 for (int l = lines; l < have || (state == SHOW && rows < g_height);) {
                     const int e = l + 8 < have ? l + 8 : have;
                     field_calm(&calm, f, l, e);
+                    field_tone(&s, &tone, f, l, e);
                     picture_across(&s, f, l, e);
                     l = e;
                     const int r = state == SHOW && l >= have ? g_height : picture_ready(&s, f, rows, l);
@@ -1085,6 +1087,20 @@ static void rec_say(const char *f, ...) {
     for (int i = 0; g_status && i < 200 && !flight_log("recording: %s", t); i++) usleep(1000);
 }
 
+/* Tangzlol-FPV Mod: the adjuster's settings (../adjust.c) as it left them; its changes come over a socket (hud.c) */
+static void tone_read(void) {
+    char path[300], text[256];
+    tone_file_t t;
+    if (!g_status) return;
+    beside_status(path, sizeof path, TONE_FILE);
+    FILE *f = fopen(path, "r");
+    if (!f) return;
+    text[fread(text, 1, sizeof text - 1, f)] = 0;
+    fclose(f);
+    tone_parse(&t, text);
+    hud_tone_set(tone_pack(t.set[t.camera]));
+}
+
 static void rec_begin(const char *path, unsigned secs) {
     char dir[400];
     if (strlen(path) >= sizeof dir) { rec_say("the path is too long"); return; }
@@ -1222,6 +1238,7 @@ int main(int argc, char **argv) {
     g_width = set.shape == PIC_SHAPE_169 ? PIC_WIDE : set.shape == PIC_SHAPE_2X ? PIC_2X_W : PIC_W;
     g_height = set.shape == PIC_SHAPE_2X ? PIC_2X_H : PIC_H;
     picture_init(g_width, g_height);
+    tone_read();
     fm_cvbs_init(&D, RADIO_RATE, 1);
     settings_apply(&set, &D.despike, &D.steady_black, &g_calm, &g_lowpass, &D.flywheel, &g_hold_lost);
     D.no_weak = !set.weak_picture;

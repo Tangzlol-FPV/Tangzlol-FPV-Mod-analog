@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.9-b1",
+  "version": "0.3.9-b2",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -78,6 +78,14 @@
         ],
         "libs": [
           "m"
+        ]
+      },
+      "adjust": {
+        "src": [
+          "adjust.c"
+        ],
+        "use": [
+          "ui"
         ]
       },
       "analog_view": {
@@ -262,7 +270,8 @@
   "menu": [
     { "label": "Analog FPV", "subtitle": "Tune the analog radio, search the band", "run": "channels", "page_label": "Band and channel", "priority": 200, "icon": "assets/icon.rgba" },
     { "label": "Analog quick bar", "subtitle": "Band and channel at the foot of the picture", "run": "quickbar", "kind": "hidden" },
-    { "label": "Find my drone", "subtitle": "Beeps faster the stronger the drone's video signal is", "run": "finder", "kind": "hidden" }
+    { "label": "Find my drone", "subtitle": "Beeps faster the stronger the drone's video signal is", "run": "finder", "kind": "hidden" },
+    { "label": "Picture", "subtitle": "Brightness, contrast and colour of the analog picture, for each of four cameras", "run": "adjust", "kind": "hidden" }
   ],
   "home": {
     "order": 25, "glyph": "picture", "idle": "Off", "hint": "In Select Aircraft, pick ANALOG", "card": true,

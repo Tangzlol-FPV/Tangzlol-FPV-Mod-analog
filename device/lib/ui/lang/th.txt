@@ -654,6 +654,42 @@ OK  เปิดเสียง
 LEFT  reset
 LEFT  ล้างค่า
 
+PICTURE
+ภาพ
+
+Adjust
+ปรับ
+
+CAMERA
+กล้อง
+
+BRIGHTNESS
+ความสว่าง
+
+CONTRAST
+คอนทราสต์
+
+COLOUR
+ความสดสี
+
+RESET
+คืนค่าเดิม
+
+UP DOWN  change
+UP DOWN  ปรับ
+
+LEFT RIGHT  next
+LEFT RIGHT  เลื่อน
+
+BACK  save and close
+BACK  บันทึกแล้วปิด
+
+No analog picture to show it on
+ไม่มีภาพ analog ให้ดูผล
+
+Could not be saved
+บันทึกไม่ได้
+
 Signal alarm
 เสียงเตือนสัญญาณ
 

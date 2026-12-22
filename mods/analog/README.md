@@ -32,12 +32,13 @@ settings open over an O4 picture.
 |---|---|
 | Search | OK: a new search of the band, then the channel list. With a picture on air it asks for a second OK (`OK?`), as the list does: a search takes the picture away for about 13 s (9 s at 10 MHz) |
 | Lost drone | OK: the finder, below (Tangzlol-FPV Mod) |
+| Picture | OK: brightness, contrast and colour, below (Tangzlol-FPV Mod) |
 | Band | Up/Down: the band letter |
 | Channel | Up/Down: the channel number |
 | Frequency | what band and channel give; **OK TO TUNE** over it while they are not tuned yet |
 | Signal | the picture's level, bars from its sync, NTSC or PAL; green with a picture, amber with a carrier only |
 
-Left/Right move between Search, Lost drone, Band and Channel. Up/Down only choose; a choice not yet tuned shows in
+Left/Right move between Search, Lost drone, Picture, Band and Channel. Up/Down only choose; a choice not yet tuned shows in
 amber. OK on Band or Channel tunes it; Back closes without tuning, and so does 10 s without a key. Only
 channels the radio takes (5470 to 5969 MHz) are offered: band X, L1-4, D1-3, U1-7 and H8 are skipped.
 In DJI's menus and panels the joystick stays theirs: the picture's process (`view/quickkey.c`) claims the key
@@ -412,7 +413,8 @@ payload's length from the format now.
 
 ## Signal alarm and finder (Tangzlol-FPV Mod)
 
-**Neither has been tried on the goggles.** Host-tested, the sockets on Linux too (2026-12-22).
+Tried on the goggles on the bench by the Owner, who found both working (2026-12-22, no log read); **not flown**. Host-tested, the
+sockets on Linux too.
 
 The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
 three seconds of a good picture, so an empty channel is silent.
@@ -441,6 +443,24 @@ switches the sound, Left starts the strongest anew, Back closes. The alarm is si
 The programs send their beeps as datagrams (`run/analog/beep.sock`, [beep.h](beep.h)) to the UI process, where
 [beeper.c](beeper.c) plays them with DJI's `BuzzerManager::playBack` as the Sounds mod does; its volume and Off apply where it is
 on for all sounds. The finder gets the viewer's numbers through `run/analog/finder.sock`, five times a second.
+
+## Brightness, contrast and colour (Tangzlol-FPV Mod)
+
+**Not tried on the goggles yet**; host-tested ([test/tone_test.c](test/tone_test.c)).
+
+The quick bar's **Picture** opens a bar over the live picture ([adjust.c](adjust.c)): the camera (1 to 4, a set of values each; the goggles
+cannot tell cameras apart, so it is chosen here), brightness, contrast and colour from -10 to +10, and Reset for the camera in use. The
+values are the picture's, not DJI's: O4 is not touched.
+
+- Brightness: 5 codes of 255 a step. Contrast: 5 % a step about the middle grey, 0.5 to 1.5. Colour: none at -10, about 1.9 times at +10.
+- They are applied to the decoder's 640-pixel lines ([view/picture.c](view/picture.c), `field_tone`), after the filters, which go by the noise in
+  the decoder's own levels, and before the picture is scaled. With all three at 0 nothing is done and the picture is the same bit for bit.
+  Otherwise it is some 13 instructions for 8 pixels of luma by the compiled code; the time on the goggles is not measured.
+- The flight controller's OSD is in the picture and changes with it. The levels its text is found by move along, so it is placed as before; where
+  white is driven to its end, more of the picture can pass for text.
+- A change goes to the viewer as a datagram (`run/analog/picture.sock`, taken by the HUD's thread) and holds from the next field on. `picture.conf`
+  in the analog dir keeps all of it, written 1.5 s after the last change and on closing; the viewer reads it when a picture starts.
+- DJI's recorder records the panel, so recordings have it too.
 
 ## Reception HUD
 

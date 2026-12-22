@@ -12,6 +12,7 @@
 #include "radio.h"
 #include "settings.h"
 #include "tg_popup.h"
+#include "../tone.h"
 
 /* what the viewer knows, every 200 ms */
 typedef struct {
@@ -73,6 +74,11 @@ int hud_publish(hud_out_t *o, const g3h_cache_t *c);
 void hud_finder(const hud_in_t *in, finder_sample_t *out);
 /* Any thread: how often each alarm has sounded since the start (alarm.h's levels), for radio.log */
 void hud_alarms(unsigned out[ALARM_LEVELS]);
+
+/* Any thread: the picture's brightness, contrast and colour (../tone.h, tone_pack). The HUD's thread takes the adjuster's
+ * changes from its socket as they come */
+uint32_t hud_tone(void);
+void hud_tone_set(uint32_t packed);
 
 typedef void (*hud_sample_fn)(hud_in_t *in);
 /* The thread takes the overlay's lock, waiting while another writer holds it. A frame a previous writer left (a

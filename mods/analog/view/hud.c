@@ -13,6 +13,7 @@
 #include <sys/file.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
+#include <time.h>
 #include <unistd.h>
 #include "tg_contract.h"
 
@@ -191,8 +192,29 @@ static struct {
     const char *config;
 } R = { .quit = -1, .lock = -1 };
 
-/* 200 ms; 1 at once when the HUD is to stop */
-static int wait_quit(void) { return poll(&(struct pollfd){ R.quit, POLLIN, 0 }, 1, 200) > 0; }
+static uint32_t g_tone;                 /* atomic; 0: nothing changed */
+uint32_t hud_tone(void) { return __atomic_load_n(&g_tone, __ATOMIC_RELAXED); }
+void hud_tone_set(uint32_t packed) { __atomic_store_n(&g_tone, packed, __ATOMIC_RELAXED); }
+
+static long mono_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+}
+
+/* 200 ms; 1 at once when the HUD is to stop. What the adjuster sends meanwhile (tone: its socket, or -1) counts at once */
+static int wait_quit(int *tone) {
+    const long until = mono_ms() + 200;
+    for (long left; (left = until - mono_ms()) > 0;) {
+        struct pollfd p[2] = { { R.quit, POLLIN, 0 }, { *tone, POLLIN, 0 } };      /* a negative one is not looked at */
+        if (poll(p, 2, (int)left) <= 0) continue;
+        if (p[0].revents) return 1;
+        uint32_t w;
+        if (p[1].revents & POLLIN) { if (dgram_newest(*tone, &w, sizeof w) && w >> 24 == TONE_MAGIC) hud_tone_set(w); }
+        else if (p[1].revents) { close(*tone); *tone = -1; }
+    }
+    return 0;
+}
 static g3h_cache_t g_cache;                         /* 0.9 MB */
 
 static void run_path(char *out, size_t n, const char *name) {
@@ -206,13 +228,14 @@ static void *run(void *arg) {
     pthread_setschedparam(pthread_self(), SCHED_OTHER, &sp);
     setpriority(PRIO_PROCESS, 0, 10);
     hud_out_t out = { .map = NULL };
+    int tone = -1;
     run_path(out.path, sizeof out.path, TG_FILE_OVERLAY);
     /* The lock is what core.display shows the card for; it goes with this process, also when it crashes. Taken here,
      * not on the viewer's way, and tried again: core.display's look holds it shared for a moment every 20 ms, and a
      * viewer that is restarting may still hold it. */
     for (int warned = 0; flock(R.lock, LOCK_EX | LOCK_NB) < 0; warned = 1) {
         if (!warned) fprintf(stderr, "hud: the overlay is taken, trying again\n");
-        if (wait_quit()) return NULL;
+        if (wait_quit(&tone)) return NULL;
     }
     unlink(out.path);                               /* a previous writer's, e.g. after a crash; core.display drops it */
     analog_settings_t set;
@@ -220,6 +243,7 @@ static void *run(void *arg) {
     hud_battery_t batt = HUD_BATTERY_NONE;
     alarm_t alarm = { 0 };
     const int sounds = dgram_open();
+    if ((tone = dgram_listen(TONE_SOCKET)) < 0) fprintf(stderr, "hud: no socket for the picture's settings: %s\n", strerror(errno));
     for (unsigned tick = 0;; tick++) {
         if (tick % 5 == 0) settings_read(R.config, &set);   /* live, as Settings changes them */
         if (tick % 10 == 0) hud_battery_look(&batt, TG_PATH_BLACKBOX_LOG);
@@ -233,9 +257,10 @@ static void *run(void *arg) {
         g3h_update_cache(&g_cache, &p);
         const int published = hud_publish(&out, &g_cache) >= 0;       /* else the card may still say --% */
         __atomic_store_n(&g_battery, published && g_cache.main_valid && batt.pct >= 0, __ATOMIC_RELAXED);
-        if (wait_quit()) break;
+        if (wait_quit(&tone)) break;
     }
     if (sounds >= 0) close(sounds);
+    if (tone >= 0) { close(tone); dgram_unlink(TONE_SOCKET); }      /* before the lock goes: the next viewer's is not touched */
     g_cache.main_valid = 0;
     hud_publish(&out, &g_cache);                    /* the card goes with the picture */
     return NULL;
