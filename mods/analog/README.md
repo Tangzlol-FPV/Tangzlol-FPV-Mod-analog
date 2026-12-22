@@ -412,7 +412,7 @@ payload's length from the format now.
 
 ## Signal alarm and finder (Tangzlol-FPV Mod)
 
-**Neither has been tried on the goggles.** Their logic is host-tested; the sockets' test needs Linux and has not run yet.
+**Neither has been tried on the goggles.** Their logic is host-tested; the tests that need Linux (`beeper_test.c`, `hud_test.c`) have not run yet.
 
 The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
 three seconds of a good picture, so an empty channel is silent.
