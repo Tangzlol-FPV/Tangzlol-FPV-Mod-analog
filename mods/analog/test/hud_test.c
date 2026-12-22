@@ -307,9 +307,12 @@ int main(void) {
         const uint32_t w = tone_pack((tone_set_t){ 2, -3, 4 }), other = 0x01020304u;
         CHECK(hud_tone() == 0 && dgram_send(out, TONE_SOCKET, &w, sizeof w));
         usleep(50000);
-        CHECK(hud_tone() == w && dgram_send(out, TONE_SOCKET, &other, sizeof other) && dgram_send(out, TONE_SOCKET, "x", 1));
+        /* a good one is not lost among others that come with it */
+        const uint32_t w2 = tone_pack((tone_set_t){ -1, 0, 0 });
+        CHECK(hud_tone() == w && dgram_send(out, TONE_SOCKET, &w2, sizeof w2));
+        CHECK(dgram_send(out, TONE_SOCKET, &other, sizeof other) && dgram_send(out, TONE_SOCKET, "x", 1) && dgram_send(out, TONE_SOCKET, "123456789", 9));
         usleep(50000);
-        CHECK(hud_tone() == w);
+        CHECK(hud_tone() == w2);
         close(out);
     }
     clock_gettime(CLOCK_MONOTONIC, &a); hud_stop(); clock_gettime(CLOCK_MONOTONIC, &b);

@@ -207,11 +207,15 @@ static int wait_quit(int *tone) {
     const long until = mono_ms() + 200;
     for (long left; (left = until - mono_ms()) > 0;) {
         struct pollfd p[2] = { { R.quit, POLLIN, 0 }, { *tone, POLLIN, 0 } };      /* a negative one is not looked at */
-        if (poll(p, 2, (int)left) <= 0) continue;
+        const int r = poll(p, 2, (int)left);
+        if (r < 0 && errno != EINTR) { usleep((useconds_t)left * 1000); return 0; }     /* never a wait that does not wait */
+        if (r <= 0) continue;
         if (p[0].revents) return 1;
         uint32_t w;
-        if (p[1].revents & POLLIN) { if (dgram_newest(*tone, &w, sizeof w) && w >> 24 == TONE_MAGIC) hud_tone_set(w); }
-        else if (p[1].revents) { close(*tone); *tone = -1; }
+        ssize_t n;
+        for (int i = 0; p[1].revents & POLLIN && i < 64 && (n = recv(*tone, &w, sizeof w, MSG_DONTWAIT | MSG_TRUNC)) >= 0; i++)
+            if (n == sizeof w && w >> 24 == TONE_MAGIC) hud_tone_set(w);
+        if (p[1].revents & (POLLERR | POLLHUP | POLLNVAL)) { close(*tone); *tone = -1; }
     }
     return 0;
 }

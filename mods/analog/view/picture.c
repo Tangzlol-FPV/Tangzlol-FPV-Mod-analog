@@ -709,6 +709,7 @@ typedef uint8_t u8x8 __attribute__((vector_size(8)));
 typedef int8_t s8x8 __attribute__((vector_size(8)));
 typedef uint16_t u16x8 __attribute__((vector_size(16)));
 typedef int16_t s16x8 __attribute__((vector_size(16)));
+_Static_assert(FIELD_W / 2 % 8 == 0, "tone");
 static void tone_line(uint8_t *y, int n, int gain, int k) {
     const u16x8 c = (u16x8){ 0 } + (uint16_t)gain, add = (u16x8){ 0 } + (uint16_t)k, least = (u16x8){ 0 } + (uint16_t)(k < 0 ? -k : 0), top = (u16x8){ 0 } + 255;
     for (int x = 0; x < n; x += 8) {

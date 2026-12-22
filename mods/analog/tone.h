@@ -20,15 +20,30 @@ typedef struct { int camera; tone_set_t set[TONE_CAMERAS]; } tone_file_t;      /
 
 static inline int8_t tone_step(long v) { return (int8_t)(v < -TONE_MOST ? -TONE_MOST : v > TONE_MOST ? TONE_MOST : v); }
 
+/* `n` numbers with a space between, to the end of the line. strtol, not sscanf: a number too long is its largest, not
+ * undefined */
+static inline int tone_numbers(const char *p, long *v, int n)
+{
+    for (int i = 0; i < n; i++) {
+        char *e;
+        if (i && *p++ != ' ') return 0;
+        if (*p != '-' && (*p < '0' || *p > '9')) return 0;     /* strtol would go on over spaces and into the next line */
+        v[i] = strtol(p, &e, 10);
+        if (e == p) return 0;
+        p = e;
+    }
+    return !*p || *p == '\n' || *p == '\r';
+}
+
 /* "camera=2" and "1=3 0 -2" (brightness, contrast, colour) a line; what is missing or not understood is 0 */
 static inline void tone_parse(tone_file_t *t, const char *text)
 {
     memset(t, 0, sizeof *t);
     for (const char *p = text; p && *p;) {
-        int n = 0, b = 0, c = 0, s = 0;
-        if (sscanf(p, "camera=%d", &n) == 1) { if (n >= 1 && n <= TONE_CAMERAS) t->camera = n - 1; }
-        else if (sscanf(p, "%d=%d %d %d", &n, &b, &c, &s) == 4 && n >= 1 && n <= TONE_CAMERAS)
-            t->set[n - 1] = (tone_set_t){ tone_step(b), tone_step(c), tone_step(s) };
+        long v[3];
+        if (!strncmp(p, "camera=", 7)) { if (tone_numbers(p + 7, v, 1) && v[0] >= 1 && v[0] <= TONE_CAMERAS) t->camera = (int)v[0] - 1; }
+        else if (*p >= '1' && *p <= '0' + TONE_CAMERAS && p[1] == '=' && tone_numbers(p + 2, v, 3))
+            t->set[*p - '1'] = (tone_set_t){ tone_step(v[0]), tone_step(v[1]), tone_step(v[2]) };
         p = strchr(p, '\n');
         if (p) p++;
     }
@@ -57,7 +72,7 @@ static inline tone_set_t tone_unpack(uint32_t w)        /* anything else: nothin
 
 /* What a set does. Luma: y c / 128 + k / 128, about the middle grey (126 of the video range's 16 to 235): a step of
  * contrast is 5 %, one of brightness 5 codes (2 % of the range). Colour: its distance from grey times s / 64, from none
- * (-10) to twice as much. All of it keeps the order of the levels: a brighter pixel never gets darker than another. */
+ * (-10) to 1.94 times (+10). All of it keeps the order of the levels: a brighter pixel never gets darker than another. */
 #define TONE_GREY 126
 typedef struct { int on, c, k, s; } tone_t;
 static inline tone_t tone_make(tone_set_t s)

@@ -34,6 +34,13 @@ static int save(const tone_file_t *t)
     return -1;
 }
 
+/* The viewer hears the values in use. What to say when there is none */
+static const char *tell(int fd, const tone_file_t *t)
+{
+    const uint32_t w = tone_pack(t->set[t->camera]);
+    return dgram_send(fd, TONE_SOCKET, &w, sizeof w) ? NULL : "No analog picture to show it on";
+}
+
 int main(void)
 {
     char dir[TGC_PATH_MAX], text[256];
@@ -49,9 +56,9 @@ int main(void)
     if (!ui) return 1;
     tg_ui_key_sounds(ui);
     const int out = dgram_open();
-    int focus = AD_BRIGHT, unsaved = 0;
+    int focus = AD_BRIGHT, unsaved = 0, tried = 0;     /* tried: a save of these values failed; once more on closing */
     const char *note = NULL;
-    int64_t last = tgc_mono_ms();
+    int64_t last = tgc_mono_ms(), changed_at = 0;
     adjust_draw(ui, &t, focus, note);
     tg_ui_present(ui);
     for (;;) {
@@ -68,16 +75,19 @@ int main(void)
         }
         if (k != TG_UI_NONE) last = now;
         if (changed) {
-            const uint32_t w = tone_pack(t.set[t.camera]);
             unsaved = 1;
-            note = dgram_send(out, TONE_SOCKET, &w, sizeof w) ? NULL : "No analog picture to show it on";
+            tried = 0;
+            changed_at = now;
+            note = tell(out, &t);
         }
-        if (unsaved && now - last >= SAVE_MS) {
-            unsaved = 0;
-            if (save(&t) < 0) { note = "Could not be saved"; adjust_draw(ui, &t, focus, note); tg_ui_present(ui); }
+        if (unsaved && !tried && now - changed_at >= SAVE_MS) {
+            unsaved = tried = save(&t) < 0;
+            /* told once more: a picture that began since the change has read the file as it was before */
+            note = unsaved ? "Could not be saved" : tell(out, &t);
+            changed = 1;
         }
         if (now - last > IDLE_MS) break;
-        if (k != TG_UI_NONE) { adjust_draw(ui, &t, focus, note); tg_ui_present(ui); }
+        if (k != TG_UI_NONE || changed) { adjust_draw(ui, &t, focus, note); tg_ui_present(ui); }
     }
     if (unsaved) save(&t);
     const tone_set_t *s = &t.set[t.camera];
