@@ -453,7 +453,7 @@ on for all sounds. The finder gets the viewer's numbers through `run/analog/find
 
 ## Another transmitter on the channel (Tangzlol-FPV Mod)
 
-**Worked out in simulation. Not tried on goggles, not flown; off by default** (`block_others`, since 0.4.0-b1).
+**Worked out in simulation. Not tried on goggles, not flown; off by default** (`block_others`, since 0.4.0-b1; the numbers are 0.4.0-b2's).
 
 Four antennas combined by strength ([view/mrc4.c](view/mrc4.c)) give the picture of whoever is loudest, and with two about as
 loud, nobody's. The same four weights can be chosen so that what the other transmitter puts on the four antennas adds up to
@@ -466,6 +466,9 @@ swings. From the fields that were decoded one can tell where they fall later on:
 after 2.5 s without a field, and 18 (45) after 10 s, by a straight line through 60 fields ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)); null4.c's running filter counts on twice that. What has a sync there is ours, whatever it was taken for.
 The decoder tells its lines only with `sync_flywheel` on (the default): with it off nothing is nulled.
 
+**What is nobody**: a burst. A transmitter has a camera, and the tips of a camera's syncs follow each other a line apart. That is seen within two milliseconds, without the decoder, and down to
+a picture as weak as 4.5 dB over the noise. What has no such lines is nulled like anybody else, but it is never taken for ours or for another pilot, however long it lasts.
+
 | Which picture | |
 |---|---|
 | two on at the start | the stronger one is ours |
@@ -474,7 +477,6 @@ The decoder tells its lines only with `sync_flywheel` on (the default): with it 
 | ours gone for longer | the other one's from one second on. Who comes beside it is ours |
 | our drone switched on anew while the other one is on | ours, found again by the lines the other one has. It can go wrong: then the setting off and on |
 | ours should be the other one | switch the setting off and on with ours near by, or choose the channel again |
-| nobody else there, our drone switched on anew, and bursts longer than Wi-Fi sends at one go | ours; in two rare cases (simulated) it stays away while they go on: the setting off and on |
 
 **The simulation** has two stretches of a real NTSC signal (60 s from the goggles on 2026-12-15, with the Wi-Fi of the room in it) as
 the two transmitters, four antennas with places of their own, movement, noise and 8 bits, and then the mod's own null4.c, mrc4.c, iqlp.c and decoder. Fields

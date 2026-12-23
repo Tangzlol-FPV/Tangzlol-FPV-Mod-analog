@@ -697,7 +697,7 @@ static void dot(tg_ui *ui, int x, int y, uint32_t c) { tg_ui_rect(ui, x, y, 20, 
 /* ---- the two-pane screen ----------------------------------------------- */
 
 /* Tangzlol-FPV Mod: the release shown in the rail, the analog mod's version */
-#define TZ_FORK_VERSION "0.4.0-b1"
+#define TZ_FORK_VERSION "0.4.0-b2"
 #define PAD 26
 #define RAIL_W 300
 #define PANE_GAP 24

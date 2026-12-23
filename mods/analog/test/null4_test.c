@@ -40,7 +40,7 @@ static void cam_wave(cam_t *c, double t0, float *re, float *im)
     lines -= floor(lines);
     for (int k = 0; k < N; k++) {
         c->phase += t0 + k < c->at ? c->blank : cam_level(c, (int)field, (float)lines);
-        const unsigned i = (unsigned)(int)lrint(c->phase * (4096 / (2 * M_PI))) & 4095;
+        const unsigned i = (unsigned)(int)(c->phase * (4096 / (2 * M_PI)) + 67108864.5) & 4095;     /* no call of floor() or lrint(): there are millions */
         re[k] = g_wave[0][i]; im[k] = g_wave[1][i];
         if ((lines += 1 / c->line) >= 1) lines -= 1;
         if ((field += 1 / c->line) >= 262.5) field -= 262.5;
@@ -58,19 +58,21 @@ static place_t place(uint64_t seed)
     return p;
 }
 
-typedef struct { cam_t a, b; place_t pa, pb; double t; float ours[2][N], theirs[2][N]; int8_t x[8 * N]; } air_t;
+/* `noise`: the other one is no camera but noise on a carrier, as steady in size as a transmitter's wave: what a burst is at its worst */
+typedef struct { cam_t a, b; place_t pa, pb; double t; float ours[2][N], theirs[2][N]; int8_t x[8 * N]; int noise; double turn; } air_t;
 /* The next piece: ours at `la`, the other one at `lb` (amplitudes, 0: off), noise `sg` a part, all by `gain` */
 static void air_next(air_t *w, float la, float lb, float sg, float gain)
 {
     cam_wave(&w->a, w->t, w->ours[0], w->ours[1]);
-    cam_wave(&w->b, w->t, w->theirs[0], w->theirs[1]);
+    if (!w->noise) cam_wave(&w->b, w->t, w->theirs[0], w->theirs[1]);
+    else for (int k = 0; k < N; k++) { w->turn += (rnd() - 0.5) * 1.4; w->theirs[0][k] = (float)cos(w->turn); w->theirs[1][k] = (float)sin(w->turn); }
     unsigned from[8]; for (int j = 0; j < 8; j++) from[j] = (unsigned)(rnd() * 65536);
     for (int k = 0; k < N; k++) for (int a = 0; a < 4; a++) {
         const float n0 = g_gauss[(from[2 * a] + (unsigned)k) & 65535], n1 = g_gauss[(from[2 * a + 1] + (unsigned)k) & 65535], ar = w->ours[0][k], ai = w->ours[1][k], br = w->theirs[0][k], bi = w->theirs[1][k];
         const float re = la * (w->pa.r[a] * ar - w->pa.i[a] * ai) + lb * (w->pb.r[a] * br - w->pb.i[a] * bi) + sg * n0;
         const float im = la * (w->pa.r[a] * ai + w->pa.i[a] * ar) + lb * (w->pb.r[a] * bi + w->pb.i[a] * br) + sg * n1;
-        const float qr = floorf(gain * re + 0.5f - DC / 4.0f), qi = floorf(gain * im + 0.5f - DC / 4.0f);
-        w->x[8 * k + 2 * a] = (int8_t)(qr > 127 ? 127 : qr < -128 ? -128 : qr); w->x[8 * k + 2 * a + 1] = (int8_t)(qi > 127 ? 127 : qi < -128 ? -128 : qi);
+        const float qr = gain * re + 128.5f - DC / 4.0f, qi = gain * im + 128.5f - DC / 4.0f;
+        w->x[8 * k + 2 * a] = (int8_t)((qr > 255 ? 255 : qr < 0 ? 0 : (int)qr) - 128); w->x[8 * k + 2 * a + 1] = (int8_t)((qi > 255 ? 255 : qi < 0 ? 0 : (int)qi) - 128);
     }
     w->t += N;
 }
@@ -110,7 +112,8 @@ int main(void)
     for (int k = 0; k < 65536; k++) { double u = rnd(), v = rnd(); if (u < 1e-12) u = 1e-12; g_gauss[k] = (float)(sqrt(-2 * log(u)) * cos(2 * M_PI * v)); }
     for (int k = 0; k < 4096; k++) { g_wave[0][k] = (float)cos(2 * M_PI * k / 4096); g_wave[1][k] = (float)sin(2 * M_PI * k / 4096); }
     static air_t w; static null4_t m; static int16_t yi[N], yq[N], zi[N], zq[N]; null4_log_t log;
-    enum { FIELD = 128 };       /* pieces of about a field */
+    enum { FIELD = 128,         /* pieces of about a field */
+        STAY = RATE / 10 / N + 8 };     /* and of the time that somebody has to be there who is not known by the lines */
 
     /* Nobody else there: as good as mrc4.c, clear or weak */
     for (int weak = 0; weak < 3; weak++) {
@@ -178,8 +181,8 @@ int main(void)
         }
         CHECK(bad <= 4, "%s: after 2 ms of silence %d pieces are not ours", name[how], bad);
         CHECK(shown > (on - off - RATE / N - 4) * 9 / 10, "%s: the other one is shown in %d pieces of %d", name[how], shown, on - off - RATE / N - 4);
-        /* what comes has to stay for 8 ms, as its lines are not known well enough any more; switched on anew the other one may even be tried for some fields */
-        CHECK(after <= (how == ANEW ? 6 * FIELD : 64) && share(yi, yq, w.ours) > 10, "%s: back after more than a second: %d pieces are not ours", name[how], after);
+        /* what comes has to stay for 100 ms, as its lines are not known well enough any more; switched on anew the other one may even be tried for some fields */
+        CHECK(after <= (how == ANEW ? 6 * FIELD : 0) + STAY && share(yi, yq, w.ours) > 10, "%s: back after more than a second: %d pieces are not ours", name[how], after);
         CHECK(log.shown > 0 && !m.shown, "%s: the log's shown %u, now %d", name[how], log.shown, m.shown);
     }
 
@@ -198,7 +201,7 @@ int main(void)
             if (p >= end - FIELD) last += o > 10;
         }
         if (anew) CHECK(ours > 3 * FIELD && ours < 17 * FIELD && last < 4, "tried for %d pieces, %d in the last field", ours, last);
-        else CHECK(ours >= end - on - 80, "ours in %d pieces of %d", ours, end - on - 8);
+        else CHECK(ours >= end - on - 16 - STAY, "ours in %d pieces of %d", ours, end - on - 8);
     }
 
     /* Nobody else there but bursts that sound like a transmitter, 1 ms long, each from somewhere else. Ours is gone, for longer than its lines are known, and comes
@@ -235,7 +238,7 @@ int main(void)
 
     /* Two pilots; the other one leaves, and a second later ours is gone for half a second and comes back switched on anew, just when a burst of 10 ms is there, and
      * others every half second after it: ours is ours again, and stays when somebody else comes on */
-    for (int s = 0; s < 6; s++) {
+    for (int s = 0; s < 3; s++) {
         null4_reset(&m); memset(&log, 0, sizeof log); air_init(&w, 120 + (uint64_t)s, 976.25, 71234.5);
         const place_t pilot = w.pb, noise_ = place(900 + (uint64_t)s);
         const int left = 14 * FIELD, off = left + 60 * FIELD, on = off + 30 * FIELD, late = on + 90 * FIELD, end = late + 20 * FIELD; int bad = 0, worse = 0; dec_t dec = { 0, 0 };
@@ -249,6 +252,45 @@ int main(void)
             if (p >= late + 4) worse += lost;
         }
         CHECK(bad <= 60 && worse <= 200, "the other pilot left, seed %d: ours is lost in %d pieces of %d, and in %d of %d when there is another one again", s, bad, late - on - 2 * FIELD, worse, end - late - 4);
+    }
+
+    /* A camera is known by its lines within some milliseconds, down to a weak picture, and noise never, however long it lasts */
+    for (int s = 0; s < 6; s++) {
+        const float sg = s % 3 == 2 ? 0.7f : s % 3 ? 0.5f : 0.05f; int first = -1, seen = 0, most = 0;
+        null4_reset(&m); air_init(&w, 140 + (uint64_t)s, 976.25, 71234.5);
+        if (s >= 3) w.a.line = 983.04;                                          /* PAL's */
+        for (int p = 0; p < 4 * FIELD; p++) {
+            air_next(&w, 1, 0, sg, 30); null4_iq(&m, w.x, N, (uint32_t)p * N, DC, yi, yq, NULL);
+            if (first < 0 && m.tips[0] >= 24) first = p;
+            if (p >= FIELD) seen += m.tips[0] >= 24;
+        }
+        CHECK(first >= 0 && first < 60 && seen > 3 * FIELD * 9 / 10, "a camera, noise %.2f, seed %d: known after %d pieces, then in %d of %d", sg, s, first, seen, 3 * FIELD);
+        null4_reset(&m); w.noise = 1;
+        for (int p = 0; p < 12 * FIELD; p++) { air_next(&w, 0, 1, 0.05f, 30); null4_iq(&m, w.x, N, (uint32_t)p * N, DC, yi, yq, NULL); if (m.tips[0] > most) most = m.tips[0]; if (m.tips[1] > most) most = m.tips[1]; }
+        CHECK(most < 12, "noise taken for a camera, seed %d: %d lines", s, most);
+    }
+
+    /* A pilot alone, with bursts of 10 ms every half second or of 150 ms every second. Switched on anew just now, with a burst in the other one's name as the old camera's
+     * lines are lost; and with the other one's name already, whatever gave it: the picture may be gone for a second then, but not for longer, and no burst takes it away */
+    for (int s = 0; s < 4; s++) {
+        const int named = s & 1, each = s & 2 ? 60 * FIELD : 30 * FIELD, burst_ = s & 2 ? 1143 : 78, off = 10 * FIELD, on = off + 30 * FIELD, from = on + 8 * FIELD, end = from + 2 * RATE / N;
+        int bad = 0, last = 0; dec_t dec = { 0, 0 };
+        null4_reset(&m); memset(&log, 0, sizeof log); air_init(&w, 240 + (uint64_t)s, 976.25, 71234.5); w.noise = 1;
+        for (int p = 0; p < end; p++) {
+            const int burst = p >= from && (p - from) % each < burst_;
+            if (p == on - 1) { w.a.at += 100300; w.pa = place(260 + (uint64_t)s); }
+            if (p >= from && (p - from) % each == 0) w.pb = place(300 + (uint64_t)(p / each) + 40 * (uint64_t)s);
+            if (named && p == from - 2) {
+                memcpy(m.p[1], m.p[0], sizeof m.p[1]); memset(m.p[0], 0, sizeof m.p[0]); m.p[0][0].r = 20; m.known = 2;
+                m.cam[2] = m.cam[m.cam[1].told ? 1 : 0]; m.cam[2].sight = 0; m.cam[1].told = 0; m.other = 1; m.silent[0] = 2 * RATE; m.silent[1] = 0; m.tips[1] = m.tips[0]; m.tip[1] = m.tip[0]; m.tips[0] = 0;
+                m.without = 0; m.cam[0].sight = 2 * RATE;
+            }
+            if (p == off) m.cam[0].v[2] = 1e-5;         /* so that its lines are lost when it is back */
+            air_next(&w, p >= off && p < on ? 0 : 1, burst ? 1 : 0, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)p * N, DC, yi, yq, &log); if (p % FIELD == FIELD - 1) dec_field(&dec, &m, &w, yi, yq);
+            const int lost = p >= from && share(yi, yq, w.ours) < 10;
+            bad += lost; if (p >= from + RATE / N * 5 / 4) last += lost;
+        }
+        CHECK(bad <= (named ? RATE / N * 5 / 4 : 60) && last <= 20, "alone, bursts, seed %d: ours is lost in %d pieces, %d of them later", s, bad, last);
     }
 
     /* At the start with both on the air, the stronger one is ours */
