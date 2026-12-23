@@ -571,15 +571,15 @@ typedef struct { uint32_t n, run, line0; float line, field, sync; } our_lines_t;
 static our_lines_t g_our_lines;                /* our picture's lines, from the decoder, the n-th time; under C.mu */
 static null4_log_t g_nulled;            /* for radio.log; under C.mu */
 
-/* A frame's four antennas into I and Q, everyone but our transmitter nulled. `lost`: samples missing before it */
-static void null_others(null4_t *m, const uint8_t *src, const block_t *b, int dc, int16_t *yi, int16_t *yq) {
+/* A frame's four antennas into I and Q, everyone but our transmitter nulled. `begin`: nothing is known from before */
+static void null_others(null4_t *m, int begin, const uint8_t *src, const block_t *b, int dc, int16_t *yi, int16_t *yq) {
     static uint32_t run, told;
-    if (b->run != run) { null4_reset(m); run = b->run; }
     pthread_mutex_lock(&C.mu);
     const our_lines_t ln = g_our_lines;
     pthread_mutex_unlock(&C.mu);
+    if (begin || b->run != run) { null4_reset(m); run = b->run; told = ln.n; }       /* and what was told before is not of now */
     if (ln.n != told) { told = ln.n; if (ln.run == run) null4_lines(m, ln.line0, ln.line, ln.field, ln.sync); }
-    if (b->lost) for (int q = 0; q < 2; q++) m->silent[q] = m->silent[q] + b->lost < m->silent[q] ? UINT32_MAX : m->silent[q] + b->lost;
+    if (b->lost) null4_gap(m, b->lost);
     null4_log_t log = { 0 };
     null4_iq(m, (const int8_t *)src, b->n, b->pos, dc, yi, yq, &log);
     pthread_mutex_lock(&C.mu);
@@ -653,9 +653,10 @@ static void clean(const radio_frame_t *r) {
         if (lp_want != lp_on || b->lost) { iqlp_reset(&lp); lp_on = lp_want; }   /* no history across a gap */
         static null4_t nl; static int null_on;
         const int null_want = __atomic_load_n(&g_null, __ATOMIC_RELAXED) && b->n <= IQLP_MAX;
-        if (null_want != null_on) { null4_reset(&nl); null_on = null_want; }     /* switched on anew: the stronger one is ours */
+        const int begin = null_want && !null_on;                                /* switched on anew: the stronger one is ours */
+        null_on = null_want;
         if (null_on) {
-            null_others(&nl, src, b, m.dc, iqlp_i(&lp), iqlp_q(&lp));
+            null_others(&nl, begin, src, b, m.dc, iqlp_i(&lp), iqlp_q(&lp));
             if (lp_on) iqlp_phase(&lp, b->n, lut, g_raw);
             else iqlp_bare(&lp, b->n, lut, g_raw);
             memcpy(m.p, nl.ant, sizeof m.p);
@@ -825,8 +826,9 @@ static void level_report(void) {
 
 /* A recorded stream (header + samples per frame) at its own pace, over and over */
 static int replay(FILE *fp, radio_frame_t *r) {
+    static uint32_t round;
     if (fread(&r->u.h, sizeof r->u.h, 1, fp) != 1) {
-        rewind(fp);
+        rewind(fp); round++;
         if (fread(&r->u.h, sizeof r->u.h, 1, fp) != 1) return -1;
     }
     r->body = r->u.bytes + sizeof r->u.h;
@@ -837,7 +839,7 @@ static int replay(FILE *fp, radio_frame_t *r) {
         fread(r->u.bytes + sizeof r->u.h, 1, body, fp) != body) return -1;
     static uint64_t start, samples;
     if (!start) start = now_us();
-    r->pos = (uint32_t)(samples + r->u.h.lost);
+    r->pos = (uint32_t)(samples + r->u.h.lost); r->run = round;
     samples += r->u.h.n + r->u.h.lost;
     const uint64_t due = start + samples * 1000000u / RADIO_RATE;
     for (uint64_t t; (t = now_us()) < due;) usleep((useconds_t)(due - t));
@@ -1043,7 +1045,7 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     const null4_log_t nd = g_nulled;
     memset(&g_nulled, 0, sizeof g_nulled);
     pthread_mutex_unlock(&C.mu);
-    char share[160] = "";
+    char share[232] = "";
     /* Tangzlol-FPV Mod: the viewer's own latency figures (report() prints them only when it runs by hand, without the
      * service) into the 10 s line. `panel` is what pace.h measures per row while the panel follows the camera: from when
      * the row was complete on the air to when the panel shows it, without the radio's constant delay before the samples
@@ -1072,7 +1074,7 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     /* Tangzlol-FPV Mod: another transmitter on the channel (null4.h): how much of the time, how strong against ours, and what became of ours */
     if (nd.pieces) {
         const size_t k = strlen(share);
-        snprintf(share + k, sizeof share - k, " | other one %.0f %% (%+.1f dB), ours silent %.1f %%, turned %u, other shown %.1f %%", nd.with * 100.0 / nd.pieces,
+        snprintf(share + k, sizeof share - k, " | another one %.0f%% (%+.1f dB), ours silent %.1f%%, turned %u, the other shown %.1f%%", nd.with * 100.0 / nd.pieces,
                  nd.with ? nd.level / nd.with : 0, nd.silent * 100.0 / nd.pieces, nd.turned, nd.shown * 100.0 / nd.pieces);
     }
     const unsigned looks = lk.looks[0] + lk.looks[1];

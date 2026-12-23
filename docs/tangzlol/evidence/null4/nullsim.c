@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Tangzlol_FPV (Tangzlol-FPV Mod analog, a fork of tinkerglass)
 /* The simulation behind mods/analog/view/null4.c, as it was used (2026-12-23). Two stretches of one real recording of the goggles (view/iqrec.h, combined samples)
  * are two transmitters; each reaches four antennas over a Rician channel of its own; noise, the radio's gain, 8 bits with the dump engine's bias; then the mod's
- * own mrc4/cp_mrc4 weights (-mode 0) or null4.c (-mode 1), its sum, low-pass and decoder, whose line timing goes back to null4.c as on the goggles.
+ * own mrc4.c by strength (-mode 0) or null4.c (-mode 1), its sum, low-pass and decoder, whose line timing goes back to null4.c as on the goggles.
  *
  *   gcc -O3 -std=gnu11 -c mods/analog/view/null4.c -o n4.o; gcc -O3 -std=gnu11 -c mods/analog/view/mrc4.c -o m4.o        (from the repository's root)
  *   gcc -O3 -march=native -ffast-math -std=gnu11 -I . docs/tangzlol/evidence/null4/nullsim.c n4.o m4.o mods/analog/view/iqlp.c mods/analog/view/offset.c -lm -o nullsim
@@ -12,16 +12,17 @@
  * direction   -deg between the two   -ns receivers' differences in time   -off Hz between the carriers   -burst dB ours over bursts of noise, -duty their share
  * -echo dB ours over its echo, -etau ns   -gstep dB jumps of the gain   -top level of 127   -from, -from2 s in the recording   -lag fields the decoder is behind
  * -ppm the other camera's clock off by   -anew n: ours is back n samples further on in its picture, as a camera switched on anew
- * -dc 2|3 quarters of bias   -x4 file: the four antennas' samples for iqreplay   -trace n: every n-th piece
+ * -dc 0..3 quarters of bias (3, as at 20 MHz)   -x4 file: the four antennas' samples for iqreplay   -trace n: every n-th piece
  * It prints: what is the best four weights could do; then dB of ours over all else in the combined samples (worst 1 %, 10 %, median), % of the time under 8 dB, % of the
  * time the other one was the stronger, fields after `on` and how many of them are like our signal's alone (correlation of small pictures over 0.95), or the other's. */
 #ifndef CVBS_OUT_YUV
 #define CVBS_OUT_YUV
 #endif
 #include "mods/analog/hook/cp_offload.h"
-#include "mods/analog/hook/cp_mrc4.h"
 #include "mods/analog/view/fm_cvbs_demod.c"
 #include "mods/analog/view/iqlp.h"
+#include "mods/analog/view/iq_pack.h"
+#include "mods/analog/view/iqrec.h"
 #include "mods/analog/view/offset.h"
 #include "mods/analog/view/video.h"
 #include <math.h>
@@ -114,7 +115,7 @@ static int cmp(const void *a, const void *b) { const double x = *(double *)a, y 
 #define P PIECE_N
 int main(int argc, char **argv)
 {
-    const char *rec = "good_R8_60s.iqp"; double secs = 1.2, sir = 0, snr = 20, kdb = 10, fd = 200, spread = 3, ns = 0, on = 0.3, offt = 0, off = 0.35e6, sir2 = 999, deg = -1; int seed = 1, mode = 1, trace = 0; int lagf = 0, dcq = 0; const char *x4 = NULL; double away = -1, until = -1; double from = 5.0, from2 = 31.7, burst = 999, duty = 0.2, gstep = 0, echo = 999, etau = 150, ppm = 0; long anew = 0;
+    const char *rec = "good_R8_60s.iqp"; double secs = 1.2, sir = 0, snr = 20, kdb = 10, fd = 200, spread = 3, ns = 0, on = 0.3, offt = 0, off = 0.35e6, sir2 = 999, deg = -1; int seed = 1, mode = 1, trace = 0; int lagf = 0, dcq = 3; const char *x4 = NULL; double away = -1, until = -1; double from = 5.0, from2 = 31.7, burst = 999, duty = 0.2, gstep = 0, echo = 999, etau = 150, ppm = 0; long anew = 0;
     for (int i = 1; i + 1 < argc; i += 2) { const char *o = argv[i], *v = argv[i + 1];
 #define A(n, x) if (!strcmp(o, n)) x
         A("-rec", rec = v); A("-secs", secs = atof(v)); A("-sir", sir = atof(v)); A("-snr", snr = atof(v)); A("-k", kdb = atof(v)); A("-fd", fd = atof(v)); A("-spread", spread = atof(v)); A("-ns", ns = atof(v)); A("-on", on = atof(v)); A("-offt", offt = atof(v)); A("-geo", GEO = atof(v)); A("-deg", deg = atof(v));
@@ -132,7 +133,7 @@ int main(int argc, char **argv)
     float tau[4]; for (int a = 0; a < 4; a++) tau[a] = (float)(ns * 1e-9 * FS * gau());
     const float gi = (float)pow(10, -sir / 20), g2 = q2 ? (float)pow(10, -sir2 / 20) : 0, sg = (float)(pow(10, -snr / 20) / sqrt(2));
     static rx_t ref, rx, oth; const int maxf = (int)(secs * 62) + 8; rx_init(&ref, maxf); rx_init(&rx, maxf); rx_init(&oth, maxf);
-    int8_t *x = malloc(P * 8 + 64); int16_t *yi = malloc(P * 2 + 64), *yq = malloc(P * 2 + 64); cp_mrc4_t c; cp_mrc4_reset(&c); static null4_t nu; null4_reset(&nu); static null4_log_t nlog; double *res = malloc(sizeof(double) * (size_t)np); long nres = 0; int taken = 0, was = 0, flips = 0;
+    int8_t *x = malloc(P * 8 + 64); int16_t *yi = malloc(P * 2 + 64), *yq = malloc(P * 2 + 64); mrc4_t c; mrc4_reset(&c); static null4_t nu; null4_reset(&nu); static null4_log_t nlog; double *res = malloc(sizeof(double) * (size_t)np); long nres = 0; int taken = 0, was = 0, flips = 0;
     float agc = 0; double gs = 0; long bleft = 0, bwait = 0; chan_t cb, es, ei_; chan_new(&cb, kdb, fd / 4, spread, 60 * (2 * uni() - 1)); chan_new(&es, 0, fd, spread, 60 * (2 * uni() - 1)); chan_new(&ei_, 0, fd, spread, 60 * (2 * uni() - 1));
     const float gb = burst < 900 ? (float)pow(10, -burst / 20) : 0, ge = echo < 900 ? (float)pow(10, -echo / 20) : 0; const long le = lround(etau * 1e-9 * FS);
     static cf bw[P]; static uint8_t bon[P];
@@ -164,12 +165,13 @@ int main(int argc, char **argv)
         if (x4) { static FILE *xf; static int8_t fr[4 * P * 8]; if (!xf) xf = fopen(x4, "wb"); memcpy(fr + (p % 4) * P * 8, x, P * 8);
             if (p % 4 == 3) { struct iqp_frame_hdr hd = { IQP_MAGIC, (uint16_t)(p / 4), IQP_FMT_IQ8X4, 100, 4 * P, 880, 0 }; fwrite(&hd, sizeof hd, 1, xf); fwrite(fr, sizeof fr, 1, xf); fflush(xf); } }
         int8_t Wt[8];
-        if (mode == 0) { cp_mrc4_weights(&c, (const uint32_t *)(const void *)x, P, 2, 0, c.W, c.b); memcpy(Wt, c.W, 8); }
+        c.dc = dcq;
+        if (mode == 0) mrc4_iq(&c, x, P, yi, yq);
         else {
 null4_weights(&nu, x, P, (uint32_t)(p * P), dcq, &nlog); memcpy(Wt, nu.W, 8); }
         cf cs_ = 0, ci_ = 0; double tot = 0, ps = 0, pi = 0;
         if (mode) mrc4_sum(x, P, Wt, dcq, yi, yq);
-        for (int k = 0; k < P; k++) { const int8_t *v = x + 8 * k; int32_t r = 0, i = 0; if (mode) { r = yi[k]; i = yq[k]; } else { for (int a = 0; a < 4; a++) { r += Wt[2 * a] * v[2 * a] - Wt[2 * a + 1] * v[2 * a + 1]; i += Wt[2 * a] * v[2 * a + 1] + Wt[2 * a + 1] * v[2 * a]; } yi[k] = (int16_t)r; yq[k] = (int16_t)i; }
+        for (int k = 0; k < P; k++) { const int32_t r = yi[k], i = yq[k];
             const cf y = (float)r + I * (float)i, a0 = s[p * P + k], a1 = q[p * P + k]; cs_ += y * conjf(a0); ci_ += y * conjf(a1); tot += crealf(y * conjf(y)); ps += crealf(a0 * conjf(a0)); pi += crealf(a1 * conjf(a1)); }
         double es = crealf(cs_ * conjf(cs_)) / ps; if (ge) { cf ce = 0; double pe = 0; for (int k = 0; k < P; k++) { const long j = p * P + k - le; if (j < 0) continue; const cf y = (float)yi[k] + I * (float)yq[k]; ce += y * conjf(s[j]); pe += crealf(s[j] * conjf(s[j])); } const double e2 = pe > 0 ? crealf(ce * conjf(ce)) / pe : 0; if (e2 > es) es = e2; }
         const double ei = crealf(ci_ * conjf(ci_)) / pi, si = 10 * log10((es + 1e-9) / (fmax(tot - es, tot * 1e-4) + 1e-9)); const int now = gt > 0 && ei > es;

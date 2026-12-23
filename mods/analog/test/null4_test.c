@@ -198,7 +198,23 @@ int main(void)
             if (p >= end - FIELD) last += o > 10;
         }
         if (anew) CHECK(ours > 3 * FIELD && ours < 17 * FIELD && last < 4, "tried for %d pieces, %d in the last field", ours, last);
-        else CHECK(ours >= end - on - 12, "ours in %d pieces of %d", ours, end - on - 8);
+        else CHECK(ours >= end - on - 80, "ours in %d pieces of %d", ours, end - on - 8);
+    }
+
+    /* Nobody else there but bursts that sound like a transmitter, 1 ms long, each from somewhere else. Ours is gone, for longer than its lines are known, and comes
+     * back from another place with its camera switched on anew: it is not taken for one of them */
+    for (int s = 0; s < 4; s++) {
+        null4_reset(&m); memset(&log, 0, sizeof log); air_init(&w, 60 + (uint64_t)s, 976.25, 71234.5);
+        const int off = 8 * FIELD, on = 30 * FIELD, end = 38 * FIELD; int bad = 0; dec_t dec = { 0, 0 };
+        for (int p = 0; p < end; p++) {
+            if (p % 40 == 0) w.pb = place(5000 + (uint64_t)(p + 7 * s));
+            if (p == off) m.cam[0].v[2] = 1e-5;
+            if (p == on - 20) { w.a.at += 100300; w.pa = place(300 + (uint64_t)s); }
+            const int burst = p > 6 * FIELD && p % 40 < 8;
+            air_next(&w, p >= off && p < on ? 0 : 1, burst ? 1 : 0, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)p * N, DC, yi, yq, &log); if (p % FIELD == FIELD - 1) dec_field(&dec, &m, &w, yi, yq);
+            if (p >= on + 2 * FIELD) bad += !burst && share(yi, yq, w.ours) < 10;
+        }
+        CHECK(bad <= 60, "bursts, seed %d: ours is lost in %d pieces of %d after its return", s, bad, end - on - 2 * FIELD);
     }
 
     /* At the start with both on the air, the stronger one is ours */
@@ -221,6 +237,24 @@ int main(void)
     CHECK(!m.cam[0].told, "nonsense taken for lines");
     air_init(&w, 9, 976.9, 71234.5);
     for (int p = 0; p < 200; p++) { air_next(&w, 1, 1, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)(p * N), DC, yi, yq, NULL); CHECK(bytes_ok(m.W) && isfinite(m.p[0][0].r) && isfinite(m.p[1][3].i), "piece %d", p); }
+
+    /* What was known of others is not kept: a trial ends with the one that is tried, and lines are forgotten before the positions come round again */
+    null4_reset(&m); air_init(&w, 5, 976.9, 71234.5);
+    for (int p = 0; p < 40; p++) { air_next(&w, 1, 1, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)(p * N), DC, yi, yq, NULL); }
+    m.doubt = m.trying = 1; m.tried = 1;
+    for (int k = 1; k < 3; k++) { m.cam[k].told = 3; m.cam[k].line = 976.2; m.cam[k].field = 256250; m.cam[k].sync = SYNC; m.cam[k].line0 = 40u * N; m.cam[k].v[0] = 1; }
+    for (int p = 40; p < 40 + RATE / N / 4; p++) { air_next(&w, 1, 0, 0.05f, 45); null4_iq(&m, w.x, N, (uint32_t)(p * N), DC, yi, yq, NULL); }
+    CHECK(!m.doubt && !m.trying && m.known == 1 && share(yi, yq, w.ours) > 15, "doubt %d, a trial %d, known %d with nobody else there", m.doubt, m.trying, m.known);
+    null4_iq(&m, w.x, N, 40u * N + 11u * RATE, DC, yi, yq, NULL); CHECK(!m.cam[1].told && !m.cam[2].told, "lines of 11 s ago: told %d, %d", m.cam[1].told, m.cam[2].told);
+
+    /* Without a bias: a strong signal, then nothing at all */
+    null4_reset(&m); air_init(&w, 6, 976.9, 71234.5);
+    for (int p = 0; p < 20; p++) { air_next(&w, 1, 0, 0.05f, 45); null4_iq(&m, w.x, N, (uint32_t)(p * N), 0, yi, yq, NULL); }
+    memset(w.x, 0, sizeof w.x);
+    for (int p = 20; p < 420; p++) { null4_iq(&m, w.x, N, (uint32_t)(p * N), 0, yi, yq, NULL); CHECK(bytes_ok(m.W), "silence without a bias, piece %d", p); }
+
+    /* Missing samples count as silence */
+    null4_reset(&m); m.silent[0] = 5; m.cam[0].sight = 7; null4_gap(&m, 1000); CHECK(m.silent[0] == 1005 && m.cam[0].sight == 1007 && m.cam[1].sight == UINT32_MAX, "a gap: %u %u", m.silent[0], m.cam[0].sight);
 
     /* A frame in pieces: the same as its pieces one by one, and the sum is mrc4.c's */
     static air_t v; static null4_t m1, m2; static int8_t frame[8 * 4 * N]; static int16_t fi[4 * N], fq[4 * N];

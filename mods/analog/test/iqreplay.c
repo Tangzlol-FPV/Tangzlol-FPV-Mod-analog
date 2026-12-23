@@ -98,7 +98,7 @@ static void beside(const int8_t *s, int n, int dc) {
             for (int k = 0; k < 8; k++) { const double u = M[p][k], v = M[q][k]; M[p][k] = c * u - sn * v; M[q][k] = sn * u + c * v; }
         }
         double e[8];
-        for (int k = 0; k < 8; k++) e[k] = M[k][k];
+        for (int k = 0; k < 8; k++) e[k] = fmax(M[k][k], 0);       /* none is below nothing but by rounding */
         for (int k = 0; k < 8; k++) for (int j = k + 1; j < 8; j++) if (e[j] > e[k]) { const double t = e[k]; e[k] = e[j]; e[j] = t; }
         const int next = (int)lrint(10 * log10((e[0] + 1e-9) / (e[2] + 1e-9))), noise = (int)lrint(10 * log10((e[0] + 1e-9) / ((e[4] + e[6]) / 2 + 1e-9)));
         B.next[next > DB_MOST ? DB_MOST : next]++; B.noise[noise > DB_MOST ? DB_MOST : noise]++; B.pieces++;
@@ -197,7 +197,7 @@ int main(int argc, char **argv) {
             if (lowpass) iqlp_phase(&lp, n, lut, ph);
             else iqlp_bare(&lp, n, lut, ph);
         } else if (fmt == IQP_FMT_IQ8X4) {
-            if (lost) iqlp_reset(&lp);
+            if (lost) { iqlp_reset(&lp); null4_gap(&others, (uint32_t)lost); }
             if (n > IQLP_MAX) n = IQLP_MAX;
             if (null) null4_iq(&others, (const int8_t *)src, n, (uint32_t)(samples + lost), dc, iqlp_i(&lp), iqlp_q(&lp), &log);
             else mrc4_iq(&mrc, (const int8_t *)src, n, iqlp_i(&lp), iqlp_q(&lp));

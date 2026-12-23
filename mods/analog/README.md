@@ -462,8 +462,9 @@ samples stays mrc4.c's. The radio's hook, its loader and its second core are as 
 four antennas' own samples, as with `cp_offload` off.
 
 **How it knows which one is ours**: by where it was a moment ago, and by the camera's lines. A camera's line syncs come as evenly as its crystal
-swings. From the fields that were decoded one can tell where they fall later on: on the one recording there is to 1.7 samples (0.1 us)
-after 2.5 s without a field, and 18 after 10 s ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)). What has a sync there is ours, whatever it was taken for.
+swings. From the fields that were decoded one can tell where they fall later on: on the one recording there is to 1.7 samples (0.1 us, rms; 99 % within 6)
+after 2.5 s without a field, and 18 (45) after 10 s, by a straight line through 60 fields ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)); null4.c's running filter counts on twice that. What has a sync there is ours, whatever it was taken for.
+The decoder tells its lines only with `sync_flywheel` on (the default); without it the place alone says who is ours, and an absence can end on the other one.
 
 | Which picture | |
 |---|---|
@@ -478,23 +479,32 @@ after 2.5 s without a field, and 18 after 10 s ([lines.c, drift.py](../../docs/t
 the two transmitters, four antennas with places of their own, movement, noise and 8 bits, and then the mod's own null4.c, mrc4.c, iqlp.c and decoder. Fields
 that are ours, over 16 runs of 0.9 s or more each with random places (criteria, all tables and seeds in `docs/tangzlol/evidence/null4/`):
 
-| ours against the other one | by strength | nulled | dB of ours over all else (median), before and after |
+| ours against the other one | by strength | nulled (worst run) | dB of ours over all else (median), before and after |
 |---|---|---|---|
-| nobody else there | 100 % | 100 % | 25.3, 25.4 |
-| 10 dB stronger, 10 m/s, some reflections | 99.4 % | 100 % | 16.2, 22.8 |
-| as strong, standing still | 34.1 % | 100 % | 2.4, 23.0 |
-| as strong, 10 m/s among many reflections | 1.9 % | 100 % | 2.0, 22.9 |
-| as strong, 26 m/s among many reflections | 0.6 % | 96.9 % | 1.9, 20.1 |
-| 10 dB weaker, 10 m/s among many reflections | 0 % | 100 % | -14.3, 21.5 |
-| 20 dB weaker, some reflections | 0 % | 99.3 % | -23.3, 17.3 |
-| as strong, and a third one 6 dB weaker | 8.6 % | 65 % | 1.4, 20.4 |
-| nobody, but bursts like Wi-Fi 10 dB stronger, a fifth of the time | 1.1 % | 100 % | 23.6, 24.7 |
-| nobody, weak: -3 dB an antenna | 76.9 % | 94.8 % | 2.5, 3.1 |
-| ours gone for 0.5 s, after that | 4 % | 98.6 % | 0.6, 22.0 |
-| gone for 5 s, among many reflections, after that | 2.1 % | 100 % | 1.3, 22.8 |
-| gone for 5 s and switched on anew, after that | 1.7 % | 99.9 % | 1.3, 22.8 |
+| nobody else there | 100 % | 100 % (100) | 24.8, 24.9 |
+| 10 dB stronger, 10 m/s, some reflections | 99.9 % | 100 % (100) | 17.0, 22.9 |
+| as strong, standing still | 40.9 % | 100 % (100) | 2.4, 23.9 |
+| as strong, 10 m/s among many reflections | 2.1 % | 100 % (100) | 1.9, 22.8 |
+| as strong, 26 m/s among many reflections | 1.4 % | 96.9 % (91) | 1.8, 19.6 |
+| 10 dB weaker, 10 m/s among many reflections | 0 % | 99.9 % (98) | -15.0, 21.5 |
+| 20 dB weaker, some reflections | 0 % | 100 % (100) | -24.0, 17.8 |
+| as strong, both weak: 6 dB an antenna | 12.7 % | 99.1 % (91) | 1.6, 10.5 |
+| as strong, and a third one 6 dB weaker | 8.3 % | 74.9 % (57) | 1.2, 20.8 |
+| 6 dB stronger, both on at the start | 83.6 % | 87.4 % (79) | 11.6, 22.5 |
+| ours gone for 0.5 s, after that | 3.9 % | 98.6 % (98) | 0.4, 22.3 |
+| gone for 5 s, among many reflections, after that | 3 % | 100 % (100) | 1.3, 22.7 |
+| gone for 0.5 s and switched on anew, the same | 0.2 % | 99.9 % (98) | 0.2, 22.1 |
+| gone for 2.5 s and switched on anew, the same | 0 % | 93 % (83) | -0.8, 19.0 |
+| gone for 5 s and switched on anew, the same | 1.6 % | 100 % (100) | 1.4, 22.7 |
+| nobody, weak: -3 dB an antenna | 73 % | 95.4 % (92) | 2.4, 3.1 |
+| nobody, but bursts 10 dB stronger, a fifth of the time | 1.4 % | 99.9 % (98) | 23.1, 24.2 |
+| nobody, bursts as strong, ours gone for 3.8 s and switched on anew | 82.2 % | 98.7 % (97) | 23.7, 24.1 |
 
-The best that any four weights could do there is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
+**With nobody else there** an echo is another place too, and what nulls a transmitter nulls it. In the simulation an echo as strong as the direct path, 0.1 or 0.3 us
+late, left the sum by strength 9 and 6 dB of the 25 there are without one, and the nulled one 21. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
+weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost at most 0.2 % of the fields.
+
+The best that any four weights could do is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
 (their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. Two transmitters in one direction with no
 reflections cannot be told apart by any weights.
 
@@ -507,12 +517,17 @@ silent, how often the lines corrected who is ours, and how long the other one wa
 
 **Trying it out**, in this order:
 
-1. *One* transmitter on, the setting on, and a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
-   card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how much lies beside the transmitter. 20 dB or more under it is
-   what the simulation counts on; near 10, nulls will be shallow.
-2. A second transmitter on the same channel, low power, some metres away and in another direction. The same recording played with `-x 0` and `-x 1` is the
-   comparison, `radio.log` has the load.
-3. Only then a flight, with the setting off as the way back.
+1. The setting *off*: the picture, the HUD and `radio.log` (lost samples, late rows) as with the version before.
+2. *One* strong transmitter on, the setting on, for more than five minutes (the sample counter comes round after 280 s). `radio.log`: nothing lost, no rows late, and
+   "another one" near 0 %. Then a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
+   card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how much lies beside the transmitter, and the noise. 20 dB or more under it is
+   what the simulation counts on; near 10, nulls will be shallow, and the receivers are unlike each other. The setting off and on, `cp_offload` and
+   `channel_filter` off and on.
+3. Still one: walk away until the picture breaks up, once with the setting on and once with it off; next to a 5.8 GHz access point, the drone off for half a second,
+   for four and for twelve, and on again; close to a wall or metal.
+4. A second transmitter on the same channel, low power, some metres away and in another direction. The same recording played with `-x 0` and `-x 1` is the
+   comparison, `radio.log` has the load. Ours first; both at the start; ours off for less and for more than a second; ours switched on anew.
+5. Only then a flight, alone at first, low and close, with the setting off as the way back. `radio.log` after it, before anybody else is on the channel.
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 

@@ -49,14 +49,18 @@ typedef struct {
     int heard[2];               /* in the last piece */
     uint32_t silent[2];         /* samples since each was heard */
     int again[2];               /* pieces in a row in which it was */
+    int came;                   /* the other one was not there before those */
     int shown;                  /* 1: the other one's picture goes out */
+    int other;                  /* the one in the other one's name is known to be another one */
+    uint32_t stays;             /* samples for which it was heard alone while that was not so */
     /* Cameras: [0] ours; [1] the one that is decoded now, when it is not that: ours switched on anew, or another one while ours is gone; [2] the other one's, when
      * it was decoded: it was shown, or was taken for ours */
     null4_cam_t cam[3];
     int sure;                   /* ours was decoded once, for some fields */
     int deaf;                   /* fields */
     int strange;                /* fields of another camera than ours */
-    int doubt, trying, tried;   /* the other one is to be shown; fields since; it was, and was not ours */
+    int doubt, trying, tried;   /* the other one is to be shown; it is, for a trial; it was, and was not ours */
+    uint32_t trial;             /* samples the trial has lasted */
     float edge;                 /* before the lines are known: above 0 while the other one is the stronger */
     int8_t W[8];                /* the last weights */
     float ant[4];               /* each antenna's power in the last piece, as mrc4_t's p of a frame */
@@ -80,6 +84,9 @@ void null4_lines(null4_t *m, uint32_t line0, float line, float field, float sync
 
 /* The weights for the n samples s (as mrc4.h's) that begin at `pos` in the stream, into m->W */
 void null4_weights(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, null4_log_t *log);
+
+/* So many samples are missing before the next ones */
+void null4_gap(null4_t *m, uint32_t lost);
 
 /* As mrc4_iq: a frame's combined samples */
 void null4_iq(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, int16_t *yi, int16_t *yq, null4_log_t *log);
