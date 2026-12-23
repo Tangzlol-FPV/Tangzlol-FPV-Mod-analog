@@ -1,0 +1,7 @@
+seeds 7001 to 7016               | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+line syncs 14 samples apart, equal |    1.2 dB   -4.9 dB   41.5 %   18.3 %          |   22.8 dB   20.4 dB    0.0 %   99.9 %;  98 %
+the same, K3 200 Hz              |    1.0 dB   -7.9 dB   44.5 %    4.4 %          |   22.9 dB   19.1 dB    0.1 %   99.8 %;  98 %
+the same, ours -10 dB            |  -14.9 dB  -20.4 dB   99.8 %   41.4 %          |   21.8 dB   19.2 dB    0.0 %  100.0 %; 100 %
+exactly together, K3 200 Hz      |    0.9 dB   -7.9 dB   44.9 %    6.2 %          |   22.9 dB   19.1 dB    0.3 %   99.5 %;  96 %
+the same, ours -10 dB            |  -15.0 dB  -22.6 dB   99.4 %   41.0 %          |   21.4 dB   17.4 dB    0.5 %   99.3 %;  94 %
+half a line apart                |    1.1 dB   -5.0 dB   41.8 %   16.2 %          |   22.8 dB   20.3 dB    0.0 %  100.0 %; 100 %

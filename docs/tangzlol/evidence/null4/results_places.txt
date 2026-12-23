@@ -1,0 +1,11 @@
+seeds 7001 to 7004               | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+from 1 s and 20 s, equal, K3     |    0.1 dB   -9.4 dB   49.4 %    1.4 %          |   22.8 dB   18.9 dB    0.0 %  100.0 %; 100 %
+from 9 s and 52 s, equal, K3     |    0.2 dB   -9.3 dB   49.5 %    0.6 %          |   22.9 dB   18.9 dB    0.0 %   99.8 %;  99 %
+from 14 s and 36 s, equal, K3    |    0.4 dB   -8.7 dB   47.8 %    0.3 %          |   23.0 dB   18.6 dB    0.0 %  100.0 %; 100 %
+from 20 s and 3 s, equal, K3     |    0.5 dB   -9.1 dB   47.7 %    3.3 %          |   23.0 dB   19.3 dB    0.0 %   99.8 %;  99 %
+from 26 s and 47 s, equal, K3    |    1.0 dB   -7.7 dB   44.6 %    0.3 %          |   23.1 dB   19.6 dB    0.0 %  100.0 %; 100 %
+from 33 s and 10 s, equal, K3    |    0.7 dB   -8.9 dB   46.6 %    2.3 %          |   23.0 dB   19.4 dB    0.0 %  100.0 %; 100 %
+from 39 s and 23 s, equal, K3    |    0.6 dB   -8.3 dB   46.7 %    0.3 %          |   23.0 dB   18.9 dB    0.1 %   99.5 %;  98 %
+from 45 s and 16 s, equal, K3    |    0.8 dB   -9.2 dB   46.7 %    2.8 %          |   22.8 dB   18.8 dB    0.0 %  100.0 %; 100 %
+from 50 s and 28 s, equal, K3    |    0.1 dB   -8.5 dB   49.6 %    0.2 %          |   22.4 dB   17.0 dB    0.0 %   99.8 %;  99 %
+from 55 s and 41 s, equal, K3    |    0.4 dB   -8.3 dB   48.1 %    0.2 %          |   22.8 dB   18.0 dB    0.0 %   99.4 %;  99 %
