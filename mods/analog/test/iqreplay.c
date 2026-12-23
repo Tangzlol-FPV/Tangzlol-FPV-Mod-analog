@@ -197,7 +197,7 @@ int main(int argc, char **argv) {
             if (lowpass) iqlp_phase(&lp, n, lut, ph);
             else iqlp_bare(&lp, n, lut, ph);
         } else if (fmt == IQP_FMT_IQ8X4) {
-            if (lost) { iqlp_reset(&lp); null4_gap(&others, (uint32_t)lost); }
+            if (lost) { iqlp_reset(&lp); null4_gap(&others, lost > UINT32_MAX ? UINT32_MAX : (uint32_t)lost); }
             if (n > IQLP_MAX) n = IQLP_MAX;
             if (null) null4_iq(&others, (const int8_t *)src, n, (uint32_t)(samples + lost), dc, iqlp_i(&lp), iqlp_q(&lp), &log);
             else mrc4_iq(&mrc, (const int8_t *)src, n, iqlp_i(&lp), iqlp_q(&lp));

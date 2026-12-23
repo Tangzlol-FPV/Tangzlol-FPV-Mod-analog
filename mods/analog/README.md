@@ -464,7 +464,7 @@ four antennas' own samples, as with `cp_offload` off.
 **How it knows which one is ours**: by where it was a moment ago, and by the camera's lines. A camera's line syncs come as evenly as its crystal
 swings. From the fields that were decoded one can tell where they fall later on: on the one recording there is to 1.7 samples (0.1 us, rms; 99 % within 6)
 after 2.5 s without a field, and 18 (45) after 10 s, by a straight line through 60 fields ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)); null4.c's running filter counts on twice that. What has a sync there is ours, whatever it was taken for.
-The decoder tells its lines only with `sync_flywheel` on (the default); without it the place alone says who is ours, and an absence can end on the other one.
+The decoder tells its lines only with `sync_flywheel` on (the default): with it off nothing is nulled.
 
 | Which picture | |
 |---|---|
@@ -502,7 +502,8 @@ that are ours, over 16 runs of 0.9 s or more each with random places (criteria, 
 
 **With nobody else there** an echo is another place too, and what nulls a transmitter nulls it. In the simulation an echo as strong as the direct path, 0.1 or 0.3 us
 late, left the sum by strength 9 and 6 dB of the 25 there are without one, and the nulled one 21. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
-weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost at most 0.2 % of the fields.
+weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost at most 0.2 % of the fields. Receivers 40 ns unlike each other
+cost 3 dB in the worst tenth of the time.
 
 The best that any four weights could do is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
 (their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. Two transmitters in one direction with no
@@ -520,7 +521,7 @@ silent, how often the lines corrected who is ours, and how long the other one wa
 1. The setting *off*: the picture, the HUD and `radio.log` (lost samples, late rows) as with the version before.
 2. *One* strong transmitter on, the setting on, for more than five minutes (the sample counter comes round after 280 s). `radio.log`: nothing lost, no rows late, and
    "another one" near 0 %. Then a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
-   card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how much lies beside the transmitter, and the noise. 20 dB or more under it is
+   card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how strong the antennas are (well under 127, or it is clipped), how much lies beside the transmitter, and the noise. 20 dB or more under it is
    what the simulation counts on; near 10, nulls will be shallow, and the receivers are unlike each other. The setting off and on, `cp_offload` and
    `channel_filter` off and on.
 3. Still one: walk away until the picture breaks up, once with the setting on and once with it off; next to a 5.8 GHz access point, the drone off for half a second,

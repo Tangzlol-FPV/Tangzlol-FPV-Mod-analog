@@ -82,14 +82,15 @@ static cf chan_at(const chan_t *c, int a, double t)
     return (cf)(c->amp[a] * (sqrt(c->K / (c->K + 1)) * cexp(I * (c->ph[a] + c->los * t)) + sqrt(1 / (c->K + 1) / NW) * d));
 }
 /* a receiver: the viewer's steps from combined samples to fields */
-typedef struct { fm_cvbs_demod_t d; iqlp_t lp; uint8_t *y; int fields, clear; uint64_t jumps, steps; uint32_t h0; double *when; float *thumb; } rx_t;
+typedef struct { fm_cvbs_demod_t d; iqlp_t lp; uint8_t *y; int fields, clear; uint64_t jumps, steps; uint32_t h0; double *when; float *thumb;  int maxf; } rx_t;
 #define TH_W 80
 #define TH_H 60
 static uint8_t lut[IQP_LUT_SIZE];
-static void rx_init(rx_t *r, int maxf) { fm_cvbs_init(&r->d, FSI, 1); r->d.despike = 2; r->d.steady_black = 1; r->d.flywheel = 1; iqlp_reset(&r->lp); r->fields = r->clear = 0; r->jumps = r->steps = 0; r->h0 = 0; r->when = calloc((size_t)maxf, sizeof(double)); r->thumb = calloc((size_t)maxf * TH_W * TH_H, sizeof(float)); r->y = NULL; }
+static void rx_init(rx_t *r, int maxf) { r->maxf = maxf; fm_cvbs_init(&r->d, FSI, 1); r->d.despike = 2; r->d.steady_black = 1; r->d.flywheel = 1; iqlp_reset(&r->lp); r->fields = r->clear = 0; r->jumps = r->steps = 0; r->h0 = 0; r->when = calloc((size_t)maxf, sizeof(double)); r->thumb = calloc((size_t)maxf * TH_W * TH_H, sizeof(float)); r->y = NULL; }
 static long DUMP = -1; static const char *DUMPTO;
 static void rx_field(rx_t *r, double t, int main_)
 {
+    if (r->fields >= r->maxf) return;
     const unsigned lines = r->d.hsync_count - r->h0; const int clear = lines > 200 && r->jumps * 100ull < r->steps * (uint64_t)NOISE_CLEAR;
     r->clear += clear; r->when[r->fields] = clear ? t : -t; float *th = r->thumb + (size_t)r->fields * TH_W * TH_H;
     for (int y = 0; y < TH_H; y++) for (int x = 0; x < TH_W; x++) { float s = 0; for (int j = 0; j < 4; j++) for (int i = 0; i < 8; i++) s += r->d.out_y[y * 4 + j][x * 8 + i]; th[y * TH_W + x] = s / 32; }
@@ -191,7 +192,7 @@ null4_weights(&nu, x, P, (uint32_t)(p * P), dcq, &nlog); memcpy(Wt, nu.W, 8); }
     }
     /* fields: ours when the picture is like that of our signal alone at the same time */
     int all = 0, good = 0, theirs = 0;
-    for (int f = 0; f < rx.fields; f++) { const double t = fabs(rx.when[f]); if (t < from_t + 0.02) continue; all++; float best = -1, bo = -1; for (int g = 0; g < ref.fields; g++) if (fabs(fabs(ref.when[g]) - t) < 0.009) best = fmaxf(best, like(rx.thumb + (size_t)f * TH_W * TH_H, ref.thumb + (size_t)g * TH_W * TH_H)); for (int g = 0; g < oth.fields; g++) if (fabs(fabs(oth.when[g]) - t) < 0.009) bo = fmaxf(bo, like(rx.thumb + (size_t)f * TH_W * TH_H, oth.thumb + (size_t)g * TH_W * TH_H)); if (best > 0.95f) good++; else if (bo > 0.95f) theirs++; }
+    for (int f = 0; f < rx.fields; f++) { const double t = fabs(rx.when[f]); if (t < from_t + 0.02) continue; all++; float best = -1, bo = -1; for (int g = 0; g < ref.fields; g++) if (fabs(fabs(ref.when[g]) - t) < 0.009) best = fmaxf(best, like(rx.thumb + (size_t)f * TH_W * TH_H, ref.thumb + (size_t)g * TH_W * TH_H)); for (int g = 0; g < oth.fields; g++) if (fabs(fabs(oth.when[g]) - t) < 0.009) bo = fmaxf(bo, like(rx.thumb + (size_t)f * TH_W * TH_H, oth.thumb + (size_t)g * TH_W * TH_H)); if (best > 0.95f && best > bo) good++; else if (bo > 0.95f) theirs++; }
     int allr = 0; for (int g = 0; g < ref.fields; g++) if (fabs(ref.when[g]) >= from_t + 0.02) allr++;
     qsort(res, (size_t)nres, sizeof(double), cmp); long bad = 0; for (long k = 0; k < nres; k++) bad += res[k] < 8;
     printf("sinr 1%% %.1f 10%% %.1f med %.1f bad %.2f taken %.2f flips %d fields %d ours %d theirs %d turned %u\n", res[nres / 100], res[nres / 10], res[nres / 2], 100.0 * bad / nres, 100.0 * taken / nres, flips, allr, good, theirs, nlog.turned);

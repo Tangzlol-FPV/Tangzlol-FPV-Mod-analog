@@ -993,7 +993,7 @@ static void beside_status(char *out, size_t n, const char *name) {
  * the radio's numbers, and every break of the stream as it happens. Wall time, so that it lines up with the flight.
  * Written by later.h's thread; a line that comes while the one before is still being written is dropped. */
 static int flight_log(const char *f, ...) {
-    char path[300], line[640];          /* later.h's own text[640]: no longer than that */
+    char path[300], line[800];          /* later.h's own text[800]: no longer than that */
     if (!g_status) return 0;
     beside_status(path, sizeof path, "radio.log");
     const time_t t = time(NULL);
@@ -1235,8 +1235,8 @@ static void rec_end(int wait) {
 }
 
 /* Tangzlol-FPV Mod: nulling other transmitters needs the four antennas' own samples on the goggles, so the radio's second core does not combine them then */
-static int null_set(const analog_settings_t *s) { return s->combine == 2 && s->block_others; }
-static int cp_set(const analog_settings_t *s) { return s->combine == 2 && s->cp_offload && !s->block_others; }
+static int null_set(const analog_settings_t *s) { return s->combine == 2 && s->block_others && s->flywheel; }      /* the lines are the flywheel's */
+static int cp_set(const analog_settings_t *s) { return s->combine == 2 && s->cp_offload && !null_set(s); }
 
 int main(int argc, char **argv) {
     int mhz = 0, secs = 0, antennas = RADIO_ALL;

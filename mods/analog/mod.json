@@ -129,7 +129,7 @@
       "label": "Block other drones",
       "default": false,
       "live": true,
-      "help": "With Antennas at All four: tries to cancel out another video transmitter on your channel, so that your picture stays. May help against bursts of Wi-Fi. Yours is the picture that was there first, or the stronger one at the start: off and on chooses again. More work for the goggles. Simulated only, not yet tried on goggles."
+      "help": "With Antennas at All four and Sync flywheel on: tries to cancel out another video transmitter on your channel, so that your picture stays. May help against bursts of Wi-Fi. Yours is the picture that was there first, or the stronger one at the start: off and on chooses again. More work for the goggles. Simulated only, not yet tried on goggles."
     },
     "picture_shape": {
       "type": "enum",

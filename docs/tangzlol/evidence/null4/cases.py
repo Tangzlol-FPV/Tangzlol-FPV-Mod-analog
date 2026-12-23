@@ -23,10 +23,12 @@ SETS = {
  "away": [("ours gone for 5 ms, equal", "-sir 0 -away 0.4 -until 0.405"), ("for 0.1 s", "-sir 0 -away 0.4 -until 0.5"), ("for 0.5 s", "-sir 0 -secs 1.8 -away 0.4 -until 0.9"), ("for 0.5 s, ours -10 dB, K3", "-sir -10 -k 3 -secs 1.8 -away 0.4 -until 0.9"),
           ("for 1.5 s", "-sir 0 -secs 2.8 -away 0.4 -until 1.9"), ("for 2.5 s", "-sir 0 -secs 3.8 -away 0.4 -until 2.9"), ("for 2.5 s, K3 200 Hz", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9"), ("for 5 s, K3 200 Hz", "-sir 0 -k 3 -secs 6.8 -away 0.4 -until 5.4"),
           ("for 1.5 s, syncs together", "-sir 0 -secs 2.8 -away 0.4 -until 1.9 -from 5 -from2 %.7f" % (5 + 15735 * L / 15.36e6)),
-          ("0.5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 1.8 -away 0.4 -until 0.9 -anew 100300"), ("2.5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -anew 100300"), ("5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 6.8 -away 0.4 -until 5.4 -anew 100300")],
+          ("0.5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 1.8 -away 0.4 -until 0.9 -anew 100300"), ("2.5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -anew 100300"), ("5 s, its camera on anew, K3", "-sir 0 -k 3 -secs 6.8 -away 0.4 -until 5.4 -anew 100300"),
+          ("2.5 s, on anew, bursts", "-sir 0 -burst 0 -secs 3.8 -away 0.4 -until 2.9 -anew 100300"), ("5 s, on anew, bursts", "-sir 0 -burst 0 -secs 6.8 -away 0.4 -until 5.4 -anew 100300")],
  "clocks": [("equal, K3, +50 ppm, 3 s", "-sir 0 -k 3 -secs 3.3 -ppm 50"), ("equal, K3, -50 ppm, 3 s", "-sir 0 -k 3 -secs 3.3 -ppm -50"), ("ours -10 dB, K3, +200 ppm, 2 s", "-sir -10 -k 3 -secs 2.3 -ppm 200"), ("ours +20 dB, -200 ppm, 2 s", "-sir 20 -secs 2.3 -ppm -200"),
             ("gone for 0.5 s, +200 ppm", "-sir 0 -secs 1.8 -away 0.4 -until 0.9 -ppm 200"), ("gone for 2.5 s, K3, +50 ppm", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -ppm 50"), ("gone for 2.5 s, K3, -50 ppm", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -ppm -50"),
             ("gone for 5 s, K3, +50 ppm", "-sir 0 -k 3 -secs 6.8 -away 0.4 -until 5.4 -ppm 50")],
+ "battery": [("gone for 12 s, its camera on anew", "-sir 0 -secs 13.4 -away 0.4 -until 12.4 -anew 100300"), ("the same, with bursts", "-sir 0 -burst 0 -secs 13.4 -away 0.4 -until 12.4 -anew 100300"), ("gone for 12 s, K3", "-sir 0 -k 3 -secs 13.4 -away 0.4 -until 12.4")],
  "places": [("from %d s and %d s, equal, K3" % (a, b), "-sir 0 -k 3 -secs 3 -from %d -from2 %d" % (a, b)) for a, b in ((1, 20), (9, 52), (14, 36), (20, 3), (26, 47), (33, 10), (39, 23), (45, 16), (50, 28), (55, 41))],
 }
 def one(a):
@@ -35,7 +37,8 @@ def one(a):
     return [float(x) for x in m.groups()] if m else None
 cases, S = SETS[which], range(first, first + seeds)
 if which == "alone": cases = [(n, "-sir 200 " + o) for n, o in cases]
-with ThreadPoolExecutor(24) as ex: res = list(ex.map(one, ["-secs 1.2 -on 0.3 -lag 1 %s -mode %d -seed %d" % (c[1], m, s) for c in cases for m in (0, 1) for s in S]))
+with ThreadPoolExecutor(5 if which == "battery" else 24) as ex:        # 3 GB each
+    res = list(ex.map(one, ["-secs 1.2 -on 0.3 -lag 1 %s -mode %d -seed %d" % (c[1], m, s) for c in cases for m in (0, 1) for s in S]))
 print("%-32s | %-46s | %s" % ("seeds %d to %d" % (S[0], S[-1]), "by strength: median, worst 10 %, on the other one, fields ours", "nulled; worst run")); k = 0
 for c in cases:
     row = []

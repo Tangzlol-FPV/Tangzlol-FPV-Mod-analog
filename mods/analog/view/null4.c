@@ -351,7 +351,7 @@ static int only_there(null4_cam_t *c, const n4_t *w, const int8_t *s, int n, uin
 }
 
 static void forget(null4_cam_t *c) { memset(c, 0, sizeof *c); c->sight = UINT32_MAX; }
-void null4_reset(null4_t *m) { memset(m, 0, sizeof *m); m->W[0] = 127; for (int k = 0; k < 3; k++) forget(&m->cam[k]); }
+void null4_reset(null4_t *m) { memset(m, 0, sizeof *m); m->W[0] = 127; m->since_other = UINT32_MAX; for (int k = 0; k < 3; k++) forget(&m->cam[k]); }
 
 /* A field that was decoded: does it go on from those that told c? Then it tells c more. The first ones only have to go on from each other.
  * A camera's syncs do not jump, neither the line's nor the field's; the decoder counts whole lines, and every second field begins in the middle of one */
@@ -420,11 +420,9 @@ void null4_weights(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, nul
 {
     if (n < LEAST) return;
     looks_t l; n4_t R[4][4];
-    const int32_t told = (int32_t)(pos - m->cam[OURS].line0);
-    if (m->cam[OURS].told && (told > STALE || told < -STALE)) anew(m);
-    for (int k = NOW; k <= THEIRS; k++) {                               /* before the positions come round again, in 280 s */
+    for (int k = THEIRS; k >= OURS; k--) {                              /* before the positions come round again, in 280 s */
         const int32_t ago = (int32_t)(pos - m->cam[k].line0);
-        if (m->cam[k].told && (ago > STALE || ago < -STALE)) forget(&m->cam[k]);
+        if (m->cam[k].told && (ago > STALE || ago < -STALE)) { if (k == OURS) anew(m); else forget(&m->cam[k]); }
     }
     gather(&l, s, n, dc, R);
     for (int a = 0; a < 4; a++) m->ant[a] = R[a][a].r * 512;
@@ -513,10 +511,10 @@ void null4_weights(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, nul
         if (c >= 0) { turn = 1; if (log) log->turned++; }
         if (c == OURS && m->cam[NOW].told >= PROVEN) { m->cam[THEIRS] = m->cam[NOW]; forget(&m->cam[NOW]); }     /* that was the other one's all the time */
     }
-    /* Heard alone for some time, and nobody has said that it is another one: a burst had ours' name when ours came back */
+    /* Heard alone for some time, and nobody has said that it is another one, nor was there one lately: a burst had ours' name when ours came back */
     if (h[1] && !h[0] && !m->other) m->stays = more(m->stays, n);
     else if (h[0] || m->other) m->stays = m->stays > 2u * (unsigned)n ? m->stays - 2u * (unsigned)n : 0;
-    if (!turn && known && h[1] && !h[0] && m->stays > STAYS && m->silent[0] > MISSED) { turn = 1; m->stays = 0; if (log) log->turned++; }
+    if (!turn && known && h[1] && !h[0] && m->stays > STAYS && m->since_other > (uint32_t)STALE) { turn = 1; if (log) log->turned++; }
     if (m->trying && (m->silent[0] > MISSED || (m->trial = more(m->trial, n)) > DOUBT)) m->doubt = 1;       /* it is gone again, or nothing a decoder can use */
     if (m->doubt && h[1] && (h[0] || m->trying)) {      /* the other one is tried; or it was, and was not ours, and the first one is shown again */
         const null4_cam_t c = m->cam[THEIRS];
@@ -532,6 +530,7 @@ void null4_weights(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, nul
         const int long_ = known > 1 && like(p[0], was1) > like(p[0], was0);
         if (long_) { const uint32_t t = m->silent[0]; m->silent[0] = m->silent[1]; m->silent[1] = t; swapi(&m->again[0], &m->again[1]); }
         if (!h[1]) { if (known > 1) copy(p[1], long_ ? was0 : was1); else two = 0; }
+        m->other = 0; m->stays = 0;
     }
 
     if (!two && known && !h[0]) {
@@ -572,13 +571,14 @@ void null4_weights(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, nul
     /* The one in the other one's name is another one: it was there beside ours, for longer than a burst, or its lines say so. As long as it is not gone in between,
      * nor jumps */
     if (m->again[1] > 1 && known > 1 && near(p[1], was1) < 0.5f) m->other = 0;
-    const int ours_there = h[0] && (m->cam[OURS].told < PROVEN || m->cam[OURS].sight < LOST);
-    if (m->again[1] >= AGAIN_LONG && (ours_there || m->cam[THEIRS].sight < LOST)) m->other = 1;
-    if (two && m->silent[1] > GONE) { two = 0; m->doubt = m->trying = m->other = 0; }
+    const int ours_there = m->cam[OURS].told >= PROVEN ? h[0] && m->cam[OURS].sight < LOST : m->again[0] > (int)(STAYS / PIECE);
+    if (m->again[1] >= AGAIN_LONG && ((ours_there && m->cam[OURS].run < VOTES) || m->cam[THEIRS].sight < LOST)) m->other = 1;       /* and no echo of ours */
+    m->since_other = m->other ? 0 : more(m->since_other, n);
+    if (two && m->silent[1] > GONE) { two = 0; m->doubt = m->trying = m->tried = m->other = 0; }
     m->shown = h[1] && m->silent[0] > SHOW && m->again[0] < AGAIN;
     if (m->shown) copy(w[0], w[1]);
     else if (h[0] && alone && !h[1]) copy(w[0], p[0]);
-    else if (h[0] && (!h[1] || m->cam[OURS].run > m->cam[OURS].field / m->cam[OURS].line)) {
+    else if (h[0] && (!h[1] || (!turn && m->cam[OURS].told >= PROVEN && m->cam[OURS].run > m->cam[OURS].field / m->cam[OURS].line))) {
         /* What stands out beside ours is no transmitter, or has our lines: noise or an echo, which is better nulled; or what receivers unlike each other make of
          * ours, which is not. By strength when that is about as clear */
         if (look(&l, p[0], 0, u) > flat[0] - ALIKE) copy(w[0], p[0]);
@@ -607,6 +607,9 @@ void null4_gap(null4_t *m, uint32_t lost)
     const int k = lost > INT32_MAX ? INT32_MAX : (int)lost;
     for (int q = 0; q < 2; q++) m->silent[q] = more(m->silent[q], k);
     for (int c = 0; c < 3; c++) m->cam[c].sight = more(m->cam[c].sight, k);
+    m->since_other = more(m->since_other, k);
+    if (lost > MOMENT) { m->again[0] = m->again[1] = m->came = 0; m->stays = 0; }       /* who was there before says nothing any more */
+    if (lost > GONE) m->doubt = m->trying = m->other = 0;
 }
 
 void null4_iq(null4_t *m, const int8_t *s, int n, uint32_t pos, int dc, int16_t *yi, int16_t *yq, null4_log_t *log)

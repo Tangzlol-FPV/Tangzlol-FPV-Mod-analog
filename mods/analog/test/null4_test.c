@@ -217,6 +217,22 @@ int main(void)
         CHECK(bad <= 60, "bursts, seed %d: ours is lost in %d pieces of %d after its return", s, bad, end - on - 2 * FIELD);
     }
 
+    /* The same after more than ten seconds, by when its lines are forgotten, and with bursts from one or two places, 1 ms each, every 6 or 13 ms. Once a long one comes
+     * first; once the seconds are missing in the stream, and a burst is where ours was heard last */
+    for (int s = 0; s < 12; s++) {
+        null4_reset(&m); memset(&log, 0, sizeof log); air_init(&w, 80 + (uint64_t)s, 976.25, 71234.5);
+        const int gap = s % 3 == 1, each = s & 1 ? 100 : 50, off = 8 * FIELD, on = off + 200, end = on + 8 * FIELD; int bad = 0; dec_t dec = { 0, 0 }; uint32_t extra = 0;
+        for (int p = 0; p < end; p++) {
+            if (p == off + (gap ? 0 : 20)) { if (gap) null4_gap(&m, 11u * RATE); extra = 11u * RATE; w.t += 11.0 * RATE; }
+            if (p == on - 20) { w.a.at += 100300; w.pa = place(400 + (uint64_t)s); }
+            const int burst = p >= off && (gap ? (p - off) % each < 8 : p >= off + 40 && (p < off + 120 || p % each < 8));
+            if (p % each == 0) w.pb = place(700 + (uint64_t)(s < 6 ? p / each % 2 : 0) + 2 * (uint64_t)s);
+            air_next(&w, p >= off && p < on ? 0 : 1, burst ? 1 : 0, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)p * N + extra, DC, yi, yq, &log); if (p % FIELD == FIELD - 1) dec_field(&dec, &m, &w, yi, yq);
+            if (p >= on + 2 * FIELD) bad += !burst && share(yi, yq, w.ours) < 10;
+        }
+        CHECK(bad <= 60, "back after 11 s, seed %d: ours is lost in %d pieces of %d", s, bad, end - on - 2 * FIELD);
+    }
+
     /* At the start with both on the air, the stronger one is ours */
     for (int s = 0; s < 6; s++) {
         int good = 0; null4_reset(&m); air_init(&w, 40 + (uint64_t)s, 976.9, 71234.5);
@@ -255,6 +271,7 @@ int main(void)
 
     /* Missing samples count as silence */
     null4_reset(&m); m.silent[0] = 5; m.cam[0].sight = 7; null4_gap(&m, 1000); CHECK(m.silent[0] == 1005 && m.cam[0].sight == 1007 && m.cam[1].sight == UINT32_MAX, "a gap: %u %u", m.silent[0], m.cam[0].sight);
+    m.again[0] = m.again[1] = 500; m.stays = 9; m.came = m.other = m.trying = 1; null4_gap(&m, RATE); CHECK(!m.again[0] && !m.again[1] && !m.stays && !m.came && !m.other && !m.trying, "a long gap leaves something");
 
     /* A frame in pieces: the same as its pieces one by one, and the sum is mrc4.c's */
     static air_t v; static null4_t m1, m2; static int8_t frame[8 * 4 * N]; static int16_t fi[4 * N], fq[4 * N];

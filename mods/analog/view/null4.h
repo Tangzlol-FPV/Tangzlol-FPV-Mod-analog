@@ -15,7 +15,7 @@
  *   be taken for it.
  * - Who is who: by where each was, from one piece to the next, and by our camera's lines. A camera's lines come as evenly as
  *   its crystal swings: from the fields that were decoded, one can tell to some samples where its line syncs fall, for some
- *   three seconds without a field (measured: 1.7 samples after 2.5 s). What has a sync there is ours, whatever it was taken
+ *   three seconds without a field (measured: 1.7 samples rms after 2.5 s). What has a sync there is ours, whatever it was taken
  *   for, and a change-over that was wrong is taken back within some lines, or when ours comes back after having been gone.
  * - Gone for longer: who comes beside the other one is ours. When that does not hold (its lines do not go on from ours, as
  *   far as they are still known), the other one is tried for some fields. After ten seconds what is shown is ours.
@@ -53,6 +53,7 @@ typedef struct {
     int shown;                  /* 1: the other one's picture goes out */
     int other;                  /* the one in the other one's name is known to be another one */
     uint32_t stays;             /* samples for which it was heard alone while that was not so */
+    uint32_t since_other;       /* samples since it was */
     /* Cameras: [0] ours; [1] the one that is decoded now, when it is not that: ours switched on anew, or another one while ours is gone; [2] the other one's, when
      * it was decoded: it was shown, or was taken for ours */
     null4_cam_t cam[3];
