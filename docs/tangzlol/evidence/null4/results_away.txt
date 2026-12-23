@@ -1,15 +1,15 @@
-seeds 30001 to 30016             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
-ours gone for 5 ms, equal        |    2.5 dB   -3.0 dB   28.7 %   14.4 %          |   23.6 dB   21.3 dB    0.0 %  100.0 %; 100 %
-for 0.1 s                        |    2.4 dB   -3.1 dB   29.4 %   11.9 %          |   23.4 dB   21.2 dB    0.0 %  100.0 %; 100 %
-for 0.5 s                        |    0.3 dB   -5.3 dB   47.3 %    3.7 %          |   22.8 dB   20.6 dB    0.0 %   98.8 %;  98 %
-for 0.5 s, ours -10 dB, K3       |  -16.2 dB  -24.3 dB   99.6 %    0.0 %          |   20.9 dB   17.2 dB    0.0 %   99.8 %;  98 %
-for 1.5 s                        |   -0.3 dB   -5.5 dB   51.7 %    2.4 %          |   22.8 dB   20.7 dB    0.0 %  100.0 %; 100 %
-for 2.5 s                        |   -0.5 dB   -7.5 dB   54.1 %    0.6 %          |   20.7 dB   10.6 dB    0.9 %   99.9 %;  98 %
-for 2.5 s, K3 200 Hz             |   -0.5 dB  -10.7 dB   52.9 %    0.2 %          |   19.2 dB    9.7 dB    1.2 %   98.7 %;  92 %
-for 5 s, K3 200 Hz               |    1.5 dB   -8.4 dB   41.9 %    2.8 %          |   23.0 dB   18.8 dB    0.6 %  100.0 %; 100 %
-for 1.5 s, syncs together        |   -0.6 dB   -6.3 dB   54.9 %    0.8 %          |   22.8 dB   20.6 dB    0.1 %   99.6 %;  98 %
-0.5 s, its camera on anew, K3    |    0.3 dB   -8.7 dB   48.3 %    0.5 %          |   19.2 dB   15.1 dB    5.8 %   93.9 %;   4 %
-2.5 s, its camera on anew, K3    |   -0.5 dB  -10.7 dB   52.9 %    0.0 %          |   19.0 dB    9.3 dB    2.5 %   93.8 %;  87 %
-5 s, its camera on anew, K3      |    1.5 dB   -8.6 dB   42.0 %    2.9 %          |   23.0 dB   18.8 dB    0.6 %   98.8 %;  99 %
-2.5 s, on anew, bursts           |   -1.2 dB   -8.3 dB   53.7 %    0.0 %          |   18.4 dB    3.7 dB    5.0 %   82.4 %;   6 %
-5 s, on anew, bursts             |    0.8 dB   -6.2 dB   37.3 %    7.7 %          |   22.9 dB   19.0 dB    0.6 %   98.7 %;  98 %
+seeds 50001 to 50016             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+ours gone for 5 ms, equal        |    1.9 dB   -2.7 dB   29.2 %   14.9 %          |   23.0 dB   20.6 dB    0.0 %  100.0 %; 100 %
+for 0.1 s                        |    1.8 dB   -2.8 dB   30.0 %   12.8 %          |   22.9 dB   20.5 dB    0.0 %  100.0 %; 100 %
+for 0.5 s                        |    0.2 dB   -4.5 dB   47.7 %    2.5 %          |   22.2 dB   19.9 dB    0.0 %   98.7 %;  98 %
+for 0.5 s, ours -10 dB, K3       |  -15.2 dB  -22.9 dB   99.7 %    0.0 %          |   20.7 dB   16.8 dB    0.0 %  100.0 %; 100 %
+for 1.5 s                        |   -0.2 dB   -4.7 dB   52.7 %    1.4 %          |   22.2 dB   20.1 dB    0.0 %  100.0 %; 100 %
+for 2.5 s                        |   -0.5 dB   -6.4 dB   54.7 %    0.4 %          |   20.3 dB   10.8 dB    0.2 %   99.9 %;  98 %
+for 2.5 s, K3 200 Hz             |   -0.7 dB  -10.1 dB   54.1 %    0.1 %          |   19.1 dB    9.9 dB    0.4 %   98.5 %;  92 %
+for 5 s, K3 200 Hz               |    1.2 dB   -7.7 dB   42.4 %    2.7 %          |   22.7 dB   18.7 dB    0.1 %  100.0 %; 100 %
+for 1.5 s, syncs together        |   -0.6 dB   -5.5 dB   56.5 %    0.4 %          |   22.2 dB   20.0 dB    0.4 %   99.5 %;  98 %
+0.5 s, its camera on anew, K3    |    0.2 dB   -8.2 dB   48.6 %    0.4 %          |   15.5 dB   11.1 dB   12.0 %   87.3 %;   0 %
+2.5 s, its camera on anew, K3    |   -0.7 dB  -10.1 dB   54.2 %    0.0 %          |   16.0 dB    6.9 dB    6.0 %   90.9 %;   9 %
+5 s, its camera on anew, K3      |    1.2 dB   -7.7 dB   42.8 %    1.7 %          |   19.4 dB   15.0 dB    6.0 %   94.1 %;   6 %
+2.5 s, on anew, bursts           |   -1.0 dB   -7.1 dB   53.5 %    0.1 %          |   19.1 dB    7.4 dB    0.4 %   87.7 %;  74 %
+5 s, on anew, bursts             |    0.7 dB   -5.3 dB   36.9 %    9.0 %          |   22.4 dB   18.3 dB    0.1 %  100.0 %; 100 %

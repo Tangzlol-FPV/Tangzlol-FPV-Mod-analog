@@ -1,7 +1,7 @@
-seeds 30001 to 30016             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
-line syncs 14 samples apart, equal |    0.9 dB   -5.5 dB   43.0 %   12.7 %          |   23.5 dB   21.3 dB    0.0 %  100.0 %; 100 %
-the same, K3 200 Hz              |    1.0 dB   -8.5 dB   44.6 %    4.4 %          |   23.1 dB   19.4 dB    0.1 %   99.6 %;  98 %
-the same, ours -10 dB            |  -16.7 dB  -23.1 dB   99.8 %    0.0 %          |   22.6 dB   20.1 dB    0.0 %  100.0 %; 100 %
-exactly together, K3 200 Hz      |    1.0 dB   -8.5 dB   44.8 %    6.5 %          |   23.1 dB   19.3 dB    0.4 %   99.4 %;  96 %
-the same, ours -10 dB            |  -16.0 dB  -24.3 dB   99.4 %    0.0 %          |   21.7 dB   17.7 dB    0.1 %   99.8 %;  98 %
-half a line apart                |    0.8 dB   -5.5 dB   43.0 %   10.5 %          |   23.5 dB   21.2 dB    0.0 %  100.0 %; 100 %
+seeds 50001 to 50016             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+line syncs 14 samples apart, equal |    0.8 dB   -4.8 dB   42.7 %   13.0 %          |   23.0 dB   20.6 dB    0.0 %  100.0 %; 100 %
+the same, K3 200 Hz              |    0.8 dB   -7.9 dB   45.0 %    4.8 %          |   22.9 dB   19.0 dB    0.1 %   99.9 %;  98 %
+the same, ours -10 dB            |  -14.6 dB  -19.8 dB   99.8 %    0.0 %          |   22.0 dB   19.6 dB    0.0 %   99.9 %;  98 %
+exactly together, K3 200 Hz      |    0.8 dB   -7.9 dB   45.0 %    7.0 %          |   22.9 dB   19.0 dB    0.5 %   99.4 %;  98 %
+the same, ours -10 dB            |  -14.9 dB  -22.9 dB   99.4 %    0.0 %          |   21.4 dB   17.5 dB    0.2 %   99.8 %;  98 %
+half a line apart                |    0.8 dB   -4.8 dB   42.6 %   11.2 %          |   22.9 dB   20.6 dB    0.0 %  100.0 %; 100 %
