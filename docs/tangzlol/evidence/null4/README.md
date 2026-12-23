@@ -6,18 +6,19 @@
 - `CRITERIA.md`: what "acceptable" had to mean, written before the runs it judges. It does not name absences (ours gone for a while and back); they were
   added on the way, see 7 below.
 - `nullsim.c`: the simulation; its head says how to build and run it. `cases.py`: the kinds of flight, seeds, tables.
-- `results_*.txt`: seeds from 10001 on, looked at for the first time for these tables, with the code as it is here.
-  Development used seeds 1 to 9400, and mostly the stretches at 5.0 s and 31.7 s; `results_places` has others.
+- `results_*.txt`: seeds from 30001 on, not used in development (the version before this one was run with them too), with the code of commit 322937d9.
+  Development used seeds 1 to 9712, 10001 to 10016 and 20001 to 20012, and mostly the stretches at 5.0 s and 31.7 s; `results_places` has others.
 - `results_alone.txt`: the same with nobody else on the air: echoes much stronger than in `results_wild`, receivers unlike each other, clipping, bursts while ours is gone.
+- `results_battery.txt`: the drone gone for twelve seconds and switched on anew, while another one stays on.
 - `lines.c`, `drift.py`, `results_drift.txt`: how evenly the recording's camera sends its lines, and what a line's start looks like.
 
 ## Against the criteria
 | | Result |
 |---|---|
-| A. Nobody else: fields not fewer (0.2 points allowed), median at most 1 dB less, the worst tenth of weak signals at most 0.3 dB worse | met: 100 and 100 % against 100 and 100; median +0.1 dB; at 3, 0 and -3 dB an antenna 100, 98.3 and 95.4 % of the fields against 99.8, 98.2 and 73, the worst tenth +0.3, +0.7 and +1.4 dB |
-| B. One other, +10 to -10 dB, K3 to 200 Hz, K10 to 500 Hz: 99 % of the fields | met: 99.8 to 100 % |
-| C. No lasting take-over in 98 % of the runs | met: none; the worst run of B has 96 % |
-| D. Coming and going, gain steps, bursts, a third one, echoes: not worse than by strength | met. With a third one it is far from solved: 74.9 % (8.3 % by strength) |
+| A. Nobody else: fields not fewer (0.2 points allowed), median at most 1 dB less, the worst tenth of weak signals at most 0.3 dB worse | met: 100 and 100 % against 100 and 100; median +0.0 dB; at 3, 0 and -3 dB an antenna 100, 98.1 and 94.8 % of the fields against 100, 98 and 77.5, the worst tenth +0.2, +0.6 and +1.3 dB |
+| B. One other, +10 to -10 dB, K3 to 200 Hz, K10 to 500 Hz: 99 % of the fields | met: 99.9 to 100 % |
+| C. No lasting take-over in 98 % of the runs | met: none; the worst run of B has 98 % |
+| D. Coming and going, gain steps, bursts, a third one, echoes: not worse than by strength | met. With a third one it is far from solved: 71.8 % (7.9 % by strength) |
 | E. Under 5 % of the four cores | **estimated** from the arm64 machine code (loops counted, not measured): about 2 % alone, 3 to 4 % with another one at 1.8 GHz, which is a guess at the clock |
 
 ## What the simulation showed on the way
@@ -42,6 +43,10 @@
 11. The first review (Antigravity, phase 22) found the worst one: a pilot alone, with bursts like Wi-Fi in the air, whose drone was gone for four seconds. A burst had ours' name when it came
     back, and ours was nulled for a second and more. Now ours counts as there only while its lines are seen, what comes without it has to stay longer than a burst, and who
     stays for 20 ms and is not known to be another one is ours (`results_alone`).
+12. Rounds 2 to 4 (`../antigravity_phase22/`) went on with the same: states in which a pilot who is alone has the other one's name, and bursts cut the picture as long as they go on. **Two are
+    left in 0.4.0-b1** (round 4, R4-1 and R4-2): another transmitter goes off within an eighth of a second of ours coming on, or a burst comes when ours was switched on anew two and a half
+    seconds before, and in both cases bursts of 8 ms and more then come several times a second. Those are longer than Wi-Fi sends at one go, but near a busy access point nobody has tried it.
+    The setting off and on brings the picture back.
 
 ## Where the simulation is kinder than the goggles
 - Receivers alike in everything but, in some cases, a delay; no uneven passband, no difference between I and Q, no overload near a strong transmitter. The gain comes down at once.

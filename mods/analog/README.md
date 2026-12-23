@@ -474,6 +474,7 @@ The decoder tells its lines only with `sync_flywheel` on (the default): with it 
 | ours gone for longer | the other one's from one second on. Who comes beside it is ours |
 | our drone switched on anew while the other one is on | ours, found again by the lines the other one has. It can go wrong: then the setting off and on |
 | ours should be the other one | switch the setting off and on with ours near by, or choose the channel again |
+| nobody else there, our drone switched on anew, and bursts longer than Wi-Fi sends at one go | ours; in two rare cases (simulated) it stays away while they go on: the setting off and on |
 
 **The simulation** has two stretches of a real NTSC signal (60 s from the goggles on 2026-12-15, with the Wi-Fi of the room in it) as
 the two transmitters, four antennas with places of their own, movement, noise and 8 bits, and then the mod's own null4.c, mrc4.c, iqlp.c and decoder. Fields
@@ -481,29 +482,30 @@ that are ours, over 16 runs of 0.9 s or more each with random places (criteria, 
 
 | ours against the other one | by strength | nulled (worst run) | dB of ours over all else (median), before and after |
 |---|---|---|---|
-| nobody else there | 100 % | 100 % (100) | 24.8, 24.9 |
-| 10 dB stronger, 10 m/s, some reflections | 99.9 % | 100 % (100) | 17.0, 22.9 |
-| as strong, standing still | 40.9 % | 100 % (100) | 2.4, 23.9 |
-| as strong, 10 m/s among many reflections | 2.1 % | 100 % (100) | 1.9, 22.8 |
-| as strong, 26 m/s among many reflections | 1.4 % | 96.9 % (91) | 1.8, 19.6 |
-| 10 dB weaker, 10 m/s among many reflections | 0 % | 99.9 % (98) | -15.0, 21.5 |
-| 20 dB weaker, some reflections | 0 % | 100 % (100) | -24.0, 17.8 |
-| as strong, both weak: 6 dB an antenna | 12.7 % | 99.1 % (91) | 1.6, 10.5 |
-| as strong, and a third one 6 dB weaker | 8.3 % | 74.9 % (57) | 1.2, 20.8 |
-| 6 dB stronger, both on at the start | 83.6 % | 87.4 % (79) | 11.6, 22.5 |
-| ours gone for 0.5 s, after that | 3.9 % | 98.6 % (98) | 0.4, 22.3 |
-| gone for 5 s, among many reflections, after that | 3 % | 100 % (100) | 1.3, 22.7 |
-| gone for 0.5 s and switched on anew, the same | 0.2 % | 99.9 % (98) | 0.2, 22.1 |
-| gone for 2.5 s and switched on anew, the same | 0 % | 93 % (83) | -0.8, 19.0 |
-| gone for 5 s and switched on anew, the same | 1.6 % | 100 % (100) | 1.4, 22.7 |
-| nobody, weak: -3 dB an antenna | 73 % | 95.4 % (92) | 2.4, 3.1 |
-| nobody, but bursts 10 dB stronger, a fifth of the time | 1.4 % | 99.9 % (98) | 23.1, 24.2 |
-| nobody, bursts as strong, ours gone for 3.8 s and switched on anew | 82.2 % | 98.7 % (97) | 23.7, 24.1 |
+| nobody else there | 100 % | 100 % (100) | 25.3, 25.3 |
+| 10 dB stronger, 10 m/s, some reflections | 100 % | 100 % (100) | 17.6, 23.5 |
+| as strong, standing still | 34.9 % | 100 % (100) | 2.2, 24.1 |
+| as strong, 10 m/s among many reflections | 2.2 % | 100 % (100) | 2.1, 23.1 |
+| as strong, 26 m/s among many reflections | 0.7 % | 98.3 % (91) | 2.0, 20.5 |
+| 10 dB weaker, 10 m/s among many reflections | 0 % | 99.9 % (98) | -15.3, 21.8 |
+| 20 dB weaker, some reflections | 0 % | 100 % (100) | -24.4, 18.2 |
+| as strong, both weak: 6 dB an antenna | 9.6 % | 99.4 % (91) | 1.5, 10.7 |
+| as strong, and a third one 6 dB weaker | 7.9 % | 71.8 % (62) | 1.4, 21.2 |
+| 6 dB stronger, both on at the start | 83.2 % | 86.8 % (77) | 12.0, 23.1 |
+| ours gone for 0.5 s, after that | 3.7 % | 98.8 % (98) | 0.3, 22.8 |
+| gone for 5 s, among many reflections, after that | 2.8 % | 100 % (100) | 1.5, 23.0 |
+| gone for 0.5 s and switched on anew, the same | 0.5 % | 93.9 % (4) | 0.3, 19.2 |
+| gone for 2.5 s and switched on anew, the same | 0 % | 93.8 % (87) | -0.5, 19.0 |
+| gone for 5 s and switched on anew, the same | 2.9 % | 98.8 % (99) | 1.5, 23.0 |
+| gone for 12 s and switched on anew, with bursts | 0 % | 100 % (100) | -2.2, 22.2 |
+| nobody, weak: -3 dB an antenna | 77.5 % | 94.8 % (89) | 2.4, 3.1 |
+| nobody, but bursts 10 dB stronger, a fifth of the time | 0.9 % | 100 % (100) | 23.6, 24.6 |
+| nobody, bursts as strong, ours gone for 3.8 s and switched on anew | 86 % | 98.9 % (99) | 24.2, 24.6 |
 
 **With nobody else there** an echo is another place too, and what nulls a transmitter nulls it. In the simulation an echo as strong as the direct path, 0.1 or 0.3 us
-late, left the sum by strength 9 and 6 dB of the 25 there are without one, and the nulled one 21. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
+late, left the sum by strength 9 and 6 dB of the 25 there are without one, and the nulled one 21 and 22. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
 weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost at most 0.2 % of the fields. Receivers 40 ns unlike each other
-cost 3 dB in the worst tenth of the time.
+cost 2 dB in the worst tenth of the time.
 
 The best that any four weights could do is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
 (their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. Two transmitters in one direction with no

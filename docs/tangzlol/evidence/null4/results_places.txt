@@ -1,11 +1,11 @@
-seeds 10001 to 10004             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
-from 1 s and 20 s, equal, K3     |   -0.7 dB   -9.8 dB   53.5 %    1.1 %          |   22.3 dB   18.4 dB    0.0 %  100.0 %; 100 %
-from 9 s and 52 s, equal, K3     |   -0.6 dB   -9.4 dB   52.8 %    0.5 %          |   22.3 dB   18.3 dB    0.0 %  100.0 %; 100 %
-from 14 s and 36 s, equal, K3    |   -0.4 dB   -9.2 dB   51.7 %    0.8 %          |   22.4 dB   18.0 dB    0.0 %   99.7 %;  99 %
-from 20 s and 3 s, equal, K3     |   -0.3 dB   -9.6 dB   51.5 %    2.8 %          |   22.4 dB   18.7 dB    0.0 %   99.8 %;  99 %
-from 26 s and 47 s, equal, K3    |    0.1 dB   -8.0 dB   49.0 %    0.5 %          |   22.6 dB   18.9 dB    0.1 %  100.0 %; 100 %
-from 33 s and 10 s, equal, K3    |   -0.1 dB   -9.2 dB   49.9 %    2.5 %          |   22.4 dB   18.9 dB    0.0 %  100.0 %; 100 %
-from 39 s and 23 s, equal, K3    |   -0.3 dB   -8.8 dB   51.5 %    0.6 %          |   22.4 dB   18.3 dB    0.1 %   99.2 %;  98 %
-from 45 s and 16 s, equal, K3    |   -0.0 dB   -9.6 dB   50.0 %    3.0 %          |   22.2 dB   18.4 dB    0.0 %  100.0 %; 100 %
-from 50 s and 28 s, equal, K3    |   -0.7 dB   -8.9 dB   53.9 %    0.2 %          |   21.9 dB   16.5 dB    0.1 %   99.5 %;  98 %
-from 55 s and 41 s, equal, K3    |   -0.5 dB   -8.9 dB   52.7 %    0.3 %          |   22.2 dB   17.4 dB    0.1 %   99.2 %;  98 %
+seeds 30001 to 30004             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+from 1 s and 20 s, equal, K3     |   -0.8 dB   -9.8 dB   54.6 %    0.8 %          |   22.7 dB   19.0 dB    0.0 %  100.0 %; 100 %
+from 9 s and 52 s, equal, K3     |   -0.8 dB   -9.8 dB   54.5 %    0.3 %          |   22.7 dB   18.9 dB    0.0 %  100.0 %; 100 %
+from 14 s and 36 s, equal, K3    |   -0.7 dB   -9.4 dB   53.4 %    0.6 %          |   22.8 dB   18.7 dB    0.0 %   99.8 %;  99 %
+from 20 s and 3 s, equal, K3     |   -0.5 dB   -9.7 dB   52.1 %    2.5 %          |   22.8 dB   19.3 dB    0.0 %  100.0 %; 100 %
+from 26 s and 47 s, equal, K3    |   -0.2 dB   -8.4 dB   50.5 %    0.0 %          |   23.0 dB   19.6 dB    0.0 %  100.0 %; 100 %
+from 33 s and 10 s, equal, K3    |   -0.3 dB   -9.4 dB   51.1 %    1.6 %          |   22.9 dB   19.6 dB    0.0 %  100.0 %; 100 %
+from 39 s and 23 s, equal, K3    |   -0.5 dB   -9.1 dB   52.8 %    0.2 %          |   22.8 dB   19.0 dB    0.1 %   99.7 %;  99 %
+from 45 s and 16 s, equal, K3    |   -0.2 dB   -9.8 dB   51.2 %    0.8 %          |   22.7 dB   18.9 dB    0.0 %  100.0 %; 100 %
+from 50 s and 28 s, equal, K3    |   -1.0 dB   -9.2 dB   55.7 %    0.2 %          |   22.4 dB   17.0 dB    0.0 %   99.8 %;  99 %
+from 55 s and 41 s, equal, K3    |   -0.7 dB   -9.1 dB   53.8 %    0.0 %          |   22.6 dB   18.0 dB    0.0 %   99.4 %;  99 %
