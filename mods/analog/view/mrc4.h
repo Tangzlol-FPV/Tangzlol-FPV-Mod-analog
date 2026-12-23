@@ -18,4 +18,6 @@ void mrc4_reset(mrc4_t *m);
 void mrc4_phase(mrc4_t *m, const int8_t *s, int n, const uint8_t *lut, uint8_t *ph);
 /* the same combined samples as I and Q (for iqlp.h), before their phase is taken */
 void mrc4_iq(mrc4_t *m, const int8_t *s, int n, int16_t *yi, int16_t *yq);
+/* the same sum with weights from elsewhere (null4.c), the sum of |W| at most 254, and the samples' bias -dc/4 undone */
+void mrc4_sum(const int8_t *s, int n, const int8_t W[8], int dc, int16_t *yi, int16_t *yq);
 #endif

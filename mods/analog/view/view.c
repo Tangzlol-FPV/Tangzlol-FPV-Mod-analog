@@ -34,6 +34,7 @@
 #include "offset.h"
 #include "pair.h"
 #include "mrc4.h"
+#include "null4.h"
 #include "iqlp.h"
 #include "gain.h"
 #include "gfsk.h"
@@ -564,6 +565,28 @@ static uint64_t block_wait(block_t *b, unsigned upto) {
  * of two records (both round down; measured on recordings 2026-12-10) */
 static int g_mrc4_dc;
 static int g_lowpass;                   /* settings' channel_filter, atomic: read by the cleaner */
+/* Tangzlol-FPV Mod: four antennas against another transmitter on the channel (null4.h) */
+static int g_null;                      /* settings' block_others with all four combined, atomic: read by the cleaner and the decoder */
+typedef struct { uint32_t n, run, line0; float line, field, sync; } our_lines_t;
+static our_lines_t g_our_lines;                /* our picture's lines, from the decoder, the n-th time; under C.mu */
+static null4_log_t g_nulled;            /* for radio.log; under C.mu */
+
+/* A frame's four antennas into I and Q, everyone but our transmitter nulled. `lost`: samples missing before it */
+static void null_others(null4_t *m, const uint8_t *src, const block_t *b, int dc, int16_t *yi, int16_t *yq) {
+    static uint32_t run, told;
+    if (b->run != run) { null4_reset(m); run = b->run; }
+    pthread_mutex_lock(&C.mu);
+    const our_lines_t ln = g_our_lines;
+    pthread_mutex_unlock(&C.mu);
+    if (ln.n != told) { told = ln.n; if (ln.run == run) null4_lines(m, ln.line0, ln.line, ln.field, ln.sync); }
+    if (b->lost) for (int q = 0; q < 2; q++) m->silent[q] = m->silent[q] + b->lost < m->silent[q] ? UINT32_MAX : m->silent[q] + b->lost;
+    null4_log_t log = { 0 };
+    null4_iq(m, (const int8_t *)src, b->n, b->pos, dc, yi, yq, &log);
+    pthread_mutex_lock(&C.mu);
+    g_nulled.pieces += log.pieces; g_nulled.with += log.with; g_nulled.silent += log.silent; g_nulled.shown += log.shown;
+    g_nulled.turned += log.turned; g_nulled.level += log.level;
+    pthread_mutex_unlock(&C.mu);
+}
 
 static int g_gain, g_auto = 1;
 static uint32_t g_flags;                /* the stream's, IQP_F_* */
@@ -628,7 +651,15 @@ static void clean(const radio_frame_t *r) {
         m.dc = __atomic_load_n(&g_mrc4_dc, __ATOMIC_RELAXED);
         const int lp_want = __atomic_load_n(&g_lowpass, __ATOMIC_RELAXED);
         if (lp_want != lp_on || b->lost) { iqlp_reset(&lp); lp_on = lp_want; }   /* no history across a gap */
-        if (lp_on && b->n <= IQLP_MAX) {
+        static null4_t nl; static int null_on;
+        const int null_want = __atomic_load_n(&g_null, __ATOMIC_RELAXED) && b->n <= IQLP_MAX;
+        if (null_want != null_on) { null4_reset(&nl); null_on = null_want; }     /* switched on anew: the stronger one is ours */
+        if (null_on) {
+            null_others(&nl, src, b, m.dc, iqlp_i(&lp), iqlp_q(&lp));
+            if (lp_on) iqlp_phase(&lp, b->n, lut, g_raw);
+            else iqlp_bare(&lp, b->n, lut, g_raw);
+            memcpy(m.p, nl.ant, sizeof m.p);
+        } else if (lp_on && b->n <= IQLP_MAX) {
             mrc4_iq(&m, (const int8_t *)src, b->n, iqlp_i(&lp), iqlp_q(&lp));
             iqlp_phase(&lp, b->n, lut, g_raw);
         } else mrc4_phase(&m, (const int8_t *)src, b->n, lut, g_raw);
@@ -678,6 +709,16 @@ static void clean(const radio_frame_t *r) {
 #define TZ_NO_HEADBAND 0
 #endif
 static void fields_tell(const block_t *b, uint32_t end) {
+    if (__atomic_load_n(&g_null, __ATOMIC_RELAXED)) {       /* Tangzlol-FPV Mod: which lines are ours, for null4.h */
+        int32_t since = 0; float field = 0;
+        if (fm_cvbs_field(&D, &since, &field)) {
+            pthread_mutex_lock(&C.mu);
+            /* null4.c's places are for phases that went through the filter */
+            const uint32_t early = __atomic_load_n(&g_lowpass, __ATOMIC_RELAXED) ? 0 : IQLP_LATE;
+            g_our_lines = (our_lines_t){ g_our_lines.n + 1, b->run, end - (uint32_t)since + early, D.p_est, field, D.lv_n ? D.lv_sync : D.sync_h_ema };
+            pthread_mutex_unlock(&C.mu);
+        }
+    }
     if (g_file) return;
     static int unknown;                 /* fields in a row */
     int32_t ago = 0;
@@ -796,6 +837,7 @@ static int replay(FILE *fp, radio_frame_t *r) {
         fread(r->u.bytes + sizeof r->u.h, 1, body, fp) != body) return -1;
     static uint64_t start, samples;
     if (!start) start = now_us();
+    r->pos = (uint32_t)(samples + r->u.h.lost);
     samples += r->u.h.n + r->u.h.lost;
     const uint64_t due = start + samples * 1000000u / RADIO_RATE;
     for (uint64_t t; (t = now_us()) < due;) usleep((useconds_t)(due - t));
@@ -998,6 +1040,8 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     for (int a = 0; a < 4; a++) { ap[a] = g_antp[a]; at += ap[a]; g_antp[a] = 0; }
     const looks_t lk = g_looks;
     memset(&g_looks, 0, sizeof g_looks);
+    const null4_log_t nd = g_nulled;
+    memset(&g_nulled, 0, sizeof g_nulled);
     pthread_mutex_unlock(&C.mu);
     char share[160] = "";
     /* Tangzlol-FPV Mod: the viewer's own latency figures (report() prints them only when it runs by hand, without the
@@ -1025,6 +1069,12 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
         snprintf(lat, sizeof lat, " | field %.1f ms%s", (double)(lat_sum - lat0) / 1e3 / (shown - shown0), off ? ", whole fields" : "");
     shown0 = shown; lat0 = lat_sum;
     if (at > 0) snprintf(share, sizeof share, " | antennas %.0f/%.0f/%.0f/%.0f %%", ap[0] * 100 / at, ap[1] * 100 / at, ap[2] * 100 / at, ap[3] * 100 / at);
+    /* Tangzlol-FPV Mod: another transmitter on the channel (null4.h): how much of the time, how strong against ours, and what became of ours */
+    if (nd.pieces) {
+        const size_t k = strlen(share);
+        snprintf(share + k, sizeof share - k, " | other one %.0f %% (%+.1f dB), ours silent %.1f %%, turned %u, other shown %.1f %%", nd.with * 100.0 / nd.pieces,
+                 nd.with ? nd.level / nd.with : 0, nd.silent * 100.0 / nd.pieces, nd.turned, nd.shown * 100.0 / nd.pieces);
+    }
     const unsigned looks = lk.looks[0] + lk.looks[1];
     if (looks) {
         const size_t k = strlen(share);
@@ -1182,6 +1232,10 @@ static void rec_end(int wait) {
     fclose(f);
 }
 
+/* Tangzlol-FPV Mod: nulling other transmitters needs the four antennas' own samples on the goggles, so the radio's second core does not combine them then */
+static int null_set(const analog_settings_t *s) { return s->combine == 2 && s->block_others; }
+static int cp_set(const analog_settings_t *s) { return s->combine == 2 && s->cp_offload && !s->block_others; }
+
 int main(int argc, char **argv) {
     int mhz = 0, secs = 0, antennas = RADIO_ALL;
     uint32_t flags = RADIO_FLAGS;
@@ -1242,6 +1296,7 @@ int main(int argc, char **argv) {
     fm_cvbs_init(&D, RADIO_RATE, 1);
     settings_apply(&set, &D.despike, &D.steady_black, &g_calm, &g_lowpass, &D.flywheel, &g_hold_lost);
     D.no_weak = !set.weak_picture;
+    g_null = null_set(&set);
     if (screen_open(g_width, g_height, still_wanted) < 0) goto out;
     show_black();
     int h, v;
@@ -1259,7 +1314,7 @@ int main(int argc, char **argv) {
     if (!fixed_flags) {
         flags = (set.wide ? RADIO_FLAGS_20 : RADIO_FLAGS)
               | (set.combine == 2 ? IQP_F_FOUR : set.combine ? IQP_F_COMBINE : 0u)
-              | (set.combine == 2 && set.cp_offload ? IQP_F_CP_OFFLOAD : 0u)
+              | (cp_set(&set) ? IQP_F_CP_OFFLOAD : 0u)
               | (fast ? IQP_F_FAST_GAIN : 0u);
     }
     __atomic_store_n(&g_mrc4_dc, (flags & IQP_F_BW(15)) == IQP_F_BW(5) ? 3 : 2, __ATOMIC_RELAXED);
@@ -1268,7 +1323,7 @@ int main(int argc, char **argv) {
     if (!file && g_status) flight_log("picture starts: %s, %d MHz, %s MHz wide, gain %d, %s", g_name, mhz, (flags & IQP_F_BW(15)) == IQP_F_BW(5) ? "20" : "10", g_gain, shape_name(set.shape));
     if (!file && g_status && (flags & (IQP_F_COMBINE | IQP_F_FOUR)))
         flight_log("antennas: %s combined%s", (flags & IQP_F_FOUR) ? "all four" : "the best two",
-                   (flags & IQP_F_CP_OFFLOAD) ? " (CP offload)" : "");
+                   (flags & IQP_F_CP_OFFLOAD) ? " (CP offload)" : g_null && (flags & IQP_F_FOUR) ? " on the goggles, other transmitters nulled" : "");
     /* before the stream starts: opening a file can take a while, and the radio's ring is short */
     if (!file && rec_out) rec_begin(rec_out, secs > 0 && secs <= REC_SECS_MAX ? (unsigned)secs : REC_SECS_MAX);
     else if (!file) rec_asked(mhz);
@@ -1326,7 +1381,7 @@ int main(int argc, char **argv) {
         if (g_status && t - last >= (g_fields < 60 ? 250000 : 1000000)) {
             status(mhz); clock_keep(); last = t;
             /* the filters change at once; another bandwidth, antennas, shape or offload start again, which the service does */
-            const int wide = set.wide, combine = set.combine, shape = set.shape, cp_off = set.cp_offload;
+            const int wide = set.wide, combine = set.combine, shape = set.shape, cp_off = cp_set(&set), null = null_set(&set);
             if (__atomic_load_n(&g_set_read, __ATOMIC_ACQUIRE)) {
                 set = g_set_next;
                 __atomic_store_n(&g_set_read, 0, __ATOMIC_RELEASE);
@@ -1337,7 +1392,8 @@ int main(int argc, char **argv) {
             if (!file && !fixed_flags && set.wide != wide) { flight_log("bandwidth set to %s MHz: the picture starts again", set.wide ? "20" : "10"); rc = VIEW_RESTART; break; }
             if (!file && set.shape != shape) { flight_log("picture shape set to %s: the picture starts again", shape_name(set.shape)); rc = VIEW_RESTART; break; }
             if (!file && !fixed_flags && set.combine != combine) { flight_log("antennas: %s, the picture starts again", set.combine == 2 ? "all four combined" : set.combine ? "two combined" : "the best one"); rc = VIEW_RESTART; break; }
-            if (!file && !fixed_flags && set.combine == 2 && set.cp_offload != cp_off) { flight_log("CP offload %s: the picture starts again", set.cp_offload ? "on" : "off"); rc = VIEW_RESTART; break; }
+            if (!file && !fixed_flags && cp_set(&set) != cp_off) { flight_log("CP offload %s%s: the picture starts again", cp_off ? "off" : "on", null_set(&set) != null ? null ? ", other transmitters not nulled any more" : ", to null other transmitters" : ""); rc = VIEW_RESTART; break; }
+            if (null_set(&set) != null) { __atomic_store_n(&g_null, !null, __ATOMIC_RELAXED); flight_log("other transmitters are %s", null ? "not nulled any more" : "nulled"); }
         }
         if (g_status) flight_report(mhz, t, start);
         rec_end(0);

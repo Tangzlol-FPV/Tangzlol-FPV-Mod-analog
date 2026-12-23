@@ -35,6 +35,7 @@ static const lang_pair LANG_TH[] = {
     { "Band and channel", "ย่านและช่อง" },
     { "Bandwidth", "แบนด์วิดท์" },
     { "Best one", "ต้นที่ดีที่สุด" },
+    { "Block other drones", "ตัดสัญญาณเครื่องอื่น" },
     { "Bottom", "ล่าง" },
     { "Busy", "มีสัญญาณ" },
     { "CAMERA", "กล้อง" },

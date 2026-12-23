@@ -79,6 +79,15 @@ static void combine(const int8_t *s, int n, const int8_t W[8], const int16_t b[2
 }
 #endif
 
+/* the bias undone where it is free: y starts at sum of W (dc/4 + j dc/4); |y| stays within 16 bits */
+static void bias(const int8_t W[8], int dc, int16_t b[2])
+{
+    int32_t sr = 0, si = 0;
+    for (int a = 0; a < 4; a++) { sr += W[2 * a] - W[2 * a + 1]; si += W[2 * a] + W[2 * a + 1]; }
+    b[0] = (int16_t)((sr * dc + (sr >= 0 ? 2 : -2)) / 4);
+    b[1] = (int16_t)((si * dc + (si >= 0 ? 2 : -2)) / 4);
+}
+
 /* The weights of a frame, and the bias undone where it is free (y starts at it) */
 static void weights(mrc4_t *m, const int8_t *s, int n, int8_t W[8], int16_t b[2])
 {
@@ -121,11 +130,7 @@ static void weights(mrc4_t *m, const int8_t *s, int n, int8_t W[8], int16_t b[2]
         if (sum <= 254) break;
         W[big] = (int8_t)(W[big] > 0 ? W[big] - 1 : W[big] + 1);
     }
-    /* the bias undone where it is free: y starts at sum of W (dc/4 + j dc/4); |y| stays within 16 bits */
-    int32_t sr = 0, si = 0;
-    for (int a = 0; a < 4; a++) { sr += W[2 * a] - W[2 * a + 1]; si += W[2 * a] + W[2 * a + 1]; }
-    b[0] = (int16_t)((sr * m->dc + (sr >= 0 ? 2 : -2)) / 4);
-    b[1] = (int16_t)((si * m->dc + (si >= 0 ? 2 : -2)) / 4);
+    bias(W, m->dc, b);
 }
 
 void mrc4_phase(mrc4_t *m, const int8_t *s, int n, const uint8_t *lut, uint8_t *ph)
@@ -136,11 +141,8 @@ void mrc4_phase(mrc4_t *m, const int8_t *s, int n, const uint8_t *lut, uint8_t *
     combine(s, n, W, b, lut, ph);
 }
 
-void mrc4_iq(mrc4_t *m, const int8_t *s, int n, int16_t *yi, int16_t *yq)
+static void sum_iq(const int8_t *s, int n, const int8_t W[8], const int16_t b[2], int16_t *yi, int16_t *yq)
 {
-    if (n <= 0) return;
-    int8_t W[8]; int16_t b[2];
-    weights(m, s, n, W, b);
     int k = 0;
 #if defined(__aarch64__)
     int8x8_t wr[4], wi[4];
@@ -162,4 +164,20 @@ void mrc4_iq(mrc4_t *m, const int8_t *s, int n, int16_t *yi, int16_t *yq)
         for (int a = 0; a < 4; a++) { i += W[2 * a] * x[2 * a] - W[2 * a + 1] * x[2 * a + 1]; q += W[2 * a] * x[2 * a + 1] + W[2 * a + 1] * x[2 * a]; }
         yi[k] = (int16_t)i; yq[k] = (int16_t)q;
     }
+}
+
+void mrc4_iq(mrc4_t *m, const int8_t *s, int n, int16_t *yi, int16_t *yq)
+{
+    if (n <= 0) return;
+    int8_t W[8]; int16_t b[2];
+    weights(m, s, n, W, b);
+    sum_iq(s, n, W, b, yi, yq);
+}
+
+void mrc4_sum(const int8_t *s, int n, const int8_t W[8], int dc, int16_t *yi, int16_t *yq)
+{
+    if (n <= 0) return;
+    int16_t b[2];
+    bias(W, dc, b);
+    sum_iq(s, n, W, b, yi, yq);
 }

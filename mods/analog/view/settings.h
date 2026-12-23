@@ -20,6 +20,7 @@ typedef struct {
     int flywheel;       /* line and field flywheel (fm_cvbs_demod's flywheel) */
     int hold_lost;      /* lines with nothing of the picture left show the frame before's (field_calm) */
     int cp_offload;     /* four antennas: run MRC on Sparrow2 CP core (IQP_F_CP_OFFLOAD) */
+    int block_others;   /* Tangzlol-FPV Mod: four antennas: null another transmitter on the channel (null4.h), on the goggles instead of the CP core */
     /* the reception HUD (hud.c), g3_analog_hud.h's G3H_* values */
     int hud_side, hud_vpos, hud_size;
     int signal_alarm;   /* Tangzlol-FPV Mod: beeps for a weak picture (alarm.h): 0 off, 1 soft, 2 loud */

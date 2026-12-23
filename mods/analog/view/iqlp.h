@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #define IQLP_MAX 8192           /* samples a call */
+#define IQLP_LATE 3             /* samples the phases are late */
 typedef struct { int16_t i[8 + IQLP_MAX], q[8 + IQLP_MAX]; int have; } iqlp_t;   /* the previous call's last 8 first */
 
 void iqlp_reset(iqlp_t *s);

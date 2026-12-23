@@ -472,6 +472,9 @@ Search on open
 CP offload
 โอนงานให้ CP
 
+Block other drones
+ตัดสัญญาณเครื่องอื่น
+
 Analog
 อนาล็อก
 

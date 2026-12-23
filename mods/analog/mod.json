@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.9-b5",
+  "version": "0.4.0-b1",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -33,6 +33,7 @@
     "ignores the double tap for DJI's camera view while analog is on, and closes the view before analog starts",
     "adds an Analog FPV page to the tinkerglass console's Mods, the channel list first, and a row on its Home",
     "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal, with the finder for a lost drone and the picture's brightness, contrast and colour, kept for four cameras in the mod's data (picture.conf)",
+    "with Block other drones on, combines the four antennas on the goggles so that another transmitter on the channel cancels out",
     "waits after switching on until DJI's UI is up, 30 s at most, before analog that was on last takes the radio again",
     "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card",
     "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Lost drone) by the strength of the drone's video signal"
@@ -122,6 +123,13 @@
       ],
       "live": true,
       "help": "All four antennas combined on the goggles, the best two, or the best one alone. Simulated: about 6 dB less noise with four equal antennas (3 dB with two), nothing lost when some are weak. The picture starts again within a second."
+    },
+    "block_others": {
+      "type": "bool",
+      "label": "Block other drones",
+      "default": false,
+      "live": true,
+      "help": "All four antennas: another video transmitter on your channel is cancelled out and your picture stays. Also against bursts of Wi-Fi. Yours is the picture that was there first, or the stronger one at the start: off and on chooses again. The goggles combine the antennas instead of the radio, which is more work for them. Simulated only, not yet tried on goggles."
     },
     "picture_shape": {
       "type": "enum",

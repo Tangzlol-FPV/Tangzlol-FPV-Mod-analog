@@ -59,6 +59,9 @@ int main(void) {
     CHECK(s.cp_offload == 1);
     s = from("cp_offload=0\n");
     CHECK(s.cp_offload == 0);
+    CHECK(s.block_others == 0);
+    s = from("block_others=1\n");
+    CHECK(s.block_others == 1 && s.cp_offload == 1);
     s = from("record_fields=1\nbandwidth=20 MHz\nclick_filter=Off\ntemporal_filter=0\n");
     CHECK(s.wide == 1 && s.click_filter == 0 && s.temporal == 0 && s.combine == 2);
     CHECK(s.shape == PIC_SHAPE_43);

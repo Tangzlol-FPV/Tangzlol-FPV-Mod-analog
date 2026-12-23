@@ -66,6 +66,7 @@ In More > tinkerglass > Mods > Analog FPV (or `tg config analog key=value`):
 |---|---|---|
 | `bandwidth` | 20 MHz | 20 MHz has less grain and stronger colour on a weak link; 10 MHz leaves the radio more spare time. The picture starts again within a second when it changes. |
 | `antennas` | All four | All four antennas combined on the goggles, the best two, or the best one alone. The picture starts again within a second when it changes. |
+| `block_others` | off | Tangzlol-FPV Mod: all four antennas: another transmitter on the channel is nulled ([below](#another-transmitter-on-the-channel-tangzlol-fpv-mod)). The goggles combine the antennas then, whatever `cp_offload` says. The picture starts again within a second when that changes, else it applies at once. **Simulated only.** |
 | `picture_shape` | 4:3 | `16:9` fills the whole panel (1920x1080), for a camera that sends 16:9: in an analog signal it looks squeezed in 4:3 (1440x1080). `Native 2x` centres 1280x960 with doubled pixels across and exact 2x NTSC height (4:3 on PAL), keeping the OSD crisp. The signal does not say which it is. The picture starts again a second or two after it changes. |
 | `signal_alarm` | Soft | Tangzlol-FPV Mod: beeps when the picture gets weak (below): `Off`, `Soft`, `Loud`. Applies within a second. |
 | `click_filter` | Phase impulses | White and black dots of a weak signal. `Single samples`: a sample of frequency far outside both neighbours is replaced by their mean. `Phase impulses`: a sample of phase thrown off and back goes midway (about 2.5 dB better on recordings, see [FM-CLICKS.md](FM-CLICKS.md)). `Off`. A `1` or `0` saved before these choices counts as the default. Applies at once. |
@@ -406,12 +407,12 @@ The request is taken away when the picture starts, so one request gives one file
 On a PC, [test/iqreplay.c](test/iqreplay.c) plays such a file through the reception code as fast as it goes and prints,
 second by second and in all, the fields, how many were clear, the noise and the lines on time, hashes of every
 field's luma, chroma and line noise (the same file and settings give the same hashes, so a change that alters the
-picture shows), and what the steps cost on that machine. It plays `IQ8_MRC4`, `PHASE8` and `IQ44` frames. `-d <field> -o out.pgm` writes one field as a picture. It is not `analog_view`: the steps
+picture shows), and what the steps cost on that machine. It plays `IQ8_MRC4`, `IQ8X4`, `PHASE8` and `IQ44` frames. `-d <field> -o out.pgm` writes one field as a picture. It is not `analog_view`: the steps
 from a frame to a field are written again there in one thread, over the viewer's own `iqlp.c`, `offset.c` and
 `fm_cvbs_demod.c`; its times are the PC's and say nothing about the goggles' latency.
 
 ```sh
-cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && ./iqreplay file.iqp
+cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c view/mrc4.c view/null4.c -lm -o iqreplay && ./iqreplay file.iqp
 ```
 
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
@@ -449,6 +450,69 @@ switches the sound, Left starts the strongest anew, Back closes. The alarm is si
 The programs send their beeps as datagrams (`run/analog/beep.sock`, [beep.h](beep.h)) to the UI process, where
 [beeper.c](beeper.c) plays them with DJI's `BuzzerManager::playBack` as the Sounds mod does; its volume and Off apply where it is
 on for all sounds. The finder gets the viewer's numbers through `run/analog/finder.sock`, five times a second.
+
+## Another transmitter on the channel (Tangzlol-FPV Mod)
+
+**Worked out in simulation. Not tried on goggles, not flown; off by default** (`block_others`, since 0.4.0-b1).
+
+Four antennas combined by strength ([view/mrc4.c](view/mrc4.c)) give the picture of whoever is loudest, and with two about as
+loud, nobody's. The same four weights can be chosen so that what the other transmitter puts on the four antennas adds up to
+nothing. [view/null4.c](view/null4.c) finds them, 2048 samples (0.13 ms) at a time; [null4.h](view/null4.h) says how. The sum over the
+samples stays mrc4.c's. The radio's hook, its loader and its second core are as they were: with the setting on, the viewer asks for the
+four antennas' own samples, as with `cp_offload` off.
+
+**How it knows which one is ours**: by where it was a moment ago, and by the camera's lines. A camera's line syncs come as evenly as its crystal
+swings. From the fields that were decoded one can tell where they fall later on: on the one recording there is to 1.7 samples (0.1 us)
+after 2.5 s without a field, and 18 after 10 s ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)). What has a sync there is ours, whatever it was taken for.
+
+| Which picture | |
+|---|---|
+| two on at the start | the stronger one is ours |
+| another one comes on | ours stays, up to it being 20 dB stronger in the simulation |
+| ours gone, for less than a second | snow, not the other one's picture; ours again within a field when it is back |
+| ours gone for longer | the other one's from one second on. Who comes beside it is ours |
+| our drone switched on anew while the other one is on | ours, found again by the lines the other one has. It can go wrong: then the setting off and on |
+| ours should be the other one | switch the setting off and on with ours near by, or choose the channel again |
+
+**The simulation** has two stretches of a real NTSC signal (60 s from the goggles on 2026-12-15, with the Wi-Fi of the room in it) as
+the two transmitters, four antennas with places of their own, movement, noise and 8 bits, and then the mod's own null4.c, mrc4.c, iqlp.c and decoder. Fields
+that are ours, over 16 runs of 0.9 s or more each with random places (criteria, all tables and seeds in `docs/tangzlol/evidence/null4/`):
+
+| ours against the other one | by strength | nulled | dB of ours over all else (median), before and after |
+|---|---|---|---|
+| nobody else there | 100 % | 100 % | 25.3, 25.4 |
+| 10 dB stronger, 10 m/s, some reflections | 99.4 % | 100 % | 16.2, 22.8 |
+| as strong, standing still | 34.1 % | 100 % | 2.4, 23.0 |
+| as strong, 10 m/s among many reflections | 1.9 % | 100 % | 2.0, 22.9 |
+| as strong, 26 m/s among many reflections | 0.6 % | 96.9 % | 1.9, 20.1 |
+| 10 dB weaker, 10 m/s among many reflections | 0 % | 100 % | -14.3, 21.5 |
+| 20 dB weaker, some reflections | 0 % | 99.3 % | -23.3, 17.3 |
+| as strong, and a third one 6 dB weaker | 8.6 % | 65 % | 1.4, 20.4 |
+| nobody, but bursts like Wi-Fi 10 dB stronger, a fifth of the time | 1.1 % | 100 % | 23.6, 24.7 |
+| nobody, weak: -3 dB an antenna | 76.9 % | 94.8 % | 2.5, 3.1 |
+| ours gone for 0.5 s, after that | 4 % | 98.6 % | 0.6, 22.0 |
+| gone for 5 s, among many reflections, after that | 2.1 % | 100 % | 1.3, 22.8 |
+| gone for 5 s and switched on anew, after that | 1.7 % | 99.9 % | 1.3, 22.8 |
+
+The best that any four weights could do there is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
+(their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. Two transmitters in one direction with no
+reflections cannot be told apart by any weights.
+
+**The cost** on the goggles, counted from the machine code and not measured: about 2 % of the four cores with nobody else there, 3 to 4 % with
+another one, on top of combining on the goggles at all, which left them 15 % idle instead of 33 (upstream's measurement, see [How it works](#how-it-works)). Samples may be
+lost, and rows come late, when they do not keep up: `radio.log` has both.
+
+`radio.log`'s 10 s line then says how much of the time another transmitter was heard and how strong against ours, how much ours was
+silent, how often the lines corrected who is ours, and how long the other one was shown.
+
+**Trying it out**, in this order:
+
+1. *One* transmitter on, the setting on, and a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
+   card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how much lies beside the transmitter. 20 dB or more under it is
+   what the simulation counts on; near 10, nulls will be shallow.
+2. A second transmitter on the same channel, low power, some metres away and in another direction. The same recording played with `-x 0` and `-x 1` is the
+   comparison, `radio.log` has the load.
+3. Only then a flight, with the setting off as the way back.
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
