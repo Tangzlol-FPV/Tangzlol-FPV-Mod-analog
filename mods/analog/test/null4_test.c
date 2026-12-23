@@ -178,8 +178,8 @@ int main(void)
         }
         CHECK(bad <= 4, "%s: after 2 ms of silence %d pieces are not ours", name[how], bad);
         CHECK(shown > (on - off - RATE / N - 4) * 9 / 10, "%s: the other one is shown in %d pieces of %d", name[how], shown, on - off - RATE / N - 4);
-        /* switched on anew, with lines that nobody knows: the other one may be tried for some fields */
-        CHECK(after <= (how == ANEW ? 6 * FIELD : 4) && share(yi, yq, w.ours) > 10, "%s: back after more than a second: %d pieces are not ours", name[how], after);
+        /* what comes has to stay for 8 ms, as its lines are not known well enough any more; switched on anew the other one may even be tried for some fields */
+        CHECK(after <= (how == ANEW ? 6 * FIELD : 64) && share(yi, yq, w.ours) > 10, "%s: back after more than a second: %d pieces are not ours", name[how], after);
         CHECK(log.shown > 0 && !m.shown, "%s: the log's shown %u, now %d", name[how], log.shown, m.shown);
     }
 
@@ -233,6 +233,24 @@ int main(void)
         CHECK(bad <= 60, "back after 11 s, seed %d: ours is lost in %d pieces of %d", s, bad, end - on - 2 * FIELD);
     }
 
+    /* Two pilots; the other one leaves, and a second later ours is gone for half a second and comes back switched on anew, just when a burst of 10 ms is there, and
+     * others every half second after it: ours is ours again, and stays when somebody else comes on */
+    for (int s = 0; s < 6; s++) {
+        null4_reset(&m); memset(&log, 0, sizeof log); air_init(&w, 120 + (uint64_t)s, 976.25, 71234.5);
+        const place_t pilot = w.pb, noise_ = place(900 + (uint64_t)s);
+        const int left = 14 * FIELD, off = left + 60 * FIELD, on = off + 30 * FIELD, late = on + 90 * FIELD, end = late + 20 * FIELD; int bad = 0, worse = 0; dec_t dec = { 0, 0 };
+        for (int p = 0; p < end; p++) {
+            if (p == on - 20) { w.a.at += 100300; w.pa = place(950 + (uint64_t)s); }
+            const int other = (p >= 6 * FIELD && p < left) || p >= late, burst = p >= on - 40 && p < late && (p - on + 40) % (30 * FIELD) < 78;
+            w.pb = other ? pilot : noise_;
+            air_next(&w, p >= off && p < on ? 0 : 1, other || burst ? 1 : 0, 0.05f, 22); null4_iq(&m, w.x, N, (uint32_t)p * N, DC, yi, yq, &log); if (p % FIELD == FIELD - 1) dec_field(&dec, &m, &w, yi, yq);
+            const int lost = !burst && share(yi, yq, w.ours) < 10;
+            if (p >= on + 2 * FIELD && p < late) bad += lost;
+            if (p >= late + 4) worse += lost;
+        }
+        CHECK(bad <= 60 && worse <= 200, "the other pilot left, seed %d: ours is lost in %d pieces of %d, and in %d of %d when there is another one again", s, bad, late - on - 2 * FIELD, worse, end - late - 4);
+    }
+
     /* At the start with both on the air, the stronger one is ours */
     for (int s = 0; s < 6; s++) {
         int good = 0; null4_reset(&m); air_init(&w, 40 + (uint64_t)s, 976.9, 71234.5);
@@ -271,7 +289,7 @@ int main(void)
 
     /* Missing samples count as silence */
     null4_reset(&m); m.silent[0] = 5; m.cam[0].sight = 7; null4_gap(&m, 1000); CHECK(m.silent[0] == 1005 && m.cam[0].sight == 1007 && m.cam[1].sight == UINT32_MAX, "a gap: %u %u", m.silent[0], m.cam[0].sight);
-    m.again[0] = m.again[1] = 500; m.stays = 9; m.came = m.other = m.trying = 1; null4_gap(&m, RATE); CHECK(!m.again[0] && !m.again[1] && !m.stays && !m.came && !m.other && !m.trying, "a long gap leaves something");
+    m.again[0] = m.again[1] = 500; m.stays = 9; m.came = m.other = m.trying = m.tried = 1; null4_gap(&m, RATE); CHECK(!m.again[0] && !m.again[1] && !m.stays && !m.came && !m.other && !m.trying && !m.tried, "a long gap leaves something");
 
     /* A frame in pieces: the same as its pieces one by one, and the sum is mrc4.c's */
     static air_t v; static null4_t m1, m2; static int8_t frame[8 * 4 * N]; static int16_t fi[4 * N], fq[4 * N];

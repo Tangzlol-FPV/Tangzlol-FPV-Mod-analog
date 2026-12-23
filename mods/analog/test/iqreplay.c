@@ -154,6 +154,7 @@ int main(int argc, char **argv) {
     static uint8_t lut[IQP_LUT_SIZE], iq44[256];
     iqp_build_phase_lut(lut);
     iqp_build_iq44_lut(iq44);
+    if (null && !flywheel) { fprintf(stderr, "block_others needs sync_flywheel, as in the viewer: by strength\n"); null = 0; }
     static iqlp_t lp;
     static antenna_join_t join;
     iqlp_reset(&lp);

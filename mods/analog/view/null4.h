@@ -48,12 +48,12 @@ typedef struct {
     int known;                  /* 0: nothing yet, 1: ours, 2: both */
     int heard[2];               /* in the last piece */
     uint32_t silent[2];         /* samples since each was heard */
-    int again[2];               /* pieces in a row in which it was */
+    uint32_t again[2];          /* and samples for which it was, without a gap */
     int came;                   /* the other one was not there before those */
     int shown;                  /* 1: the other one's picture goes out */
     int other;                  /* the one in the other one's name is known to be another one */
     uint32_t stays;             /* samples for which it was heard alone while that was not so */
-    uint32_t since_other;       /* samples since it was */
+    n4_t seat[4]; uint32_t moved;       /* its place, and samples for which somebody was heard elsewhere in its name */
     /* Cameras: [0] ours; [1] the one that is decoded now, when it is not that: ours switched on anew, or another one while ours is gone; [2] the other one's, when
      * it was decoded: it was shown, or was taken for ours */
     null4_cam_t cam[3];
