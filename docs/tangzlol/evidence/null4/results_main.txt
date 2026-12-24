@@ -1,14 +1,14 @@
-seeds 50001 to 50016             | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
-nobody else                      |   25.1 dB   23.2 dB    0.0 %  100.0 %          |   25.1 dB   23.3 dB    0.0 %  100.0 %; 100 %
-nobody else, K3                  |   24.9 dB   21.7 dB    0.0 %  100.0 %          |   25.1 dB   22.1 dB    0.0 %  100.0 %; 100 %
-ours +20 dB                      |   22.6 dB   20.4 dB    0.0 %  100.0 %          |   23.1 dB   20.6 dB    0.0 %  100.0 %; 100 %
-ours +10 dB                      |   15.7 dB   12.5 dB    0.2 %   99.8 %          |   22.9 dB   20.5 dB    0.0 %  100.0 %; 100 %
-equal, still                     |    1.8 dB   -0.2 dB   15.7 %   31.1 %          |   23.6 dB   22.1 dB    0.0 %  100.0 %; 100 %
-equal, K10 200 Hz                |    1.7 dB   -2.9 dB   31.3 %   13.2 %          |   22.9 dB   20.6 dB    0.0 %  100.0 %; 100 %
-equal, K10 500 Hz                |    1.7 dB   -2.4 dB   29.4 %   12.1 %          |   20.7 dB   18.2 dB    0.0 %   99.9 %;  98 %
-equal, K3 200 Hz                 |    1.8 dB   -6.4 dB   38.2 %    3.2 %          |   22.8 dB   19.0 dB    0.0 %  100.0 %; 100 %
-equal, K0 200 Hz                 |    1.9 dB   -7.8 dB   39.2 %    1.4 %          |   22.7 dB   18.3 dB    0.1 %   99.8 %;  98 %
-equal, K3 500 Hz                 |    1.8 dB   -6.0 dB   37.5 %    0.7 %          |   19.9 dB   14.8 dB    0.8 %   97.4 %;  91 %
-ours -10 dB, K3 200 Hz           |  -14.3 dB  -22.0 dB   99.4 %    0.0 %          |   21.5 dB   17.7 dB    0.0 %  100.0 %; 100 %
-ours -20 dB                      |  -23.1 dB  -30.2 dB  100.0 %    0.0 %          |   17.8 dB   14.6 dB    0.1 %  100.0 %; 100 %
-a third one, -6 dB               |    1.2 dB   -3.6 dB   31.0 %    8.7 %          |   20.8 dB  -12.0 dB    9.7 %   70.3 %;  58 %
+main, seeds 98001 to 98016       | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+nobody else                      |   25.0 dB   23.1 dB    0.0 %  100.0 %          |   25.1 dB   23.2 dB    0.0 %  100.0 %; 100 %
+nobody else, K3                  |   25.0 dB   21.6 dB    0.0 %  100.0 %          |   25.1 dB   22.1 dB    0.0 %  100.0 %; 100 %
+ours +20 dB                      |   22.9 dB   20.7 dB    0.0 %  100.0 %          |   23.2 dB   20.8 dB    0.0 %  100.0 %; 100 %
+ours +10 dB                      |   16.5 dB   13.1 dB    0.2 %   99.4 %          |   23.0 dB   20.6 dB    0.0 %  100.0 %; 100 %
+equal, still                     |    2.3 dB    0.2 dB   11.5 %   37.0 %          |   23.6 dB   22.2 dB    0.0 %  100.0 %; 100 %
+equal, K10 200 Hz                |    2.2 dB   -2.4 dB   27.5 %   13.2 %          |   23.0 dB   20.7 dB    0.0 %  100.0 %; 100 %
+equal, K10 500 Hz                |    2.2 dB   -2.2 dB   27.1 %   14.4 %          |   20.6 dB   18.3 dB    0.0 %  100.0 %; 100 %
+equal, K3 200 Hz                 |    2.1 dB   -6.2 dB   36.4 %    2.7 %          |   22.9 dB   19.0 dB    0.0 %  100.0 %; 100 %
+equal, K0 200 Hz                 |    2.1 dB   -7.5 dB   38.3 %    0.7 %          |   22.7 dB   18.3 dB    0.0 %  100.0 %; 100 %
+equal, K3 500 Hz                 |    2.0 dB   -5.8 dB   36.1 %    0.5 %          |   20.1 dB   16.0 dB    0.3 %  100.0 %; 100 %
+ours -10 dB, K3 200 Hz           |  -14.4 dB  -22.4 dB   99.4 %    0.0 %          |   21.6 dB   17.7 dB    0.1 %  100.0 %; 100 %
+ours -20 dB                      |  -23.6 dB  -30.9 dB  100.0 %    0.0 %          |   17.9 dB   14.6 dB    0.4 %   99.4 %;  94 %
+a third one, -6 dB               |    1.5 dB   -3.0 dB   27.5 %    6.5 %          |   21.0 dB   18.0 dB    0.1 %   98.6 %;  91 %

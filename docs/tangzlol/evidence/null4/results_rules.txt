@@ -1,0 +1,369 @@
+rules.sh with the code of 0.4.0-b3
+
+== both cameras NTSC
+seed 3: -2.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: -2.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 1: -2.0 dB an antenna: its camera known after 2.0 ms, later in 100 % of the time
+seed 3: -3.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 1: -3.0 dB an antenna: its camera known after 2.5 ms, later in 100 % of the time
+seed 2: -3.0 dB an antenna: its camera known after 3.0 ms, later in 100 % of the time
+seed 3: 0.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 1: 0.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 2: 0.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: 4.0 dB an antenna: its camera known after 1.2 ms, later in 100 % of the time
+seed 1: 4.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 3: 4.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 1: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 10.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 7.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 7.0 us late, the direct way gone: without its picture for 251.2 ms, the last time 251.2 ms after
+seed 3: alone, echo 7.0 us late, the direct way gone: without its picture for 251.2 ms, the last time 251.2 ms after
+seed 1: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: ours off with the other one on: the other one's picture after 250.9 ms
+seed 3: ours off with the other one on: the other one's picture after 250.9 ms
+seed 2: ours off with the other one on: the other one's picture after 251.1 ms
+seed 3: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.1 % of the next second, picture of the other one (no camera)
+seed 1: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.3 % of the next second, picture of the other one (no camera)
+seed 2: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 9.4 % of the next second, picture of the other one (no camera)
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 9: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 4: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 5: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 6: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 7: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 8: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 10: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 11: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 12: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 13: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 14: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 15: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 16: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 53 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 53 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+
+== ours PAL, the other one NTSC (PAL=1)
+seed 3: -2.0 dB an antenna: its camera known after 1.6 ms, later in 100 % of the time
+seed 1: -2.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: -2.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 2: -3.0 dB an antenna: its camera known after 2.4 ms, later in 100 % of the time
+seed 1: -3.0 dB an antenna: its camera known after 2.5 ms, later in 100 % of the time
+seed 3: -3.0 dB an antenna: its camera known after 3.3 ms, later in 100 % of the time
+seed 3: 0.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 1: 0.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: 0.0 dB an antenna: its camera known after 2.0 ms, later in 100 % of the time
+seed 1: 4.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 3: 4.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 2: 4.0 dB an antenna: its camera known after 1.6 ms, later in 100 % of the time
+seed 1: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 10.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 7.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 7.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 7.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.3 ms, the last time 0.4 ms after
+seed 1: ours off with the other one on: the other one's picture after 250.9 ms
+seed 3: ours off with the other one on: the other one's picture after 250.9 ms
+seed 2: ours off with the other one on: the other one's picture after 251.2 ms
+seed 3: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.2 % of the next second, picture of the other one (no camera)
+seed 1: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.8 % of the next second, picture of the other one (no camera)
+seed 2: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 9.5 % of the next second, picture of the other one (no camera)
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 4: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 5: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 6: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 8: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 9: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 10: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 12: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 13: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 14: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 15: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 16: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 7: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 11: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 52 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+
+== ours NTSC, the other one PAL (PAL=2)
+seed 3: -2.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: -2.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 1: -2.0 dB an antenna: its camera known after 2.0 ms, later in 100 % of the time
+seed 3: -3.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 1: -3.0 dB an antenna: its camera known after 2.5 ms, later in 100 % of the time
+seed 2: -3.0 dB an antenna: its camera known after 3.0 ms, later in 100 % of the time
+seed 3: 0.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 1: 0.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 2: 0.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: 4.0 dB an antenna: its camera known after 1.2 ms, later in 100 % of the time
+seed 1: 4.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 3: 4.0 dB an antenna: its camera known after 1.3 ms, later in 100 % of the time
+seed 1: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 10.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 7.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 7.0 us late, the direct way gone: without its picture for 251.2 ms, the last time 251.2 ms after
+seed 3: alone, echo 7.0 us late, the direct way gone: without its picture for 251.2 ms, the last time 251.2 ms after
+seed 1: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: ours off with the other one on: the other one's picture after 250.9 ms
+seed 3: ours off with the other one on: the other one's picture after 250.9 ms
+seed 2: ours off with the other one on: the other one's picture after 251.1 ms
+seed 3: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.1 % of the next second, picture of the other one (no camera)
+seed 1: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.3 % of the next second, picture of the other one (no camera)
+seed 2: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 9.4 % of the next second, picture of the other one (no camera)
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 4: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 5: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 7: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 8: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 9: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 10: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 13: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 14: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 15: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 6: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 12: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 16: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 11: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 18 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 53 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 53 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 96 % of the next 1.5 s, the last piece without it 56 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+
+== both PAL (PAL=3)
+seed 3: -2.0 dB an antenna: its camera known after 1.6 ms, later in 100 % of the time
+seed 1: -2.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: -2.0 dB an antenna: its camera known after 1.8 ms, later in 100 % of the time
+seed 2: -3.0 dB an antenna: its camera known after 2.4 ms, later in 100 % of the time
+seed 1: -3.0 dB an antenna: its camera known after 2.5 ms, later in 100 % of the time
+seed 3: -3.0 dB an antenna: its camera known after 3.3 ms, later in 100 % of the time
+seed 3: 0.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 1: 0.0 dB an antenna: its camera known after 1.7 ms, later in 100 % of the time
+seed 2: 0.0 dB an antenna: its camera known after 2.0 ms, later in 100 % of the time
+seed 1: 4.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 3: 4.0 dB an antenna: its camera known after 1.4 ms, later in 100 % of the time
+seed 2: 4.0 dB an antenna: its camera known after 1.6 ms, later in 100 % of the time
+seed 1: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 0.3 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 10.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 10.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: alone, echo 3.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 1: alone, echo 7.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: alone, echo 7.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 3: alone, echo 7.0 us late, the direct way gone: without its picture for 251.1 ms, the last time 251.1 ms after
+seed 1: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 2: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.0 ms, the last time 0.0 ms after
+seed 3: another pilot on, echo 1.0 us late, the direct way gone: without its picture for 0.3 ms, the last time 0.4 ms after
+seed 1: ours off with the other one on: the other one's picture after 250.9 ms
+seed 2: ours off with the other one on: the other one's picture after 250.9 ms
+seed 3: ours off with the other one on: the other one's picture after 251.1 ms
+seed 3: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.2 % of the next second, picture of the other one (no camera)
+seed 1: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 10.8 % of the next second, picture of the other one (no camera)
+seed 2: something without a camera alone on the air: heard in ours' name after 19.9 ms; the log says ours silent in 9.5 % of the next second, picture of the other one (no camera)
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 4: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 5: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 6: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 7: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 8: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 9: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 10: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 11: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 12: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 13: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 14: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 15: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 16: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera running on: ours in 99 % of the next 1.5 s, the last piece without it 20 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 1.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 52 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 38.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 52 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 45.0 s, back with its camera running on: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera running on: ours in 97 % of the next 1.5 s, the last piece without it 51 ms after its return
+seed 1: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 2: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 3: the other one came on 0.2 s after ours went, ours away for 5.0 s, back with its camera switched on anew: ours in 0 % of the next 1.5 s, the last piece without it 1500 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 2: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 3: the other one was there beside ours, ours away for 0.2 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 0 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 3: the other one was there beside ours, ours away for 1.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 30.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera running on: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 1: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 2 ms after its return
+seed 2: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return
+seed 3: the other one was there beside ours, ours away for 5.0 s, back with its camera switched on anew: ours in 100 % of the next 1.5 s, the last piece without it 3 ms after its return

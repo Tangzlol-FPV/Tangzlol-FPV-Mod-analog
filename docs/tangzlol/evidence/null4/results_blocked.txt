@@ -1,0 +1,7 @@
+blocked, seeds 98001 to 98016    | by strength: median, worst 10 %, on the other one, fields ours | nulled; worst run
+echo -3 dB 300 ns, still         |   15.5 dB    6.9 dB    0.0 %   99.6 %          |   17.0 dB   15.7 dB    0.0 %  100.0 %; 100 %
+echo -3 dB 600 ns                |   14.3 dB    4.3 dB    0.0 %   99.5 %          |   19.2 dB   14.5 dB    0.0 %  100.0 %; 100 %
+echo -6 dB 1 us                  |   15.4 dB    8.4 dB    0.0 %   99.9 %          |   18.7 dB   14.8 dB    0.0 %  100.0 %; 100 %
+echo -6 dB 3 us, 200 Hz          |   15.2 dB    8.2 dB    0.0 %  100.0 %          |   18.5 dB   14.7 dB    0.0 %   99.9 %;  99 %
+echo -3 dB 100 ns, 200 Hz        |   14.9 dB    8.4 dB    0.0 %  100.0 %          |   18.6 dB   14.3 dB    0.0 %   99.6 %;  99 %
+echo -3 dB 600 ns, and an equal one |   -2.7 dB  -11.6 dB   58.1 %    0.6 %          |   17.9 dB   11.7 dB    0.5 %   94.3 %;  88 %

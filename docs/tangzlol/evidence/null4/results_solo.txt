@@ -1,0 +1,47 @@
+solo.c, seeds from 95001 on, the same flights for both versions
+
+== 0.4.0-b2
+                                    runs    signal   counted  time lost  taken (*)         by     fields    longest          stretches an hour over
+                                                                                     strength       lost              50 ms   taken  200 ms     1 s
+all                                  160    0.94 h    0.41 h    0.908 %    0.550 %    8.459 %    0.827 %     1.56 s    69.1    51.8    29.6     4.9
+alone from the start                  83    0.44 h    0.22 h    0.613 %    0.313 %    6.023 %    0.636 %     0.78 s    40.5    27.0    13.5     0.0
+a second pilot at the beginning       77    0.50 h    0.18 h    1.265 %    0.837 %   11.410 %    1.065 %     1.56 s   103.6    81.8    49.1    10.9
+bursts before ours was ever there      8    0.05 h    0.02 h    0.129 %    0.000 %    2.401 %    0.162 %     0.06 s    61.6     0.0     0.0     0.0
+(*) lost, although it is there when the antennas are weighed by strength, as with the setting off; "by strength": what that loses. In a stretch that is "taken" it was there for more than half of it
+of the time lost, 59 % with nobody but ours on the air, 32 % during a burst of FM noise, 8 % during one of Gaussian noise
+scenarios with a stretch over 50 ms: 20 of 160, over 1 s: 2. In the 1.5 s after the second pilot left (not in the above): 7.01 s lost in all, the longest 0.97 s
+the ten worst:
+  seed 95114    second          2.45 s lost of  13.33 s, longest   1.56 s, over 50 ms 3, 200 ms 2, 1 s 1
+  seed 95028    second          1.19 s lost of  24.21 s, longest   1.08 s, over 50 ms 2, 200 ms 1, 1 s 1
+  seed 95094    alone           1.43 s lost of  21.75 s, longest   0.75 s, over 50 ms 2, 200 ms 2, 1 s 0
+  seed 95052    second          0.99 s lost of   9.71 s, longest   0.83 s, over 50 ms 2, 200 ms 1, 1 s 0
+  seed 95016    second          0.96 s lost of  12.20 s, longest   0.95 s, over 50 ms 1, 200 ms 1, 1 s 0
+  seed 95002    alone           1.06 s lost of   9.60 s, longest   0.78 s, over 50 ms 2, 200 ms 1, 1 s 0
+  seed 95126    second          0.48 s lost of   9.88 s, longest   0.48 s, over 50 ms 1, 200 ms 1, 1 s 0
+  seed 95034    second          0.31 s lost of   3.69 s, longest   0.28 s, over 50 ms 1, 200 ms 1, 1 s 0
+  seed 95084    second          0.26 s lost of  10.04 s, longest   0.26 s, over 50 ms 1, 200 ms 1, 1 s 0
+  seed 95121    second          0.28 s lost of  14.28 s, longest   0.24 s, over 50 ms 1, 200 ms 1, 1 s 0
+{"harness":"h_solo","scenarios":160,"signal_h":0.9444,"counted_h":0.4054,"lost_pct":0.9076,"fields_lost_pct":0.8265,"longest_s":1.562,"per_h_50ms":69.07,"per_h_200ms":29.60,"per_h_1s":4.93,"dark_s_per_h":23.84,"runs_with_50ms":20,"runs_with_1s":2,"taken_pct":0.5503,"by_strength_lost_pct":8.4591,"per_h_50ms_taken":51.80,"per_h_1s_taken":4.93,"alone_lost_pct":0.6127,"second_lost_pct":1.2649,"lost_no_burst_pct":0.5368,"lost_fm_burst_pct":0.2947,"lost_gauss_burst_pct":0.0762,"after_second_left_longest_s":0.970,"speed":3.48,"worst":[[95114,2.327,1.562],[95028,1.132,1.076],[95094,1.032,0.753],[95052,0.956,0.835],[95016,0.946,0.946],[95002,0.861,0.776],[95126,0.476,0.476],[95034,0.276,0.276],[95084,0.256,0.256],[95121,0.236,0.236]]}
+
+== 0.4.0-b3
+                                    runs    signal   counted  time lost  taken (*)         by     fields    longest          stretches an hour over
+                                                                                     strength       lost              50 ms   taken  200 ms     1 s
+all                                  160    0.94 h    0.41 h    0.071 %    0.005 %    8.459 %    0.034 %     0.10 s     9.9     0.0     0.0     0.0
+alone from the start                  83    0.44 h    0.22 h    0.066 %    0.005 %    6.023 %    0.025 %     0.10 s     9.0     0.0     0.0     0.0
+a second pilot at the beginning       77    0.50 h    0.18 h    0.076 %    0.005 %   11.410 %    0.045 %     0.08 s    10.9     0.0     0.0     0.0
+bursts before ours was ever there      8    0.05 h    0.02 h    0.127 %    0.001 %    2.401 %    0.162 %     0.06 s    61.6     0.0     0.0     0.0
+(*) lost, although it is there when the antennas are weighed by strength, as with the setting off; "by strength": what that loses. In a stretch that is "taken" it was there for more than half of it
+of the time lost, 3 % with nobody but ours on the air, 32 % during a burst of FM noise, 65 % during one of Gaussian noise
+scenarios with a stretch over 50 ms: 4 of 160, over 1 s: 0. In the 1.5 s after the second pilot left (not in the above): 2.21 s lost in all, the longest 0.23 s
+the ten worst:
+  seed 95074    alone           0.16 s lost of  10.93 s, longest   0.10 s, over 50 ms 1, 200 ms 0, 1 s 0
+  seed 95036    second          0.11 s lost of  10.69 s, longest   0.08 s, over 50 ms 1, 200 ms 0, 1 s 0
+  seed 95128    second early    0.06 s lost of   3.84 s, longest   0.06 s, over 50 ms 1, 200 ms 0, 1 s 0
+  seed 95122    alone           0.06 s lost of   3.03 s, longest   0.06 s, over 50 ms 1, 200 ms 0, 1 s 0
+  seed 95002    alone           0.06 s lost of   9.60 s, longest   0.00 s, over 50 ms 0, 200 ms 0, 1 s 0
+  seed 95112    second          0.06 s lost of  17.86 s, longest   0.01 s, over 50 ms 0, 200 ms 0, 1 s 0
+  seed 95027    second          0.05 s lost of  15.94 s, longest   0.01 s, over 50 ms 0, 200 ms 0, 1 s 0
+  seed 95028    second          0.04 s lost of  24.21 s, longest   0.00 s, over 50 ms 0, 200 ms 0, 1 s 0
+  seed 95124    alone           0.03 s lost of  15.18 s, longest   0.00 s, over 50 ms 0, 200 ms 0, 1 s 0
+  seed 95082    alone           0.03 s lost of  11.04 s, longest   0.00 s, over 50 ms 0, 200 ms 0, 1 s 0
+{"harness":"h_solo","scenarios":160,"signal_h":0.9444,"counted_h":0.4054,"lost_pct":0.0707,"fields_lost_pct":0.0338,"longest_s":0.103,"per_h_50ms":9.87,"per_h_200ms":0.00,"per_h_1s":0.00,"dark_s_per_h":0.75,"runs_with_50ms":4,"runs_with_1s":0,"taken_pct":0.0053,"by_strength_lost_pct":8.4591,"per_h_50ms_taken":0.00,"per_h_1s_taken":0.00,"alone_lost_pct":0.0664,"second_lost_pct":0.0758,"lost_no_burst_pct":0.0022,"lost_fm_burst_pct":0.0229,"lost_gauss_burst_pct":0.0456,"after_second_left_longest_s":0.227,"speed":3.17,"worst":[[95074,0.103,0.103],[95036,0.080,0.080],[95128,0.065,0.065],[95122,0.056,0.056],[95002,0.000,0.001],[95112,0.000,0.007],[95027,0.000,0.010],[95028,0.000,0.000],[95124,0.000,0.000],[95082,0.000,0.000]]}

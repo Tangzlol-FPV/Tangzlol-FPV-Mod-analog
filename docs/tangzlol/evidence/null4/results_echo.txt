@@ -1,0 +1,43 @@
+echo.c, seeds from 95001 on, the same flights for both versions
+
+== 0.4.0-b2
+b2                                   runs  signal s   could s lost o/oo  his o/oo  0.1-1 s   > 1 s  %>0.1 s    %>1 s longest ms
+nobody else                           198     511.1     495.7     24.32      0.00       16       3      6.6      1.5     1258.3
+  echoes under 0.3 us                  65     153.4     145.1      0.27      0.00        0       0      0.0      0.0        0.0
+  the latest 0.3 to 1 us               49     145.4     142.4     19.35      0.00        8       0      6.1      0.0      817.2
+  the latest over 1 us                 84     212.3     208.2     44.48      0.00        8       3     11.9      3.6     1258.3
+another pilot                         202     536.0     498.5     58.82     24.10       53       6     12.4      3.0     2610.6
+all                                   400    1047.2     994.2     41.62     12.09       69       9      9.5      2.2     2610.6
+the ten worst: seed, longest stretch, where, all that was lost, of it the other's picture
+   95037    2610.6 ms at   557.6 ms  lost   2595.2 ms  his      0.0 ms  another pilot, the direct path blocked
+   95340    2034.5 ms at  1368.9 ms  lost   2109.5 ms  his   2043.5 ms  another pilot, the direct path blocked
+   95398    1864.5 ms at  1156.8 ms  lost   1883.8 ms  his   1187.5 ms  another pilot, the direct path blocked
+   95049    1711.0 ms at  2887.5 ms  lost   2625.4 ms  his     10.9 ms  another pilot, the direct path blocked
+   95046    1282.4 ms at   474.2 ms  lost   1318.9 ms  his   1318.4 ms  another pilot, the direct path blocked
+   95369    1258.3 ms at  1031.1 ms  lost   1269.2 ms  his      0.0 ms  nobody else, the direct path blocked
+   95397    1102.4 ms at   728.8 ms  lost   1165.1 ms  his      0.0 ms  nobody else, the direct path blocked
+   95395    1084.9 ms at   510.2 ms  lost   1683.6 ms  his   1346.9 ms  another pilot, the direct path blocked
+   95192    1009.1 ms at   547.2 ms  lost   1041.6 ms  his      0.0 ms  nobody else, the direct path blocked
+   95251     902.7 ms at  2437.7 ms  lost   1965.8 ms  his     13.3 ms  another pilot, the direct path blocked
+{"tree": "b2", "seeds": [95001, 95400], "alone": {"scenarios": 198, "signal_s": 511.1, "judged_s": 495.7, "lost_permille": 24.317, "wrong_permille": 0.0, "dark_100ms": 16, "dark_1s": 3, "hit_100ms_percent": 6.57, "hit_1s_percent": 1.52, "longest_ms": 1258.3}, "other": {"scenarios": 202, "signal_s": 536.0, "judged_s": 498.5, "lost_permille": 58.823, "wrong_permille": 24.103, "dark_100ms": 53, "dark_1s": 6, "hit_100ms_percent": 12.38, "hit_1s_percent": 2.97, "longest_ms": 2610.6}, "all": {"scenarios": 400, "signal_s": 1047.2, "judged_s": 994.2, "lost_permille": 41.619, "wrong_permille": 12.086, "dark_100ms": 69, "dark_1s": 9, "hit_100ms_percent": 9.5, "hit_1s_percent": 2.25, "longest_ms": 2610.6}, "worst": [[95037, 2610.6], [95340, 2034.5], [95398, 1864.5], [95049, 1711.0], [95046, 1282.4], [95369, 1258.3], [95397, 1102.4], [95395, 1084.9], [95192, 1009.1], [95251, 902.7]]}
+
+== 0.4.0-b3
+b3                                   runs  signal s   could s lost o/oo  his o/oo  0.1-1 s   > 1 s  %>0.1 s    %>1 s longest ms
+nobody else                           198     511.1     495.7      1.44      0.00        0       0      0.0      0.0       28.1
+  echoes under 0.3 us                  65     153.4     145.1      0.23      0.00        0       0      0.0      0.0       11.8
+  the latest 0.3 to 1 us               49     145.4     142.4      1.05      0.00        0       0      0.0      0.0       14.1
+  the latest over 1 us                 84     212.3     208.2      2.55      0.00        0       0      0.0      0.0       28.1
+another pilot                         202     536.0     498.5     10.60      5.78        5       1      2.0      0.5     1483.3
+all                                   400    1047.2     994.2      6.03      2.90        5       1      1.0      0.2     1483.3
+the ten worst: seed, longest stretch, where, all that was lost, of it the other's picture
+   95340    1483.3 ms at  1336.7 ms  lost   1473.8 ms  his   1466.7 ms  another pilot, the direct path blocked
+   95395     569.9 ms at  1709.2 ms  lost   1232.4 ms  his    940.9 ms  another pilot, the direct path blocked
+   95302     212.4 ms at  2390.2 ms  lost    468.5 ms  his    288.8 ms  another pilot, the direct path free
+   95046     209.4 ms at   354.5 ms  lost    230.6 ms  his     53.1 ms  another pilot, the direct path blocked
+   95267      90.9 ms at  1007.8 ms  lost    106.6 ms  his      0.9 ms  another pilot, the direct path blocked
+   95393      55.5 ms at  1563.9 ms  lost     99.4 ms  his      4.0 ms  another pilot, the direct path free
+   95290      50.2 ms at   447.3 ms  lost     48.9 ms  his      0.1 ms  another pilot, the direct path free
+   95246      49.1 ms at  2781.5 ms  lost     74.6 ms  his     23.0 ms  another pilot, the direct path blocked
+   95310      33.3 ms at  5161.2 ms  lost    159.0 ms  his      5.5 ms  another pilot, the direct path blocked
+   95049      31.4 ms at   578.0 ms  lost     46.0 ms  his      0.0 ms  another pilot, the direct path blocked
+{"tree": "b3", "seeds": [95001, 95400], "alone": {"scenarios": 198, "signal_s": 511.1, "judged_s": 495.7, "lost_permille": 1.44, "wrong_permille": 0.0, "dark_100ms": 0, "dark_1s": 0, "hit_100ms_percent": 0.0, "hit_1s_percent": 0.0, "longest_ms": 28.1}, "other": {"scenarios": 202, "signal_s": 536.0, "judged_s": 498.5, "lost_permille": 10.596, "wrong_permille": 5.781, "dark_100ms": 5, "dark_1s": 1, "hit_100ms_percent": 1.98, "hit_1s_percent": 0.5, "longest_ms": 1483.3}, "all": {"scenarios": 400, "signal_s": 1047.2, "judged_s": 994.2, "lost_permille": 6.031, "wrong_permille": 2.899, "dark_100ms": 5, "dark_1s": 1, "hit_100ms_percent": 1.0, "hit_1s_percent": 0.25, "longest_ms": 1483.3}, "worst": [[95340, 1483.3], [95395, 569.9], [95302, 212.4], [95046, 209.4], [95267, 90.9], [95393, 55.5], [95290, 50.2], [95246, 49.1], [95310, 33.3], [95049, 31.4]]}

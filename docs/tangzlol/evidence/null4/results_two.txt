@@ -1,0 +1,92 @@
+two.c, seeds from 95001 on, the same flights for both versions
+
+== 0.4.0-b2
+192 scenarios, 1.60 hours of signal, 0.68 hours judged
+the picture was not there in 18.741 % of the judged time, 15.503 % with the other one's instead
+stretches an hour judged: over 50 ms 937.1, over 200 ms 591.2, over 1 s 235.0
+ours off for more than 1.2 s: the other one's picture in 99.0 % of the time it could be there (0.30 hours)
+undecidable who is who: 225 returns, 0.07 hours, ours not there in 84.1 %
+
+the event before                  events    >50 ms   >200 ms      >1 s lost s an event
+ours is back, the other one is on:
+<1 s, camera on, standing            127    7.09 %    1.57 %    0.00 %         0.0114
+<1 s, camera on, moving              425   10.12 %    3.29 %    0.94 %         0.0341
+<1 s, anew, standing                  19   42.11 %   10.53 %    5.26 %         0.1288
+<1 s, anew, moving                    68   33.82 %   14.71 %    4.41 %         0.1366
+1-3 s, camera on, standing            10   10.00 %    0.00 %    0.00 %         0.0183
+1-3 s, camera on, moving              67   10.45 %    7.46 %    2.99 %         0.0812
+1-3 s, anew, standing                 16   62.50 %   31.25 %   12.50 %         0.3373
+1-3 s, anew, moving                   53   45.28 %   30.19 %   11.32 %         0.3286
+>3 s, camera on, standing             18   50.00 %   44.44 %   11.11 %         0.3910
+>3 s, camera on, moving               70   34.29 %   30.00 %   15.71 %         0.4098
+>3 s, anew, standing                   7   28.57 %   28.57 %    0.00 %         0.1632
+>3 s, anew, moving                    31   41.94 %   32.26 %   16.13 %         0.4483
+
+ours back alone, camera on           344    3.78 %    2.91 %    1.16 %         0.0248
+ours back alone, anew                106    0.00 %    0.00 %    0.00 %         0.0001
+ours back, was lost before           273   91.21 %   77.66 %   34.07 %         0.9433
+the other one comes back             891    6.85 %    2.36 %    0.45 %         0.0182
+the other one comes, new             575    7.83 %    1.91 %    0.17 %         0.0171
+the other one goes                  1275    3.06 %    2.12 %    0.71 %         0.0187
+places close                        1075    4.09 %    1.77 %    0.74 %         0.0223
+samples missing                      947    0.95 %    0.53 %    0.42 %         0.0100
+(start)                                        1         0         0           0.19 s
+anew, the other one gone too          42   83.33 %   59.52 %   23.81 %   (in the above: the other one had gone and come while ours was away)
+
+the worst scenarios:   seed  lost s  of judged  the other one's   longest stretch, and the event before it
+                      95066   17.45      24.69            17.00     4915 ms at  14.859 s: ours back, was lost before
+                      95058   13.39      22.45            11.87     2399 ms at  17.609 s: ours back, was lost before
+                      95002   12.42      21.58            12.32     3617 ms at  20.651 s: ours back, was lost before
+                      95103   11.50      17.50            10.17     3960 ms at  21.472 s: ours back, was lost before
+                      95190   11.00      12.73            11.00     3791 ms at   4.748 s: 1-3 s, anew, moving
+                      95028   10.89      22.54            10.17     2602 ms at  21.948 s: ours back, was lost before
+                      95081   10.45      18.09             9.18     4047 ms at  15.260 s: ours back, was lost before
+                      95155   10.36      22.53             7.80     2965 ms at  24.864 s: ours back, was lost before
+                      95004   10.33      14.97             8.58     3278 ms at   7.599 s: >3 s, anew, moving
+                      95149    9.37      17.85             9.36     4370 ms at  25.607 s: ours back, was lost before
+{"scenarios":192,"hours":1.600,"judged_h":0.677,"lost_pct":18.7405,"theirs_pct":15.5030,"per_h_50ms":937.13,"per_h_200ms":591.25,"per_h_1s":235.02,"other_shown_pct":98.96,"und_returns":225,"und_lost_pct":84.06,"anew_returns":194,"anew_50ms_pct":41.24,"anew_200ms_pct":23.20,"anew_1s_pct":8.76,"going_returns":717,"going_200ms_pct":6.974,"worst_seed":95066,"worst_lost_s":17.45}
+
+== 0.4.0-b3
+192 scenarios, 1.60 hours of signal, 0.68 hours judged
+the picture was not there in 3.176 % of the judged time, 2.149 % with the other one's instead
+stretches an hour judged: over 50 ms 168.5, over 200 ms 137.5, over 1 s 39.9
+ours off for more than 1.2 s: the other one's picture in 100.0 % of the time it could be there (0.30 hours)
+undecidable who is who: 225 returns, 0.07 hours, ours not there in 91.2 %
+
+the event before                  events    >50 ms   >200 ms      >1 s lost s an event
+ours is back, the other one is on:
+<1 s, camera on, standing            149    0.00 %    0.00 %    0.00 %         0.0000
+<1 s, camera on, moving              561    0.18 %    0.00 %    0.00 %         0.0003
+<1 s, anew, standing                  23    8.70 %    4.35 %    4.35 %         0.0574
+<1 s, anew, moving                    92    0.00 %    0.00 %    0.00 %         0.0001
+1-3 s, camera on, standing            10    0.00 %    0.00 %    0.00 %         0.0000
+1-3 s, camera on, moving              84    0.00 %    0.00 %    0.00 %         0.0001
+1-3 s, anew, standing                 16    0.00 %    0.00 %    0.00 %         0.0000
+1-3 s, anew, moving                   63    3.17 %    3.17 %    0.00 %         0.0082
+>3 s, camera on, standing             18    0.00 %    0.00 %    0.00 %         0.0039
+>3 s, camera on, moving               83    2.41 %    1.20 %    1.20 %         0.0271
+>3 s, anew, standing                   9    0.00 %    0.00 %    0.00 %         0.0000
+>3 s, anew, moving                    40    2.50 %    0.00 %    0.00 %         0.0026
+
+ours back alone, camera on           344    0.00 %    0.00 %    0.00 %         0.0000
+ours back alone, anew                106    0.00 %    0.00 %    0.00 %         0.0000
+ours back, was lost before            36   91.67 %   77.78 %   44.44 %         1.0558
+the other one comes back             891    1.23 %    1.12 %    0.34 %         0.0105
+the other one comes, new             575    3.30 %    2.96 %    0.87 %         0.0232
+the other one goes                  1275    3.29 %    2.59 %    0.08 %         0.0084
+places close                        1075    0.09 %    0.09 %    0.00 %         0.0010
+samples missing                      947    0.00 %    0.00 %    0.00 %         0.0004
+anew, the other one gone too          47    0.00 %    0.00 %    0.00 %   (in the above: the other one had gone and come while ours was away)
+
+the worst scenarios:   seed  lost s  of judged  the other one's   longest stretch, and the event before it
+                      95187   10.59      19.07             8.76     3491 ms at  24.321 s: ours back, was lost before
+                      95111    9.11      11.48             6.92     3137 ms at  26.861 s: ours back, was lost before
+                      95003    6.09      10.34             3.22     1946 ms at  28.040 s: ours back, was lost before
+                      95041    5.69      13.63             5.09     4713 ms at  24.701 s: ours back, was lost before
+                      95055    5.35      16.45             4.84     1901 ms at  20.334 s: ours back, was lost before
+                      95033    4.60      16.52             4.02     2569 ms at  19.908 s: ours back, was lost before
+                      95097    4.11      14.39             3.59     1635 ms at  24.587 s: ours back, was lost before
+                      95139    3.91      14.32             2.82     2199 ms at   7.307 s: the other one comes back
+                      95008    3.88      10.66             0.00     1976 ms at  25.884 s: ours back, was lost before
+                      95086    3.06       7.57             2.51     1886 ms at  25.370 s: the other one comes, new
+{"scenarios":192,"hours":1.600,"judged_h":0.677,"lost_pct":3.1755,"theirs_pct":2.1492,"per_h_50ms":168.51,"per_h_200ms":137.46,"per_h_1s":39.91,"other_shown_pct":99.96,"und_returns":225,"und_lost_pct":91.21,"anew_returns":243,"anew_50ms_pct":2.06,"anew_200ms_pct":1.23,"anew_1s_pct":0.41,"going_returns":905,"going_200ms_pct":0.110,"worst_seed":95187,"worst_lost_s":10.59}

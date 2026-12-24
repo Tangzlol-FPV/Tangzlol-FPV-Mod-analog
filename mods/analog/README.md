@@ -430,7 +430,7 @@ three seconds of a good picture, so an empty channel is silent.
 |---|---|---|
 | weak | the HUD's amber for a second: the strongest antenna down to one bar for two seconds, or under 80 % of the lines on time | two short, again every 10 s |
 | bad | the HUD's red for 0.6 s: under 60 % of the lines on time | three quick high ones, every 1.6 s, after 16 s every 5 s |
-| lost | "No video signal" | two long low ones, every 1.6 s for 5 s, then silence until the next good picture |
+| lost | "No video signal"; with `block_others`, another pilot's picture too, as it is not ours (0.4.0-b3) | two long low ones, every 1.6 s for 5 s, then silence until the next good picture |
 
 A better level counts after two seconds, so fading does not start an alarm anew each time. `radio.log`'s 10 s line counts the
 alarms that sounded. Switching a transmitter off sounds like a lost picture:
@@ -453,7 +453,8 @@ on for all sounds. The finder gets the viewer's numbers through `run/analog/find
 
 ## Another transmitter on the channel (Tangzlol-FPV Mod)
 
-**Worked out in simulation. Not tried on goggles, not flown; off by default** (`block_others`, since 0.4.0-b1; the numbers are 0.4.0-b2's).
+**Worked out in simulation. Not tried on goggles, not flown; off by default** (`block_others`, since 0.4.0-b1; the numbers are 0.4.0-b3's, whose code nobody from outside
+has reviewed).
 
 Four antennas combined by strength ([view/mrc4.c](view/mrc4.c)) give the picture of whoever is loudest, and with two about as
 loud, nobody's. The same four weights can be chosen so that what the other transmitter puts on the four antennas adds up to
@@ -461,23 +462,27 @@ nothing. [view/null4.c](view/null4.c) finds them, 2048 samples (0.13 ms) at a ti
 samples stays mrc4.c's. The radio's hook, its loader and its second core are as they were: with the setting on, the viewer asks for the
 four antennas' own samples, as with `cp_offload` off.
 
-**How it knows which one is ours**: by where it was a moment ago, and by the camera's lines. A camera's line syncs come as evenly as its crystal
-swings. From the fields that were decoded one can tell where they fall later on: on the one recording there is to 1.7 samples (0.1 us, rms; 99 % within 6)
-after 2.5 s without a field, and 18 (45) after 10 s, by a straight line through 60 fields ([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)); null4.c's running filter counts on twice that. What has a sync there is ours, whatever it was taken for.
-The decoder tells its lines only with `sync_flywheel` on (the default): with it off nothing is nulled.
+**How it knows which one is ours**: by where it was a moment ago, and by the lines of both cameras, which null4.c sees in the samples themselves. The decoder is not asked, and
+`sync_flywheel` does not matter. Sixteen line syncs that follow each other, a line apart, are a camera. Its lines are then followed to a sample or two, as they come as evenly as its crystal
+swings: on the one recording there is one can tell where they fall to 1.7 samples (0.1 us, rms; 99 % within 6) after 2.5 s without them, and to 18 (45) after 10 s
+([lines.c, drift.py](../../docs/tangzlol/evidence/null4/)); null4.c counts on twice that. Where its fields begin tells two cameras apart whose lines fall together. A camera that is gone
+is remembered for 40 s and known again by its lines and fields.
 
-**What is nobody**: a burst. A transmitter has a camera, and the tips of a camera's syncs follow each other a line apart. That is seen within two milliseconds, without the decoder, and down to
-a picture as weak as 4.5 dB over the noise. What has no such lines is nulled like anybody else, but it is never taken for ours or for another pilot, however long it lasts.
+**What is nobody**: a burst, as it has no camera. A camera is known within some 3 ms in a picture, and within 11 ms at 3 dB over the noise (all four antennas together), where there is hardly one;
+noise never was one. What has no such lines is nulled beside ours like anybody else, and is never taken for another pilot. Heard alone for 20 ms it counts as ours, until a camera comes.
 
 | Which picture | |
 |---|---|
-| two on at the start | the stronger one is ours |
+| two on at the start, that is until our camera was seen for 60 ms in all | the stronger one is ours: so switch the setting on while your picture is clear |
 | another one comes on | ours stays, up to it being 20 dB stronger in the simulation |
-| ours gone, for less than a second | snow, not the other one's picture; ours again within a field when it is back |
-| ours gone for longer | the other one's from one second on. Who comes beside it is ours |
-| our drone switched on anew while the other one is on | ours, found again by the lines the other one has. It can go wrong: then the setting off and on |
-| ours should be the other one | switch the setting off and on with ours near by, or choose the channel again |
-| something blocks ours, and only a strong echo is left, 0.3 us late or more | nothing for up to a second, then the echo's picture; also with nobody else there (simulated) |
+| ours gone, for less than a quarter of a second | snow, not the other one's picture; ours again within some 10 ms when it is back |
+| ours gone for longer | the other one's from a quarter of a second on, and as it is not ours the reception HUD says NO SIG and the signal alarm sounds. Ours again within some 10 ms when it is back, however long that took (tried to 30 s) and also when it was switched on anew. With the other one 15 dB stronger or more, now and then only when that one is gone |
+| the other one came on only while ours was gone | nobody can tell whose picture that is, and it counts as ours. Ours is known again when its camera ran on, for up to 40 s, after some 60 ms. **Switched on anew, as after a battery change, it is not: the other one's picture stays**, or comes back when the other one was off meanwhile and is on again within 40 s. Then choose again |
+| to choose again | the setting off for two seconds and on again with our drone near the goggles, or the channel chosen again. On the ground: with `cp_offload` on, as it is by default, the picture starts again each time and is gone for about a second |
+| something blocks ours, and only an echo is left | the echo's picture at once; when it came 2 km further or more, after a quarter of a second at the most. When that happens within some 15 ms after another one came on, it can be the other one's until the direct path is free again |
+
+**Before every take-off with somebody else on the channel: choose again**, also when the right picture came by itself. When the other pilot switched on while ours was off, null4.c has the two names mixed up. Ours
+may still show, as whenever the other one is silent (then with NO SIG over a clear picture), and is gone as soon as the other one is on the air again.
 
 **The simulation** has two stretches of a real NTSC signal (60 s from the goggles on 2026-12-15, with the Wi-Fi of the room in it) as
 the two transmitters, four antennas with places of their own, movement, noise and 8 bits, and then the mod's own null4.c, mrc4.c, iqlp.c and decoder. Fields
@@ -485,56 +490,70 @@ that are ours, over 16 runs of 0.9 s or more each with random places (criteria, 
 
 | ours against the other one | by strength | nulled (worst run) | dB of ours over all else (median), before and after |
 |---|---|---|---|
-| nobody else there | 100 % | 100 % (100) | 25.1, 25.1 |
-| 10 dB stronger, 10 m/s, some reflections | 99.8 % | 100 % (100) | 15.7, 22.9 |
-| as strong, standing still | 31.1 % | 100 % (100) | 1.8, 23.6 |
-| as strong, 10 m/s among many reflections | 3.2 % | 100 % (100) | 1.8, 22.8 |
-| as strong, 26 m/s among many reflections | 0.7 % | 97.4 % (91) | 1.8, 19.9 |
-| 10 dB weaker, 10 m/s among many reflections | 0 % | 100 % (100) | -14.3, 21.5 |
-| 20 dB weaker, some reflections | 0 % | 100 % (100) | -23.1, 17.8 |
-| as strong, both weak: 6 dB an antenna | 9.4 % | 99.5 % (94) | 1.2, 10.3 |
-| as strong, and a third one 6 dB weaker | 8.7 % | 70.3 % (58) | 1.2, 20.8 |
-| 6 dB stronger, both on at the start | 84 % | 89.4 % (77) | 10.4, 22.5 |
-| ours gone for 0.5 s, after that | 2.5 % | 98.7 % (98) | 0.2, 22.2 |
-| gone for 5 s, among many reflections, after that | 2.7 % | 100 % (100) | 1.2, 22.7 |
-| gone for 0.5 s and switched on anew, the same | 0.4 % | 87.3 % (0) | 0.2, 15.5 |
-| gone for 2.5 s and switched on anew, the same | 0 % | 90.9 % (9) | -0.7, 16.0 |
-| gone for 5 s and switched on anew, the same | 1.7 % | 94.1 % (6) | 1.2, 19.4 |
-| gone for 12 s and switched on anew, with bursts | 0 % | 100 % (100) | -2.4, 21.6 |
-| nobody, weak: -3 dB an antenna | 73.1 % | 94.1 % (87) | 2.5, 3.1 |
-| nobody, but bursts 10 dB stronger, a fifth of the time | 0.8 % | 99.9 % (98) | 23.4, 24.4 |
-| nobody, bursts as strong, ours gone for 3.8 s and switched on anew | 85.1 % | 99 % (99) | 24.0, 24.4 |
-| the same, bursts 10 dB stronger | 0.8 % | 94.8 % (40) | 22.9, 22.2 |
+| nobody else there | 100 % | 100 % (100) | 25.0, 25.1 |
+| 10 dB stronger, 10 m/s, some reflections | 99.4 % | 100 % (100) | 16.5, 23.0 |
+| as strong, standing still | 37 % | 100 % (100) | 2.3, 23.6 |
+| as strong, 10 m/s among many reflections | 2.7 % | 100 % (100) | 2.1, 22.9 |
+| as strong, 26 m/s among many reflections | 0.5 % | 100 % (100) | 2.0, 20.1 |
+| 10 dB weaker, 10 m/s among many reflections | 0 % | 100 % (100) | -14.4, 21.6 |
+| 20 dB weaker, some reflections | 0 % | 99.4 % (94) | -23.6, 17.9 |
+| as strong, both weak: 6 dB an antenna | 9.9 % | 99.6 % (96) | 1.7, 10.4 |
+| as strong, and a third one 6 dB weaker | 6.5 % | 98.6 % (91) | 1.5, 21.0 |
+| 6 dB stronger, both on at the start | 83.7 % | 98.7 % (99) | 11.0, 22.6 |
+| as strong, its lines and fields run past ours, among many reflections | 5.6 % | 98.9 % (96) | 0.5, 22.6 |
+| ours gone for 0.5 s, after that | 3.3 % | 100 % (100) | 0.7, 22.3 |
+| gone for 5 s, among many reflections, after that | 3.2 % | 100 % (100) | 1.4, 22.7 |
+| gone for 0.5 s and switched on anew, the same | 0.2 % | 99.9 % (98) | 0.5, 22.1 |
+| gone for 2.5 s and switched on anew, the same | 0 % | 98.5 % (94) | -0.3, 19.2 |
+| gone for 5 s and switched on anew, the same | 2.1 % | 100 % (100) | 1.4, 22.7 |
+| gone for 12 s and switched on anew, with bursts | 0 % | 100 % (100) | -2.1, 22.0 |
+| nobody, weak: -3 dB an antenna | 73 % | 94.5 % (89) | 2.5, 3.1 |
+| nobody, but bursts 10 dB stronger, a fifth of the time | 1.4 % | 99.9 % (98) | 23.3, 24.4 |
+| nobody, bursts as strong, ours gone for 3.8 s and switched on anew | 85.6 % | 98.9 % (99) | 23.9, 24.3 |
+| the same, bursts 10 dB stronger | 0.7 % | 98.6 % (97) | 22.7, 24.0 |
+
+**Harder than any flight**: two.c, solo.c and echo.c in the same folder make up flights of 3 to 30 s from random events every second or so: either one off and on, its camera switched on anew, bursts, samples missing,
+gain steps, fades, echoes. How much of the time in which the best four weights would have had a picture it was not ours, on the same flights with the setting off, with 0.4.0-b2 and with this version:
+
+| | setting off | 0.4.0-b2 | 0.4.0-b3 |
+|---|---|---|---|
+| another pilot comes and goes (192 flights) | 44.7 % | 18.7 % | 3.2 % |
+| nobody else, echoes that are blocked and come back (198) | 5.6 % | 2.43 % | 0.14 % |
+| the same with another pilot (202) | 22.6 % | 5.88 % | 1.06 % |
+| nobody else but bursts (160) | 8.5 % | 0.91 % | 0.07 % |
+
+90 % of what is left of the first row is of one kind: the other one had come on while ours was off, as in the table above. The code cannot do better there, but the pilot can.
 
 **With nobody else there** an echo is another place too, and what nulls a transmitter nulls it. In the simulation an echo as strong as the direct path, 0.1 or 0.3 us
-late, left the sum by strength 9 and 6 dB of the 25 there are without one, and the nulled one 21 and 22. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
-weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost at most 0.6 % of the fields. Receivers 40 ns unlike each other
-cost 3 dB in the worst tenth of the time. One thing is left: a drone switched on anew with bursts ten times as strong as its signal lost six fields of ten in one run of 16.
+late, left the sum by strength 9.4 and 6.2 dB of the 25 there are without one, and the nulled one 21.2 and 21.8. In 18 cases of a pilot who is alone (`results_alone`: strong echoes, fast fades,
+weak, clipped, receivers unlike each other, bursts, the drone gone for seconds and switched on anew) the setting cost none of the fields. Receivers 40 ns unlike each other
+cost 1.2 dB in the worst tenth of the time.
 
-The best that any four weights could do is 0.2 to 1.6 dB more (median), and 3 to 4 dB more at 26 m/s. What the simulation cannot say: how alike the goggles' four receivers are
-(their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. Two transmitters in one direction with no
-reflections cannot be told apart by any weights.
+What the simulation cannot say: how alike the goggles' four receivers are (their differences limit how deep a null gets), how they bear a strong transmitter close by, the load, and a flight. PAL cameras were tried in made-up
+signals only, and behaved as NTSC's.
+Two transmitters in one direction with no reflections cannot be told apart by any weights.
 
-**The cost** on the goggles, counted from the machine code and not measured: about 2 % of the four cores with nobody else there, 3 to 4 % with
-another one, on top of combining on the goggles at all, which left them 15 % idle instead of 33 (upstream's measurement, see [How it works](#how-it-works)). Samples may be
-lost, and rows come late, when they do not keep up: `radio.log` has both.
+**The cost** on the goggles, estimated from the machine code and from run times on a PC, not measured there: about 2 % of the four cores alone and 4 to 5 % with another one or with bursts, if they run at 1.8 GHz, which is a guess, on top of combining on the goggles at all, which left them 15 % idle instead
+of 33 (upstream's measurement, see [How it works](#how-it-works)). Samples may be lost, and rows come late, when they do not keep up: `radio.log` has both.
 
-`radio.log`'s 10 s line then says how much of the time another transmitter was heard and how strong against ours, how much ours was
-silent, how often the lines corrected who is ours, and how long the other one was shown.
+`radio.log`'s 10 s line then says how much of the time something else was heard beside ours and how strong against it (another transmitter, but also a burst of Wi-Fi or a strong echo of ours), how much of it ours was
+silent, how often the names were changed, how much of it another pilot's picture was shown, and the longest stretch without ours. "Ours" is who null4.c takes for ours: when it has the wrong one, the line does not tell.
 
 **Trying it out**, in this order:
 
 1. The setting *off*: the picture, the HUD and `radio.log` (lost samples, late rows) as with the version before.
-2. *One* strong transmitter on, the setting on, for more than five minutes (the sample counter comes round after 280 s). `radio.log`: nothing lost, no rows late, and
-   "another one" near 0 %. Then a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
+2. *One* strong transmitter on, the setting on, for more than five minutes (the sample counter comes round after 280 s). `radio.log`: nothing lost, no more rows late than with it off,
+   "ours silent" and "the other shown" near 0 %; "another one" need not be, as Wi-Fi and echoes count. Then a recording of two seconds (`record_iq`, above): it holds the four antennas' own samples, 123 MB/s, so the
    card gets some hundred ms without a gap and pieces after that. `iqreplay` prints how strong the antennas are (well under 127, or it is clipped), how much lies beside the transmitter, and the noise. 20 dB or more under it is
    what the simulation counts on; near 10, nulls will be shallow, and the receivers are unlike each other. The setting off and on, `cp_offload` and
    `channel_filter` off and on.
 3. Still one: walk away until the picture breaks up, once with the setting on and once with it off; next to a 5.8 GHz access point, the drone off for half a second,
    for four and for twelve, and on again; close to a wall or metal.
-4. A second transmitter on the same channel, low power, some metres away and in another direction. The same recording played with `-x 0` and `-x 1` is the
-   comparison, `radio.log` has the load. Ours first; both at the start; ours off for less and for more than a second; ours switched on anew.
-5. Only then a flight, alone at first, low and close, with the setting off as the way back. `radio.log` after it, before anybody else is on the channel.
+4. On the ground still: a second transmitter on the same channel, low power, some metres away and in another direction. The same recording played with `-x 0` and `-x 1` is the
+   comparison, `radio.log` has the load. Ours first; both at the start; ours off for some seconds and on again: NO SIG and the alarm while the other one's picture is there; the other one switched on only while ours is off, then the
+   setting off for two seconds and on.
+5. Only then a flight, alone on the channel at first, low, close and over open ground, the reception HUD and the signal alarm on. The setting stays as it was at take-off: to change it is to be without a picture for about a
+   second. `radio.log` after it, before anybody else is on the channel in the air.
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
