@@ -566,26 +566,25 @@ static uint64_t block_wait(block_t *b, unsigned upto) {
 static int g_mrc4_dc;
 static int g_lowpass;                   /* settings' channel_filter, atomic: read by the cleaner */
 /* Tangzlol-FPV Mod: four antennas against another transmitter on the channel (null4.h) */
-static int g_null;                      /* settings' block_others with all four combined, atomic: read by the cleaner and the decoder */
-typedef struct { uint32_t n, run, line0; float line, field, sync; } our_lines_t;
-static our_lines_t g_our_lines;                /* our picture's lines, from the decoder, the n-th time; under C.mu */
+static int g_null;                      /* settings' block_others with all four combined, atomic: read by the cleaner */
+static int g_other;                     /* the picture is another pilot's (null4_other), atomic */
 static null4_log_t g_nulled;            /* for radio.log; under C.mu */
+static unsigned g_away;                 /* the longest stretch without our picture, in samples; for radio.log; under C.mu */
 
 /* A frame's four antennas into I and Q, everyone but our transmitter nulled. `begin`: nothing is known from before */
 static void null_others(null4_t *m, int begin, const uint8_t *src, const block_t *b, int dc, int16_t *yi, int16_t *yq) {
-    static uint32_t run, told;
-    pthread_mutex_lock(&C.mu);
-    const our_lines_t ln = g_our_lines;
-    pthread_mutex_unlock(&C.mu);
-    if (begin || b->run != run) { null4_reset(m); run = b->run; told = ln.n; }       /* and what was told before is not of now */
-    if (ln.n != told) { told = ln.n; if (ln.run == run) null4_lines(m, ln.line0, ln.line, ln.field, ln.sync); }
+    static uint32_t run; static unsigned away;
+    if (begin || b->run != run) { null4_reset(m); run = b->run; away = 0; }
     if (b->lost) null4_gap(m, b->lost);
     null4_log_t log = { 0 };
     null4_iq(m, (const int8_t *)src, b->n, b->pos, dc, yi, yq, &log);
+    away = log.silent >= log.pieces || log.shown >= log.pieces ? away + (unsigned)b->n : 0;
     pthread_mutex_lock(&C.mu);
     g_nulled.pieces += log.pieces; g_nulled.with += log.with; g_nulled.silent += log.silent; g_nulled.shown += log.shown;
     g_nulled.turned += log.turned; g_nulled.level += log.level;
+    if (away > g_away) g_away = away;
     pthread_mutex_unlock(&C.mu);
+    __atomic_store_n(&g_other, null4_other(m), __ATOMIC_RELAXED);
 }
 
 static int g_gain, g_auto = 1;
@@ -710,16 +709,6 @@ static void clean(const radio_frame_t *r) {
 #define TZ_NO_HEADBAND 0
 #endif
 static void fields_tell(const block_t *b, uint32_t end) {
-    if (__atomic_load_n(&g_null, __ATOMIC_RELAXED)) {       /* Tangzlol-FPV Mod: which lines are ours, for null4.h */
-        int32_t since = 0; float field = 0;
-        if (fm_cvbs_field(&D, &since, &field)) {
-            pthread_mutex_lock(&C.mu);
-            /* null4.c's places are for phases that went through the filter */
-            const uint32_t early = __atomic_load_n(&g_lowpass, __ATOMIC_RELAXED) ? 0 : IQLP_LATE;
-            g_our_lines = (our_lines_t){ g_our_lines.n + 1, b->run, end - (uint32_t)since + early, D.p_est, field, D.lv_n ? D.lv_sync : D.sync_h_ema };
-            pthread_mutex_unlock(&C.mu);
-        }
-    }
     if (g_file) return;
     static int unknown;                 /* fields in a row */
     int32_t ago = 0;
@@ -949,6 +938,8 @@ static void hud_sample(hud_in_t *in) {
     in->headband = w >> 28 & 3u;
     for (int a = 0; a < 4; a++) __atomic_load(&g_antnow[a], &in->power[a], __ATOMIC_RELAXED);
     in->video = w ? __atomic_load_n(&g_video, __ATOMIC_RELAXED) : 0;
+    /* Tangzlol-FPV Mod: a clear picture, but another pilot's: ours is lost, and the HUD and the signal alarm say so */
+    if (__atomic_load_n(&g_null, __ATOMIC_RELAXED) && __atomic_load_n(&g_other, __ATOMIC_RELAXED)) in->video = 0;
     in->sync = hud_lines(&lines, __atomic_load_n(&g_kept, __ATOMIC_RELAXED));
     in->signal_db = w ? signal_db((int)(w & 0xffffu), (int)(w >> 16 & 255u) - 128) : 0;
     in->four = in->ants == 0x0fu;                   /* IQ8X4 carries all four */
@@ -1042,10 +1033,10 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     for (int a = 0; a < 4; a++) { ap[a] = g_antp[a]; at += ap[a]; g_antp[a] = 0; }
     const looks_t lk = g_looks;
     memset(&g_looks, 0, sizeof g_looks);
-    const null4_log_t nd = g_nulled;
-    memset(&g_nulled, 0, sizeof g_nulled);
+    const null4_log_t nd = g_nulled; const unsigned away = g_away;
+    memset(&g_nulled, 0, sizeof g_nulled); g_away = 0;
     pthread_mutex_unlock(&C.mu);
-    char share[232] = "";
+    char share[264] = "";
     /* Tangzlol-FPV Mod: the viewer's own latency figures (report() prints them only when it runs by hand, without the
      * service) into the 10 s line. `panel` is what pace.h measures per row while the panel follows the camera: from when
      * the row was complete on the air to when the panel shows it, without the radio's constant delay before the samples
@@ -1074,8 +1065,8 @@ static void flight_report(int mhz, uint64_t t, uint64_t start) {
     /* Tangzlol-FPV Mod: another transmitter on the channel (null4.h): how much of the time, how strong against ours, and what became of ours */
     if (nd.pieces) {
         const size_t k = strlen(share);
-        snprintf(share + k, sizeof share - k, " | another one %.0f%% (%+.1f dB), ours silent %.1f%%, turned %u, the other shown %.1f%%", nd.with * 100.0 / nd.pieces,
-                 nd.with ? nd.level / nd.with : 0, nd.silent * 100.0 / nd.pieces, nd.turned, nd.shown * 100.0 / nd.pieces);
+        snprintf(share + k, sizeof share - k, " | another one %.0f%% (%+.1f dB), ours silent %.1f%%, turned %u, the other shown %.1f%%, %.1f ms without ours at most", nd.with * 100.0 / nd.pieces,
+                 nd.with ? nd.level / nd.with : 0, nd.silent * 100.0 / nd.pieces, nd.turned, nd.shown * 100.0 / nd.pieces, away * 1e3 / RADIO_RATE);
     }
     const unsigned looks = lk.looks[0] + lk.looks[1];
     if (looks) {
@@ -1235,7 +1226,7 @@ static void rec_end(int wait) {
 }
 
 /* Tangzlol-FPV Mod: nulling other transmitters needs the four antennas' own samples on the goggles, so the radio's second core does not combine them then */
-static int null_set(const analog_settings_t *s) { return s->combine == 2 && s->block_others && s->flywheel; }      /* the lines are the flywheel's */
+static int null_set(const analog_settings_t *s) { return s->combine == 2 && s->block_others; }
 static int cp_set(const analog_settings_t *s) { return s->combine == 2 && s->cp_offload && !null_set(s); }
 
 int main(int argc, char **argv) {

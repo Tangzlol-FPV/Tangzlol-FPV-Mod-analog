@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Runs nullsim over kinds of flight and seeds, by strength and nulled, and prints a table (2026-12-23).
-#   python cases.py <nullsim> <recording.iqp> <first seed> <seeds> [set]
+#   python cases.py <nullsim> <recording.iqp> <first seed> <seeds> [set ...]        (all of them if none is named)
 import re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-exe, rec, first, seeds = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); which = sys.argv[5] if len(sys.argv) > 5 else "main"
+exe, rec, first, seeds = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 L = 976.190     # samples a line of the camera in the recording
 SETS = {
  "main": [("nobody else", "-sir 200"), ("nobody else, K3", "-sir 200 -k 3"), ("ours +20 dB", "-sir 20"), ("ours +10 dB", "-sir 10"), ("equal, still", "-sir 0 -k 60 -fd 0"),
@@ -28,21 +28,36 @@ SETS = {
  "clocks": [("equal, K3, +50 ppm, 3 s", "-sir 0 -k 3 -secs 3.3 -ppm 50"), ("equal, K3, -50 ppm, 3 s", "-sir 0 -k 3 -secs 3.3 -ppm -50"), ("ours -10 dB, K3, +200 ppm, 2 s", "-sir -10 -k 3 -secs 2.3 -ppm 200"), ("ours +20 dB, -200 ppm, 2 s", "-sir 20 -secs 2.3 -ppm -200"),
             ("gone for 0.5 s, +200 ppm", "-sir 0 -secs 1.8 -away 0.4 -until 0.9 -ppm 200"), ("gone for 2.5 s, K3, +50 ppm", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -ppm 50"), ("gone for 2.5 s, K3, -50 ppm", "-sir 0 -k 3 -secs 3.8 -away 0.4 -until 2.9 -ppm -50"),
             ("gone for 5 s, K3, +50 ppm", "-sir 0 -k 3 -secs 6.8 -away 0.4 -until 5.4 -ppm 50")],
+ "past": [("%s, %d ppm" % (n, ppm), "-sir %d -k 3 -secs 2 -from 5 -from2 %.7f -ppm %d" % (sir, 5 + (15750 * L + d) / 15.36e6, ppm))             # its lines and fields run past ours
+          for n, sir, d, ppm in (("ours +10 dB, K3", 10, 600, 50), ("equal, K3", 0, 600, 50), ("ours -10 dB, K3", -10, 600, 50), ("ours -10 dB, K3", -10, -600, -50), ("equal, K3", 0, 800, 10))],
+ "blocked": [("echo -3 dB 300 ns, still", "-sir 200 -echo 3 -etau 300 -k 60 -fd 0 -secs 1.8 -block 0.5 -unblock 1.3"), ("echo -3 dB 600 ns", "-sir 200 -echo 3 -etau 600 -fd 20 -secs 1.8 -block 0.5 -unblock 1.3"),
+             ("echo -6 dB 1 us", "-sir 200 -echo 6 -etau 1000 -fd 20 -secs 1.8 -block 0.5 -unblock 1.3"), ("echo -6 dB 3 us, 200 Hz", "-sir 200 -echo 6 -etau 3000 -secs 1.8 -block 0.5 -unblock 1.3"),
+             ("echo -3 dB 100 ns, 200 Hz", "-sir 200 -echo 3 -etau 100 -secs 1.8 -block 0.5 -unblock 1.3"), ("echo -3 dB 600 ns, and an equal one", "-sir 0 -echo 3 -etau 600 -fd 20 -secs 1.8 -block 0.6 -unblock 1.3")],
  "battery": [("gone for 12 s, its camera on anew", "-sir 0 -secs 13.4 -away 0.4 -until 12.4 -anew 100300"), ("the same, with bursts", "-sir 0 -burst 0 -secs 13.4 -away 0.4 -until 12.4 -anew 100300"), ("gone for 12 s, K3", "-sir 0 -k 3 -secs 13.4 -away 0.4 -until 12.4")],
  "places": [("from %d s and %d s, equal, K3" % (a, b), "-sir 0 -k 3 -secs 3 -from %d -from2 %d" % (a, b)) for a, b in ((1, 20), (9, 52), (14, 36), (20, 3), (26, 47), (33, 10), (39, 23), (45, 16), (50, 28), (55, 41))],
 }
-def one(a):
-    o = subprocess.run([exe, "-rec", rec] + a.split(), capture_output=True, text=True).stdout
-    m = re.search(r"sinr 1% (\S+) 10% (\S+) med (\S+) bad (\S+) taken (\S+) flips \d+ fields (\d+) ours (\d+)", o)
-    return [float(x) for x in m.groups()] if m else None
-cases, S = SETS[which], range(first, first + seeds)
-if which == "alone": cases = [(n, "-sir 200 " + o) for n, o in cases]
-with ThreadPoolExecutor(5 if which == "battery" else 24) as ex:        # 3 GB each
-    res = list(ex.map(one, ["-secs 1.2 -on 0.3 -lag 1 %s -mode %d -seed %d" % (c[1], m, s) for c in cases for m in (0, 1) for s in S]))
-print("%-32s | %-46s | %s" % ("seeds %d to %d" % (S[0], S[-1]), "by strength: median, worst 10 %, on the other one, fields ours", "nulled; worst run")); k = 0
-for c in cases:
-    row = []
-    for m in (0, 1):
-        r = [x for x in res[k:k + seeds] if x]; k += seeds
-        row.append("%6.1f dB %6.1f dB %6.1f %% %6.1f %%" % (sum(x[2] for x in r) / len(r), sum(x[1] for x in r) / len(r), sum(x[4] for x in r) / len(r), 100 * sum(x[6] for x in r) / max(sum(x[5] for x in r), 1)))
-    print("%-32s | %-46s | %s; %3.0f %%" % (c[0], row[0], row[1], min(100 * x[6] / max(x[5], 1) for x in r))); sys.stdout.flush()
+def seconds(options): return float((re.findall(r"-secs (\S+)", options) or [1.2])[-1])
+def one(job):           # some seeds of one case, by strength and nulled
+    name, k, options, s, many = job
+    o = subprocess.run([exe, "-rec", rec, "-on", "0.3", "-mode", "2", "-seed", str(s), "-seeds", str(many)] + options.split(), capture_output=True, text=True).stdout
+    return [(name, k, int(m[1]), int(m[0]), [float(x) for x in m[2:]]) for m in re.findall(
+        r"seed (\d+) mode (\d): sinr 1% (\S+) 10% (\S+) med (\S+) bad (\S+) taken (\S+) flips \d+ fields (\d+) ours (\d+)", o)]
+jobs = []
+for name in sys.argv[5:] or SETS:
+    for k, (_, o) in enumerate(SETS[name]):
+        o = ("-sir 200 " if name == "alone" else "") + o; at_once = max(1, min(8, round(6 / seconds(o))))
+        jobs += [(name, k, o, s, min(at_once, first + seeds - s)) for s in range(first, first + seeds, at_once)]
+jobs.sort(key=lambda j: -(j[4] + 1) * seconds(j[2]))                      # the long ones first
+res = {}
+with ThreadPoolExecutor(24) as ex:                                        # up to 3 GB each
+    for rows in ex.map(one, jobs):
+        for name, k, mode, seed, x in rows: res.setdefault((name, k, mode), []).append(x)
+for name in sys.argv[5:] or SETS:
+    print("%-32s | %-46s | %s" % ("%s, seeds %d to %d" % (name, first, first + seeds - 1), "by strength: median, worst 10 %, on the other one, fields ours", "nulled; worst run"))
+    for k, (n, _) in enumerate(SETS[name]):
+        row = []
+        for mode in (0, 1):
+            r = res.get((name, k, mode), [])
+            if len(r) != seeds: sys.exit("%s, %s: %d of %d runs" % (name, n, len(r), seeds))
+            row.append("%6.1f dB %6.1f dB %6.1f %% %6.1f %%" % (sum(x[2] for x in r) / len(r), sum(x[1] for x in r) / len(r), sum(x[4] for x in r) / len(r), 100 * sum(x[6] for x in r) / max(sum(x[5] for x in r), 1)))
+        print("%-32s | %-46s | %s; %3.0f %%" % (n, row[0], row[1], min(100 * x[6] / max(x[5], 1) for x in r)))

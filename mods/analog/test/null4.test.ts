@@ -3,10 +3,12 @@
 // plays the four antennas' own samples through the same code, still builds. Its numbers on real goggles: README.
 // Run: pnpm test (or tsx --test mods/analog/test/null4.test.ts)
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { hostC } from "../../../host/testing.ts";
 import { tmpDir } from "../../../host/leftovers.ts";
 
@@ -17,12 +19,21 @@ const TMP = tmpDir("tg-null4-");
 after(() => rmSync(TMP, { recursive: true, force: true }));
 const exe = (name: string) => join(TMP, process.platform === "win32" ? `${name}.exe` : name);
 
-test("another transmitter on the channel: ours stays, and what is taken for ours by mistake is taken back", () => {
+// The parts do not depend on each other, and one after the other they take a minute or two
+test("another transmitter on the channel: ours stays, and what is taken for ours by mistake is taken back", async () => {
   execFileSync("cc", ["-O2", "-Wall", "-Wextra", "-Werror", "-std=gnu11", "-o", exe("null4_test"),
     join(DIR, "null4_test.c"), join(VIEW, "null4.c"), join(VIEW, "mrc4.c"), "-lm"], { stdio: "inherit" });
-  const r = spawnSync(exe("null4_test"), { encoding: "utf8", timeout: 180000 });
-  assert.equal(r.status, 0, `the C test failed:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
-  assert.match(r.stdout, /null4: ok/);
+  const parts = [...readFileSync(join(DIR, "null4_test.c"), "utf8").matchAll(/^ {4}PART\((\d+)\)/gm)].map((m) => m[1]);
+  assert.ok(parts.length >= 27, `${parts.length} parts`);
+  const failed: string[] = [];
+  const next = async (): Promise<void> => {
+    for (let part = parts.shift(); part; part = parts.shift()) {
+      const out = await promisify(execFile)(exe("null4_test"), [part], { timeout: 300000 }).then((r) => r.stdout, (e) => `${e.stdout ?? ""}${e.stderr ?? ""}${e.message}`);
+      if (!/^null4: ok$/m.test(out)) failed.push(`part ${part}:\n${out}`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, availableParallelism()) }, next));
+  assert.equal(failed.length, 0, failed.join("\n"));
 });
 
 test("the replay tool builds, and says so when there is nothing to play", () => {

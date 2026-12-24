@@ -154,7 +154,6 @@ int main(int argc, char **argv) {
     static uint8_t lut[IQP_LUT_SIZE], iq44[256];
     iqp_build_phase_lut(lut);
     iqp_build_iq44_lut(iq44);
-    if (null && !flywheel) { fprintf(stderr, "block_others needs sync_flywheel, as in the viewer: by strength\n"); null = 0; }
     static iqlp_t lp;
     static antenna_join_t join;
     iqlp_reset(&lp);
@@ -224,13 +223,7 @@ int main(int argc, char **argv) {
         const uint8_t *q = ph;
         for (unsigned left = (unsigned)n, k; left; left -= k, q += k) {
             k = left < PIECE ? left : PIECE;
-            if (fm_cvbs_process_phase8(&D, q, k) > 0) {
-                field_end();
-                int32_t since; float field;                 /* as view.c's fields_tell and null_others */
-                if (null && fm_cvbs_field(&D, &since, &field))
-                    null4_lines(&others, (uint32_t)(samples + lost) + (unsigned)n - (left - k) - (uint32_t)since + (lowpass ? 0 : IQLP_LATE), D.p_est, field,
-                                D.lv_n ? D.lv_sync : D.sync_h_ema);
-            }
+            if (fm_cvbs_process_phase8(&D, q, k) > 0) field_end();
         }
         uint64_t t3 = ns();
         if (fmt == IQP_FMT_IQ8X4) beside((const int8_t *)src, n, dc);
