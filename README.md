@@ -12,7 +12,7 @@ An unofficial fork of [tinkerglass](https://github.com/tinkerglass-org/tinkergla
 
 **[Install from the browser](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/)** &nbsp;·&nbsp;
 **[ติดตั้ง (ภาษาไทย)](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/)** &nbsp;·&nbsp;
-**[Version history](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/about)** &nbsp;·&nbsp;
+**[Version history](docs/version-history.md)** &nbsp;·&nbsp;
 **[Original project](https://github.com/tinkerglass-org/tinkerglass)**
 
 </div>
@@ -116,6 +116,21 @@ flight, and the lost-picture alarm sounded all four times the video transmitter 
 - We have not measured the delay from camera to eye ourselves. We have not compared range with other
   receivers either.
 
+## Version history
+
+The fork started on 15 December 2026. Every release so far is a test version.
+
+| Version | Released | What it brought |
+|---|---|---|
+| **0.3.9** | 24 Dec 2026 | Signal alarm, lost-drone finder, picture controls |
+| **0.3.8** | 21 Dec 2026 | The original's analog v0.7.0 as the new base, and a fix for the goggles' date |
+| **0.3.5** | 18 Dec 2026 | The original's analog v0.6.0 as the new base, with a delay that no longer grows in flight |
+| **0.3.3** | 16 Dec 2026 | Slightly less delay inside the goggles |
+| **First version** | 15 Dec 2026 | Thai on the goggles and an installer in Thai |
+
+Everything since the first day, with the test builds and what was flown, is in the
+[full version history](docs/version-history.md).
+
 ## Before you install
 
 - **Goggles:** DJI Goggles 3 with firmware `01.00.1600`. Not the Goggles 2, the Goggles N3 or any
@@ -192,7 +207,8 @@ tinkerglass app by its repository URL. Use the installer above.
 ด้วยวิทยุของแว่นเอง ส่วนที่ Tangzlol_FPV เพิ่มคือเสียงเตือนเมื่อสัญญาณอ่อน โหมดหาโดรนตก การปรับภาพ และเมนูภาษาไทย
 
 ตอนนี้ยังเป็นรุ่นทดสอบ ใช้โดยยอมรับความเสี่ยงเอง และห้ามอัปเดตเฟิร์มแวร์เกิน 01.00.1600
-[ติดตั้งจากเว็บภาษาไทย](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/)
+[ติดตั้งจากเว็บภาษาไทย](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/) ·
+[ประวัติทุกรุ่นตั้งแต่แรก](docs/version-history.md#thai)
 
 ## Credits
 
