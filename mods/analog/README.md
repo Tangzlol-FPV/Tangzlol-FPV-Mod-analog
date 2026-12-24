@@ -320,8 +320,9 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
-- **Tangzlol-FPV Mod 0.3.5 to 0.3.8 are built with three flags of this fork** (`mod.json`), after RAM test flights of
-  0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0: one NTSC flight on goggles, 2026-12-21):
+- **Tangzlol-FPV Mod 0.3.5 to 0.3.9 are built with three flags of this fork** (`mod.json`), after RAM test flights of
+  0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0: one NTSC flight on goggles, 2026-12-21; 0.3.9 as
+  0.3.9-b5: NTSC flights on 2026-12-23, below):
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
     0.3.4 was made without it.
   - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in
@@ -419,8 +420,12 @@ payload's length from the format now.
 
 ## Signal alarm and finder (Tangzlol-FPV Mod)
 
-Tried on the goggles on the bench by the Owner, who found both working (2026-12-22, no log read); **not flown**. Host-tested, the
-sockets on Linux too.
+Tried on the goggles on the bench by the Owner, who found both working (2026-12-22, no log read), and flown on 2026-12-23
+(0.3.9-b5, one set of goggles, NTSC; `radio.log` and `tinkerglass.log` read after it). In four stretches with a picture, 12.6 minutes
+in sync, the weak alarm was given twice in flight, and the torn and lost ones each time the transmitter was switched off (as
+`radio.log` counts them); the finder was open for 9 s and for 67 s, with -44 and -33 dB as the strongest. Not known: whether the
+alarm's timing and loudness are right in flight, and how the finder does with a craft that is really lost. Host-tested, the sockets
+on Linux too.
 
 The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
 three seconds of a good picture, so an empty channel is silent.
@@ -452,9 +457,13 @@ on for all sounds. The finder gets the viewer's numbers through `run/analog/find
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
-Tried on the goggles on the bench (2026-12-22, `radio.log` and `picture.conf` read after it), **not flown**; host-tested
+Tried on the goggles on the bench (2026-12-22, `radio.log` and `picture.conf` read after it) and flown on 2026-12-23 (0.3.9-b5, from
+the second stretch on with brightness -2, contrast 3 and colour 1); host-tested
 ([test/tone_test.c](test/tone_test.c)). With the settings, the bar and DJI's recorder all in use, 13 of 3582 clear fields had rows late for the
 panel, by 0.5 ms at most (0.15 % of the fields in the flight of 2026-12-21, without them); what the settings' own share is was not taken apart.
+On 2026-12-23 it was 2.1 % of the clear fields (896 of 42533, in the 71 ten-second spans in sync throughout), by 1 ms at most but for
+one span (3.4 ms), already in the first stretch, before the settings were changed: that strip of the panel then shows the field before. The cause
+is not known.
 
 The quick bar's **Picture** opens a page in its place over the live picture ([adjust.c](adjust.c)): the camera (1 to 4, a set of values each; the goggles
 cannot tell cameras apart, so it is chosen here), brightness, contrast and colour from -10 to +10, and Reset for the camera in use. The
