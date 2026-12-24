@@ -457,13 +457,14 @@ on for all sounds. The finder gets the viewer's numbers through `run/analog/find
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
-Tried on the goggles on the bench (2026-12-22, `radio.log` and `picture.conf` read after it) and flown on 2026-12-23 (0.3.9-b5, from
-the second stretch on with brightness -2, contrast 3 and colour 1); host-tested
+Tried on the goggles on the bench (2026-12-22, `radio.log` and `picture.conf` read after it) and flown on 2026-12-23 (0.3.9-b5, with
+brightness -2, contrast 3 and colour 1, as saved on the evening before); host-tested
 ([test/tone_test.c](test/tone_test.c)). With the settings, the bar and DJI's recorder all in use, 13 of 3582 clear fields had rows late for the
-panel, by 0.5 ms at most (0.15 % of the fields in the flight of 2026-12-21, without them); what the settings' own share is was not taken apart.
+panel, by 0.5 ms at most (0.12 % of the fields in the flight of 2026-12-21, without them); what the settings' own share is was not taken apart.
 On 2026-12-23 it was 2.1 % of the clear fields (896 of 42533, in the 71 ten-second spans in sync throughout), by 1 ms at most but for
-one span (3.4 ms), already in the first stretch, before the settings were changed: that strip of the panel then shows the field before. The cause
-is not known.
+one span (3.4 ms: nearly the whole picture of some 90 fields, after the transmitter came on and before the panel was set again). Those
+rows of the panel then show the field before. The cause of the narrow strips in the other spans is not known. It is not the settings alone:
+30 such spans of 2026-12-20, on a build from before them, had 2.0 % (361 of 17983, by 0.6 ms at most).
 
 The quick bar's **Picture** opens a page in its place over the live picture ([adjust.c](adjust.c)): the camera (1 to 4, a set of values each; the goggles
 cannot tell cameras apart, so it is chosen here), brightness, contrast and colour from -10 to +10, and Reset for the camera in use. The
@@ -531,9 +532,10 @@ The order does not mean roles; everyone here made the mod better.
 
 - [kalabayevaltair](https://github.com/kalabayevaltair): Live Spectrum, the continuous frequency sweep in Search
 
-Tangzlol-FPV Mod 0.3.8 (our own version numbers) is upstream's [v0.7.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.7.0)
+Tangzlol-FPV Mod 0.3.8 and 0.3.9 (our own version numbers) are upstream's [v0.7.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.7.0)
 with this fork's changes: Thai on the goggles, the raw I/Q recorder, the viewer's latency figures in `radio.log`, noisy
-lines held, the headband's antennas left unused and the goggles' date set again where the 2.4 GHz module was held in reset.
+lines held, the headband's antennas left unused and the goggles' date set again where the 2.4 GHz module was held in reset; 0.3.9
+adds the signal alarm, the finder, the picture's brightness, contrast and colour, and the wait for DJI's UI at a start.
 
 Thank you also to everyone who tested the mod, reported problems and shared ideas.
 
