@@ -1,112 +1,218 @@
 <div align="center">
 
-<a href="https://tinkerglass.org">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-    <img alt="tinkerglass" src="docs/images/logo-light.svg" width="400">
-  </picture>
-</a>
+# TinkerGlass Mod Tangzlol_FPV
 
-### Mods for the DJI Goggles 3, installed from the browser
+### Analog FPV on the DJI Goggles 3, with a signal alarm, a lost-drone finder and Thai menus
 
-[![Latest release](https://img.shields.io/github/v/release/tinkerglass-org/tinkerglass?color=0a7266&label=release)](https://github.com/tinkerglass-org/tinkerglass/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/tinkerglass-org/tinkerglass/ci.yml?branch=main&label=CI)](https://github.com/tinkerglass-org/tinkerglass/actions/workflows/ci.yml)
-[![Firmware](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftinkerglass-org%2Ftinkerglass%2Fmain%2Fcontract%2Ffirmware.json&query=%24.latest&color=0b64a0&label=Goggles%203%20firmware)](contract/firmware.json)
+An unofficial fork of [tinkerglass](https://github.com/tinkerglass-org/tinkerglass) by Tangzlol_FPV
+
+![Analog FPV 0.3.9](https://img.shields.io/badge/Analog%20FPV-0.3.9%20test%20version-0a7266)
+![Firmware 01.00.1600 only](https://img.shields.io/badge/Goggles%203%20firmware-01.00.1600%20only-0b64a0)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-informational)](LICENSE)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/VDQUHDF6An)
 
-**[Website](https://tinkerglass.org)** &nbsp;·&nbsp;
-**[Open the app](https://tinkerglass.org/app/)** &nbsp;·&nbsp;
-**[Discord](https://discord.gg/VDQUHDF6An)** &nbsp;·&nbsp;
-**[Write a mod](docs/mods.md)**
+**[Install from the browser](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/)** &nbsp;·&nbsp;
+**[ติดตั้ง (ภาษาไทย)](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/)** &nbsp;·&nbsp;
+**[Version history](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/about)** &nbsp;·&nbsp;
+**[Original project](https://github.com/tinkerglass-org/tinkerglass)**
 
 </div>
 
 ---
 
-tinkerglass installs, configures and runs mods on the DJI Goggles 3 over USB. Open the web
-app in Chrome or Edge (desktop or Android), click **Install**, and the mods show up in the
-goggles' own menu. There is nothing to download and no account, the stock system partitions
-are never modified, and one click puts the goggles back the way they were.
+With tinkerglass and its Analog FPV mod, the DJI Goggles 3 show analog 5.8 GHz video received by
+their own radio: no receiver module, no soldering. This fork builds on that work and adds tools for
+the pilot. It is free and open source.
 
 > [!WARNING]
-> **Experimental software.** tinkerglass is in early development and is not affiliated with, authorized, or endorsed by DJI. Validated on firmware `01.00.1600`; use at your own risk. See [docs/safety.md](docs/safety.md) for hardware validation status.
+> **Test version, at your own risk.** This is unofficial software for goggles you own. It is not
+> made or endorsed by DJI or by the tinkerglass maintainers. It works on firmware `01.00.1600` only:
+> do not update past it. The goggles have no recovery partition and no known way to reflash them, so
+> read [Before you install](#before-you-install) first.
+
+## What this fork adds
+
+- **Signal alarm.** The goggles beep when the analog picture gets weak: two short beeps near the end
+  of range, three quick ones when the picture tears, two long low ones when it is gone. Set it to
+  Off, Soft or Loud. It starts at Soft.
+- **Lost-drone finder.** Push the joystick up and choose **Lost drone**. The goggles beep faster as
+  the drone's video signal gets stronger, and show the level, the strongest level so far, and how
+  strong it is at the left, middle and right of the headset. It works without a picture. The drone's
+  battery must still be connected and its video transmitter on.
+- **Picture controls.** Brightness, contrast and colour, 10 steps each way, changed over the live
+  picture. Four cameras can each keep their own settings.
+- **Thai on the goggles.** The tinkerglass menus and the Analog FPV pages in Thai or English.
+- **An installer in Thai and English.** It warns when the goggles report `01.00.1600` but run another
+  build inside, and sets the goggles' clock so that recordings get sensible dates.
 
 <p align="center">
-  <img src="docs/images/settings-on-goggles.png" alt="The tinkerglass settings on the goggles, over the stock home screen with the Aurora background" width="720">
+  <img src="docs/images/tangzlol-lost-drone-finder.jpg" alt="The lost-drone finder over a live analog picture: level -48 dB, strongest -44 dB, and bars for left, middle and right" width="720">
   <br>
-  <sub><i>More → tinkerglass: mod settings rendered over the stock menu (captured with <code>./tg dev snap</code>).</i></sub>
+  <sub><i>The lost-drone finder over the live analog picture, with the drone parked on the ground. Menu in Thai.</i></sub>
 </p>
 
-## Highlights
+<p align="center">
+  <img src="docs/images/tangzlol-picture-controls.jpg" alt="The same analog picture twice: brightness, contrast and colour all at 0, then at -2, +3 and +1" width="900">
+  <br>
+  <sub><i>Picture controls. Left: all at 0. Right: brightness -2, contrast +3, colour +1. Menu in Thai.</i></sub>
+</p>
 
-- **Non-destructive on-device runtime:** A 50 KB launcher/supervisor (`tgd`), preload loader, and isolated mod directories. `/system` is never written and stock files remain untouched. On any startup or health-check failure, tinkerglass rolls back to the previous version or falls back cleanly to the stock menu.
-- **Zero-install web app:** Connect via WebUSB, install in one click, and manage mods from an overview. Advanced tools (terminal, remote screen, raw status) live behind Developer mode. Works offline as an installable PWA.
-- **Scriptable CLI (`./tg`):** Build, push RAM-only tries, stream unified logs, inspect status, and test pull requests from the terminal. Every command supports `--json`.
+<p align="center"><sub><i>Both are from the goggles' own recording on 23 December 2026, with test build 0.3.9-b5 (the same code as 0.3.9). Houses and people in the background are blurred.</i></sub></p>
 
-## Mods
-
-Mods can also be installed from separate forge repositories. Use a repository URL to download,
-preview and install its latest release; suggested repositories may not yet be published.
-See [Writing a mod](docs/mods.md).
-
-| Mod | Description |
-|---|---|
-| [PC Display](mods/pcdisplay) | Stream a PC monitor to the goggles over USB with hardware decoding and head tracking (pairs with [eyepiece-pc](https://github.com/tinkerglass-org/eyepiece-pc)). |
-| [Background](mods/background) | Replace the home screen background with bundled presets (`tinkerglass`, `Aurora`, `Stars`, `Contours`) or a custom image. |
-| [OSD Fonts](mods/osd_fonts) | Choose the typeface and the symbols of a Betaflight or INAV OSD overlay, and the typeface of the goggles' own readouts (voltage, battery, timer, bitrate; spacing and icons stay DJI's): INAV's and Betaflight's own sets, Atkinson Hyperlegible, or your own font converted in the app. |
-| [Sounds](mods/sounds) | Customize the button clicks (soft clicks, chimes, bubbles, wood, tick, or off) and the buzzer volume, for the clicks only or for every sound including warnings *(experimental)*. |
-| [Aircraft List](mods/aircraft_list) | Hide aircraft you don't fly from the goggles' Select Aircraft list; pairing and switching stay as they are. |
-| [Analog FPV](mods/analog) | Analog 5.8 GHz video, received by the goggles' own radio: no receiver module, no PC *(experimental)*. |
-| [template](mods/template) | Minimal starter template for authoring new mods. |
-| Core ([display](device/core/display), [menu](device/core/menu)) | Always installed: *More* menu integration, the console on joystick left from the home screen, UI-hide lease, and health monitoring. |
-
-## Quick start
-
-1. Power on the goggles (firmware `01.00.1600`) and connect them over USB.
-2. Open the [web app](https://tinkerglass.org/app/) (or run `./tg web` locally).
-3. Click **Connect**, preview desired releases, then **Install** (or **Try** for a RAM-only session). The web app uses a configured mod proxy.
-
-On Windows, the goggles' *BULK Interface (Interface 4)* needs the WinUSB driver once ([Zadig](https://zadig.akeo.ie)).
-iPhone and iPad can't connect: iOS has no WebUSB.
-
-## Community and support
-
-- **[Discord](https://discord.gg/VDQUHDF6An):** questions, ideas for mods, and showing what you built.
-- **[Issues](https://github.com/tinkerglass-org/tinkerglass/issues):** bugs and feature requests. `./tg logs` output and your firmware version help a lot.
-- **[Discussions](https://github.com/tinkerglass-org/tinkerglass/discussions):** longer-form questions and proposals.
-
-## Development
-
-```sh
-pnpm install          # Requires Node.js >= 24
-./tg doctor           # Check local tools (adb, Android NDK, gh); Windows: .\tg or pnpm tg
-./tg web              # Build platform and start the dev app at http://localhost:5173/app/
-./tg dev push         # Build and push the working tree to RAM on the goggles
-./tg logs -f          # Follow unified device, bridge, and kernel logs
-./tg dev test         # Run host test suite (tgd safety, install flow, planner, DUML)
-```
-
-Documentation: [Development & releases](docs/dev.md) · [Writing a mod](docs/mods.md) · [Architecture](docs/architecture.md) · [Safety & hardware status](docs/safety.md) · [Agent instructions](AGENTS.md)
-
-Pull requests are welcome. Every PR is built by CI, and `./tg dev push --pr=<n>` tries its
-bundle on your goggles without installing anything.
+<p align="center">
+  <img src="docs/images/tangzlol-thai-menu.png" alt="The Analog FPV settings in Thai, shown over the DJI home screen" width="720">
+  <br>
+  <sub><i>The Analog FPV settings in Thai, captured on real goggles on 15 December 2026 with an earlier build.</i></sub>
+</p>
 
 <details>
-<summary><b>Repository layout</b></summary>
+<summary><b>Smaller changes, and where this fork differs from the original on purpose</b></summary>
 
-```text
-contract/        Single source of truth for device paths, labels, limits, and firmware matrix
-device/sdk/      Mod SDK (tg.h) and shared hardware hub interface (tg_hub.h)
-device/runtime/  tgd (launcher, supervisor, installer), preload loader, init .rc
-device/core/     core.display, core.menu, core.settings, core.hub
-host/core/       Shared TypeScript core used by both the web app and CLI
-host/cli/        ./tg CLI
-host/web/        SvelteKit static web app
-```
+- After switching on, analog waits for DJI's own screen to be ready before it starts. Before this,
+  the menu buttons sometimes did nothing after a restart with analog on.
+- Noisy lines show the line from the frame before, for up to two frames. The original changed this;
+  we kept the older behaviour after our own test flights.
+- Only the four fold-out antennas are used. The original can also switch to the ones in the headband.
+- If the goggles' 2.4 GHz module, which keeps the time, had to be reset for analog, the date is set
+  again afterwards. This part has not yet been seen running on real goggles.
+- For developers: record the raw radio signal to the SD card and replay it through the same code on
+  a PC. See the [Analog FPV notes](mods/analog/README.md#recording-the-radios-frames-tangzlol-fpv-mod).
 
 </details>
 
+## What comes from tinkerglass
+
+The platform, the installer's foundation and the analog reception itself are the work of the
+tinkerglass project and the Analog FPV authors. That includes the receive code in the goggles'
+radio, the four-antenna combining, the video decoder, band search and Live Spectrum, the quick bar,
+the reception display and recording. Analog FPV 0.3.9 here is based on the original's analog
+**v0.7.0**. The version numbers are our own, so our 0.3.9 is not older than their 0.7.0.
+
+The other mods, such as PC Display, Background, OSD Fonts and Sounds, are also theirs.
+
+If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
+
+## What has been tested
+
+| | Flown | On the bench | Not tested yet |
+|---|---|---|---|
+| **Signal alarm** | Yes, 23 Dec 2026 | Yes | Whether its timing and loudness suit every setup |
+| **Lost-drone finder** | Opened during the 23 Dec session | Yes | Finding a drone that is really lost |
+| **Picture controls** | Yes, 23 Dec 2026 | Yes | |
+| **NTSC cameras** | Yes | Yes | |
+| **PAL cameras** | No | Synthetic signal only, by the original project | A real PAL camera |
+
+The flights on 23 December used one set of goggles and NTSC cameras. The goggles' log shows about
+twelve and a half minutes of picture in four stretches. The weak-signal alarm sounded twice in
+flight, and the lost-picture alarm sounded all four times the video transmitter was switched off.
+
+**Known limits**
+
+- The alarm is a help, not a guarantee. A picture can go without a warning.
+- The finder hears the channel, not your drone. Someone else on the same channel can lead you to theirs.
+- In those flights about 2 pictures in 100 had a narrow strip that arrived late and still showed the
+  picture before. We do not know the cause yet.
+- Bands H and U use different frequencies here from most published charts. H2, for example, is
+  5703 MHz here and 5693 MHz on most charts. On those bands, go by the frequency, not the channel name.
+- We have not measured the delay from camera to eye ourselves. We have not compared range with other
+  receivers either.
+
+## Before you install
+
+- **Goggles:** DJI Goggles 3 with firmware `01.00.1600`. Not the Goggles 2, the Goggles N3 or any
+  other firmware.
+- **Computer:** Chrome or Edge on a computer, or Chrome on Android, and a USB-C cable. iPhone and
+  iPad cannot connect.
+- **Warranty:** DJI has not authorized this. It may void your warranty.
+- **What it changes:** DJI's own system files are not modified. The mod's files sit beside them, and
+  the radio program is loaded into memory only while analog is on.
+- **While analog is on:** the mod only receives and has no command to transmit. The 2.4 GHz link to
+  DJI's remotes is off.
+- **Your video transmitter:** follow your country's rules on channels and power.
+
+## Install
+
+1. **Windows only, once:** install the WinUSB driver with [Zadig](https://zadig.akeo.ie). Choose
+   **Options → List All Devices**, then **BULK Interface (Interface 4)**, and no other entry.
+2. Close DJI Assistant 2, switch the goggles on and plug them in.
+3. Open the [installer](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/) and click **Connect**.
+4. Tick **Analog FPV**. Choose **Try** to run it until the next power-off, or **Install** to keep it.
+5. On the goggles, press the middle button and go to **Status → Switch → ANALOG**.
+
+**The goggles' menu starts in Thai.** For English, open **More → tinkerglass**, then
+**ม็อด (Mods) → การแสดงผล (Display) → ภาษา (Language) → English**.
+
+Try the alarm on the ground first, then fly close by.
+
+The installer counts successful tries and installs with a random number made by your browser. It
+stores no IP address and nothing from your goggles, and it respects Do Not Track. The site also uses
+Cloudflare Web Analytics.
+[Details](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/about).
+
+## Remove it
+
+- **Uninstall:** connect in the installer, open the **More** tab and choose **Uninstall**. You can
+  keep or delete your settings.
+- **If the menu misbehaves:** tap BACK repeatedly from power-on for about 25 seconds. The goggles
+  then start with DJI's own menu for that session, and you can connect and uninstall.
+- **If you only tried it:** switch the goggles off and on.
+
+We have not yet logged an uninstall of this fork on real goggles. How the platform protects the
+goggles, and what has been checked, is in [docs/safety.md](docs/safety.md).
+
+## Report a problem
+
+Report problems with this fork here or to Tangzlol_FPV at [tangzlol-fpv.com](https://tangzlol-fpv.com),
+**not to the tinkerglass team**. Please say:
+
+- your camera, and whether it is NTSC or PAL
+- the video transmitter's power and the channel
+- what you saw and when, with a recording if you have one
+
+Pilots with **PAL cameras** can help the most: we have no test with one yet.
+
+## Build it yourself
+
+```sh
+pnpm install          # Node.js 24 or newer
+./tg doctor           # checks for adb and the Android NDK
+./tg dev build        # builds the bundle
+./tg dev push         # runs it from memory on the goggles; a reboot undoes it
+```
+
+On Windows, use `.\tg` in place of `./tg`. More: [development](docs/dev.md) ·
+[architecture](docs/architecture.md) · [Analog FPV in detail](mods/analog/README.md) ·
+[safety and hardware status](docs/safety.md).
+
+This repository does not publish a `tinkerglass-mod.zip`, so it cannot be added to the original
+tinkerglass app by its repository URL. Use the installer above.
+
+## ภาษาไทย
+
+ม็อดนี้พัฒนาต่อจาก tinkerglass สำหรับ DJI Goggles 3 เฟิร์มแวร์ 01.00.1600 เท่านั้น ใช้ดูภาพ analog 5.8 GHz
+ด้วยวิทยุของแว่นเอง ส่วนที่ Tangzlol_FPV เพิ่มคือเสียงเตือนเมื่อสัญญาณอ่อน โหมดหาโดรนตก การปรับภาพ และเมนูภาษาไทย
+
+ตอนนี้ยังเป็นรุ่นทดสอบ ใช้โดยยอมรับความเสี่ยงเอง และห้ามอัปเดตเฟิร์มแวร์เกิน 01.00.1600
+[ติดตั้งจากเว็บภาษาไทย](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/)
+
+## Credits
+
+This fork stands on other people's work. Thank you to:
+
+- **[tinkerglass](https://github.com/tinkerglass-org/tinkerglass)** by Zuim and contributors: the platform and the installer
+- **[Analog FPV](https://github.com/tinkerglass-org/tinkerglass-mod-analog)** by
+  [MacieGx](https://github.com/MacieGx), [yi5](https://github.com/0x796935),
+  [LAP87](https://github.com/LAP87) ([OpenDJI](https://github.com/LAP87/OpenDJI)) and contributors.
+  Everyone is named in the [mod's credits](mods/analog/README.md#credits)
+- **[kalabayevaltair](https://github.com/kalabayevaltair):** Live Spectrum
+- **[dmitrii-galantsev](https://github.com/dmitrii-galantsev):** the method our date fix is ported from
+  ([tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock))
+- **toolya — https://toolya.dev** and **[natartos](https://github.com/grom-labs/natartos)** by grom-labs, which tinkerglass is based on
+- **[Noto Sans Thai](https://github.com/notofonts/thai):** the Thai font, SIL Open Font License
+
 ## License
 
-AGPL-3.0-or-later. Based on [toolya](https://toolya.dev) and [natartos](https://github.com/grom-labs/natartos) by grom-labs; see [NOTICE](NOTICE). Not affiliated with, authorized, or endorsed by DJI.
+[AGPL-3.0-or-later](LICENSE), like the original. The notices of every project it is based on are in
+[NOTICE](NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+
+Not affiliated with, authorized, or endorsed by DJI or the tinkerglass maintainers. DJI and Goggles 3
+are trademarks of SZ DJI Technology Co., Ltd.
