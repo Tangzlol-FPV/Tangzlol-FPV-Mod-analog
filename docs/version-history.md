@@ -18,7 +18,7 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
 
 | Version | Date | Status | Flown | Based on the original analog |
 |---|---|---|---|---|
-| [0.3.10](#analog-fpv-0310) | 28 Dec 2026 | Released | In part: its test build b4, 28 Dec | v0.7.0 |
+| [0.3.10](#analog-fpv-0310) | 29 Dec 2026 | Released | In part: its test build b4, 28 Dec | v0.7.0 |
 | [0.3.10-b1 to b6](#test-builds-0310-b1-to-b6) | 27 to 28 Dec 2026 | Test builds | b4 only | v0.7.0 |
 | [0.3.9](#analog-fpv-039) | 24 Dec 2026 | Released | Yes, 23 Dec (as 0.3.9-b5) | v0.7.0 |
 | [0.3.9-b1 to b5](#test-builds-039-b1-to-b5) | 22 to 23 Dec 2026 | Test builds | b5 only | v0.7.0 |
@@ -33,7 +33,7 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
 
 ## Analog FPV 0.3.10
 
-**Released 28 December 2026.** [Release page](https://github.com/Tangzlol-FPV/Tangzlol-FPV-Mod-analog/releases/tag/0.3.10)
+**Released 29 December 2026.** [Release page](https://github.com/Tangzlol-FPV/Tangzlol-FPV-Mod-analog/releases/tag/0.3.10)
 
 - **An aiming frame for the lost-drone finder.** Stand still and look slowly to the left and to the right. The goggles
   compare what the left and the right fold-out antenna hear, and put a blinking frame over the picture, about where the
@@ -42,23 +42,26 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
 - **The finder is a mod of its own,** [Lost drone finder](../mods/tangzlol_finder/README.md) 0.2.1. It opens from the same place.
 - **New base for everything around it:** tinkerglass as of 27 December 2026, newer than its last release. From the original:
   faster menus and no lost presses, mods switched from the home page, the RC Motion 3 as a pointer, an Info page
-  with temperatures, colour themes, a new USB mode in which the SD card shows up on the computer, and an installer that
+  with temperatures, colour themes, a new USB mode in which the SD card of some goggles shows up on the computer, and an installer that
   talks to running mods without ADB, checks for mods of other programs and says how much space an install takes.
 - **The other mods at their newest versions,** and Themes by stv0g as a new one. Network now starts on 2.4 GHz,
-  and a 5 GHz choice from before goes back to it once.
+  and a 5 GHz choice from before goes back to it once. PC Display now needs version 0.5.0 of the eyepiece-pc program.
 - **Quality of Life 0.2.0** by yi5 and contributors, also new here, for flying DJI drones: hides DJI's nagging messages and
   parts of its OSD, one switch each. It is not ticked by default. It goes by the words of DJI's messages (English and
   German) and can hide an important warning by mistake: switch on only what you need. Its FCC mode is set to Auto, which
   leaves things as they are, or goes by the marker file `ham_cfg_support` if you once put one there yourself; FCC power is
-  only for places whose radio rules allow it. We have not tried this mod on goggles ourselves.
+  only for places whose radio rules allow it. On our goggles we have only seen that it starts.
 - The analog reception is that of 0.3.9, still on the original's v0.7.0.
 
 **Tested:** four searches for a drone on the ground, all on 28 December by one pilot, who walked up to it every time. In the
 open with 0.3.10-b4: the frame came after 48 and 52 seconds. Indoors with 0.3.10-b6, whose finder is the released one but for
-its words on the screen: after 7 and 9 seconds, but from the signal's strength alone.
+its words on the screen: after 7 and 9 seconds, but from the signal's strength alone. 0.3.10 itself was installed for good
+on 29 December: after a restart everything started, analog with a recording and the finder too, and a Windows 10
+computer connected to the goggles from the site and with eyepiece-pc 0.5.0.
 
 **Not known yet:** whether the frame comes as soon in the open, and how far off it is. Its first direction can be some 30
-degrees off. A drone that is really lost has not been looked for.
+degrees off. A drone that is really lost has not been looked for. 0.3.10 itself has not been flown, and its USB mode has
+been tried with Windows 10 only.
 
 ### Test builds 0.3.10-b1 to b6
 
@@ -205,7 +208,7 @@ contributors. Full credits are in the [README](../README.md#credits) and in the
 
 ประวัติงานของม็อดนี้ตั้งแต่วันแรก ใหม่สุดอยู่บน ทุกรุ่นที่ปล่อยยังเป็นรุ่นทดสอบ และทดสอบด้วยแว่นชุดเดียวกับกล้อง NTSC เท่านั้น
 
-- **0.3.10** (28 ธ.ค. 2026, ปล่อยแล้ว): กรอบเล็งบอกทิศสำหรับหาโดรนตก ตัวหาโดรนเป็นม็อดของตัวเอง และฐานใหม่จาก tinkerglass ถึง 27 ธ.ค. พร้อมม็อดรุ่นใหม่ กับม็อดใหม่ Themes และ Quality of Life
+- **0.3.10** (29 ธ.ค. 2026, ปล่อยแล้ว): กรอบเล็งบอกทิศสำหรับหาโดรนตก ตัวหาโดรนเป็นม็อดของตัวเอง และฐานใหม่จาก tinkerglass ถึง 27 ธ.ค. พร้อมม็อดรุ่นใหม่ กับม็อดใหม่ Themes และ Quality of Life
 - **0.3.10-b1 ถึง b6** (27 ถึง 28 ธ.ค., รุ่นทดสอบ): ทำกรอบเล็งทีละขั้น ตัวที่ลองในที่โล่งและบินคือ b4
 - **0.3.9** (24 ธ.ค. 2026, ปล่อยแล้ว, บินแล้ว): เสียงเตือนสัญญาณ โหมดหาโดรนตก ปรับภาพ และแก้ปุ่มเมนูไม่ตอบสนองหลังเปิดแว่น
 - **0.3.9-b1 ถึง b5** (22 ถึง 23 ธ.ค., รุ่นทดสอบ): ทำทีละส่วนจนเป็น 0.3.9 ตัวที่บินคือ b5

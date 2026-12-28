@@ -327,7 +327,8 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
   0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0: one NTSC flight on goggles, 2026-12-21; 0.3.9 as
   0.3.9-b5: NTSC flights on 2026-12-23, below; 0.3.10-b3 for a minute on the bench and 0.3.10-b4 for a quarter of an hour, also
   in flight, on 2026-12-28; 0.3.10-b6, b4 but for its number, for some minutes indoors that evening; 0.3.10 is b6 but for its
-  number, on a newer tinkerglass):
+  number, on a newer tinkerglass: two and a half minutes indoors on 2026-12-29, started at power-on with Quality of Life loaded, with a
+  recording and the finder: the picture came as soon as with 0.3.9):
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
     0.3.4 was made without it.
   - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in

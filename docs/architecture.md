@@ -497,7 +497,8 @@ programs can be connected at once (the web app and eyepiece-pc). Values: `contra
   (it searches the name for that word). When a host configures USB, `vold` unmounts the card
   from the goggles and exports it; when the host goes away, the goggles take it back. While a
   PC is connected the goggles therefore have no card (no recording, no album), exactly as in
-  DJI's own mode.
+  DJI's own mode. Where DJI's `persist.dji.storage.exportable` is 0, `vold` does not export it: the card
+  stays with the goggles and the PC's drive is empty (seen on one pair of Goggles 3, 2026-12-29).
 - **Windows binds WinUSB without a driver step.** Each of our interfaces is its own one-interface
   FunctionFS function (Windows' composite driver fails with code 10 on a function with several)
   carrying an MS OS descriptor (`WINUSB` + `DeviceInterfaceGUID`); the mode has its own

@@ -98,13 +98,15 @@ installer that talks to running mods over USB without ADB. What each of these is
 [CHANGELOG.md](CHANGELOG.md).
 
 The other mods, such as Themes (by stv0g), Quality of Life (by yi5), PC Display, Screen Cast, Background,
-OSD Fonts and Sounds, are also theirs, at the versions released by then.
+OSD Fonts and Sounds, are also theirs, at the versions released by then. PC Display now needs version 0.5.0 of the
+eyepiece-pc program: older ones cannot connect to the goggles any more.
 
 Quality of Life has an FCC mode for DJI drones. It is set to Auto, which leaves things as they are, or goes by the
 marker file `ham_cfg_support` if you once put one there yourself. FCC transmit power is higher than many countries
 allow: turn it on only where your local radio rules permit it. The settings on the goggles do not show this warning.
 The mod goes by the words of DJI's messages (English and German) and by the names of the OSD's parts, so it can hide
-an important warning by mistake: switch on only what you need.
+an important warning by mistake: switch on only what you need. On our goggles we have only seen that it starts: none
+of its hiding switches has been tried, nor a DJI drone.
 
 If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 
@@ -116,6 +118,7 @@ If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 | **Lost-drone finder** | Opened during the 23 Dec session | Yes | Finding a drone that is really lost |
 | **Its aiming frame** | Never: on the ground only | Four searches on 28 Dec 2026 | In the open as it is now; how far off it is |
 | **Picture controls** | Yes, 23 Dec 2026 | Yes | |
+| **The new base and USB mode** | No | Installed for good, restarted and connected to a Windows 10 computer, 29 Dec 2026 | Flying with it, other computers |
 | **NTSC cameras** | Yes | Yes | |
 | **PAL cameras** | No | Synthetic signal only, by the original project | A real PAL camera |
 
@@ -148,7 +151,7 @@ The fork started on 15 December 2026. Every release so far is a test version.
 
 | Version | Released | What it brought |
 |---|---|---|
-| **0.3.10** | 28 Dec 2026 | An aiming frame for the finder, which is a mod of its own now, and tinkerglass of 27 December 2026 as the new base |
+| **0.3.10** | 29 Dec 2026 | An aiming frame for the finder, which is a mod of its own now, and tinkerglass of 27 December 2026 as the new base |
 | **0.3.9** | 24 Dec 2026 | Signal alarm, lost-drone finder, picture controls |
 | **0.3.8** | 21 Dec 2026 | The original's analog v0.7.0 as the new base, and a fix for the goggles' date |
 | **0.3.5** | 18 Dec 2026 | The original's analog v0.6.0 as the new base, with a delay that no longer grows in flight |
