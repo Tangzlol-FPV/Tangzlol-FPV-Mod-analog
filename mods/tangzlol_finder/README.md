@@ -4,6 +4,9 @@ A mod for [tinkerglass](https://github.com/tinkerglass-org/tinkerglass) on DJI G
 analog video transmitter. It needs the [Analog FPV](https://github.com/tinkerglass-org/tinkerglass-mod-analog) mod, which receives that
 signal with the goggles' own radio, and it only listens: the drone's battery has to be connected and its transmitter on.
 
+**For now it needs the Analog FPV 0.3.10 of [Tangzlol-FPV Mod analog](https://github.com/Tangzlol-FPV/Tangzlol-FPV-Mod-analog)**, a fork: tinkerglass's
+own Analog FPV does not send the levels yet.
+
 ## Use
 
 1. Turn analog on and tune it to the drone's channel, or stay on it after a crash.
