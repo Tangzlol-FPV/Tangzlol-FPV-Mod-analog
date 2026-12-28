@@ -27,7 +27,7 @@
 
 static inline uint32_t finder_color(int heard) { return heard == FIND_PICTURE ? FD_GOOD : heard == FIND_CARRIER ? FD_AMBER : FD_DIM; }
 
-#define FD_FOOT "Turn slowly, walk where it beeps faster"
+#define FD_FOOT "Lift the goggles, go where it beeps faster"
 static inline const char *finder_keys(int sound)
 {
     return sound ? "UP  direction  \xc2\xb7  OK  sound off  \xc2\xb7  LEFT  reset  \xc2\xb7  BACK  close"

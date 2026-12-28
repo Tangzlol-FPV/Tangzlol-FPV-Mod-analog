@@ -739,8 +739,8 @@ Weaker
 Strongest %d dB
 แรงสุด %d dB
 
-Turn slowly, walk where it beeps faster
-หมุนตัวช้าๆ แล้วเดินไปทางที่เสียงถี่ขึ้น
+Lift the goggles, go where it beeps faster
+หมุนตัวช้าๆ แล้วยกแว่นขึ้น เดินไปทางที่เสียงถี่ขึ้น
 
 OK  sound off
 OK  ปิดเสียง
@@ -784,11 +784,11 @@ Look slowly far to the left, then to the right
 Turn until the frame is in the middle
 หันจนกรอบอยู่กลางจอ
 
-Straight ahead: walk this way
-ตรงหน้าแล้ว เดินไปทางนี้ได้เลย
+Straight ahead: lift the goggles and walk this way
+ตรงหน้าแล้ว ยกแว่นขึ้นดูทาง แล้วเดินไปทางนี้
 
-Probably this way: walk, and look left and right
-น่าจะทางนี้ เดินไปพลางหันซ้ายขวา
+Probably this way: lift the goggles, walk, look again
+น่าจะทางนี้ ยกแว่นขึ้นดูทาง เดินไป แล้วส่องใหม่
 
 Roughly there. Another turn makes it better
 อยู่แถวนั้น หมุนตัวอีกรอบจะแม่นขึ้น
@@ -796,8 +796,8 @@ Roughly there. Another turn makes it better
 Very near: look round you
 ใกล้มากแล้ว มองหารอบตัว
 
-No clear direction: turn again, or walk a little
-ทิศยังไม่ชัด หมุนอีกรอบ หรือเดินไปอีกหน่อย
+No clear direction: turn again, or try another spot
+ทิศยังไม่ชัด หมุนอีกรอบ หรือย้ายที่แล้วลองใหม่
 
 Not a compass: about this way
 ไม่ใช่เข็มทิศ บอกได้แค่ประมาณ

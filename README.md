@@ -243,8 +243,10 @@ This fork stands on other people's work. Thank you to:
   [LAP87](https://github.com/LAP87) ([OpenDJI](https://github.com/LAP87/OpenDJI)) and contributors.
   Everyone is named in the [mod's credits](mods/analog/README.md#credits)
 - **[kalabayevaltair](https://github.com/kalabayevaltair):** Live Spectrum
-- **[dmitrii-galantsev](https://github.com/dmitrii-galantsev):** the method our date fix is ported from
+- **[dmitrii-galantsev](https://github.com/dmitrii-galantsev):** Network, and the method our date fix is ported from
   ([tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock))
+- **[stv0g](https://github.com/stv0g):** Themes. **[rodrigoniebla-cyber](https://github.com/rodrigoniebla-cyber):** Screen Cast.
+  **Zuim** and **grom-labs:** Background and the other mods on the site
 - **toolya — https://toolya.dev** and **[natartos](https://github.com/grom-labs/natartos)** by grom-labs, which tinkerglass is based on
 - **[Noto Sans Thai](https://github.com/notofonts/thai):** the Thai font, SIL Open Font License
 

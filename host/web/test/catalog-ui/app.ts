@@ -15,12 +15,17 @@ export const app = {
   screen: "marketplace",
   snapshot: null as InstalledMods | null,
   previews: [] as { selections: string[]; remove: string[]; local: string[] }[],
+  /** what the preview answers with; none: it records the request and fails */
+  ready: null as unknown,
+  backend: { ram: true },
+  g: { systemInfo: async () => ({ memory: null, disks: [{ device: "/dev/block/mmcblk0p22", mount: "/vendor", totalKb: 512000, usedKb: 409600, freeKb: 102400 }] }) },
   async installedSnapshot() { return this.snapshot; },
   async loadBundle() {},
   async releaseMarketplace() {},
   async previewMarketplace(selections: { source: { url: string }; tag: string }[], remove: string[], _files: File[],
-    _expected: unknown, local: string[]): Promise<never> {
+    _expected: unknown, local: string[]): Promise<unknown> {
     this.previews.push({ selections: selections.map((mod) => `${mod.source.url}@${mod.tag}`), remove: [...remove], local: [...local] });
+    if (this.ready) return this.ready;
     throw new Error("preview recorded");
   },
   async install() {},

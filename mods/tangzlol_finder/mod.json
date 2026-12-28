@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "tangzlol_finder",
   "name": "Lost drone finder",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "summary": "Find a drone that is down by its analog video signal.",
   "description": "For a drone that lies somewhere with its battery connected. A card over the analog picture shows how strong its video transmitter is heard, the strongest so far and which side of the headset hears it best, and beeps faster the closer you get. A second page puts a blinking frame about where the signal comes from. It only listens, and it is no compass. Needs Analog FPV, tuned to the drone's channel.",
   "authors": [{ "name": "Tangzlol_FPV", "github": "https://github.com/Tangzlol-FPV" }],

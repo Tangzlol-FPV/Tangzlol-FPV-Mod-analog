@@ -106,12 +106,15 @@ static void cards(void)
             CHECK(inked(SCREEN, CARD) == 0);
         }
         char t[160];
-        const int w = tg_ui_text_width(&a, TG_FONT_STRONG, aim_advice(&v, t, sizeof t)) + tg_ui_text_width(&a, TG_FONT_STRONG, "-100 dB");
+        const char *says = aim_advice(&v, t, sizeof t);
+        CHECK(!strstr(says, "walk") || strstr(says, "lift the goggles"));       /* nobody walks with the screen before the eyes */
+        const int w = tg_ui_text_width(&a, TG_FONT_STRONG, says) + tg_ui_text_width(&a, TG_FONT_STRONG, "-100 dB");
         if (w > widest) widest = w;
         const int fw = tg_ui_text_width(&a, TG_FONT_SMALL, AIM_FOOT) + tg_ui_text_width(&a, TG_FONT_SMALL, aim_keys(&v));
         if (fw > widest) widest = fw;
         CHECK(w <= AD2_W - 60 - 24); CHECK(fw <= AD2_W - 60 - 24);
     }
+    CHECK(!strcmp(FD_FOOT, "Lift the goggles, go where it beeps faster"));
     for (int i = 0; i < 2; i++) {                        /* the level page */
         const int w = tg_ui_text_width(&a, TG_FONT_SMALL, FD_FOOT) + tg_ui_text_width(&a, TG_FONT_SMALL, finder_keys(i));
         if (w > widest) widest = w;
@@ -138,13 +141,13 @@ static void words(void)
 #define SAYS(w) (!strcmp(aim_advice(&v, t, sizeof t), w))
     v.waiting = 1; CHECK(SAYS("One moment")); v.waiting = 0;
     CHECK(SAYS("Turn round once, slowly, with your whole body"));
-    f.seen = AIM_SEEN; CHECK(SAYS("No clear direction: turn again, or walk a little"));
+    f.seen = AIM_SEEN; CHECK(SAYS("No clear direction: turn again, or try another spot"));
     v.waves = 1; CHECK(SAYS("Look slowly far to the left, then to the right"));
     long was = bar(&v, FD_GOOD);
     CHECK(was < 20);
     for (int i = 1; i <= 10; i++) { v.way = (float)i / 10; const long n = bar(&v, FD_GOOD); CHECK(n > was); was = n; }
     CHECK(was > AD2_W - 80);
-    v.vain = 1; CHECK(SAYS("No clear direction: turn again, or walk a little"));
+    v.vain = 1; CHECK(SAYS("No clear direction: turn again, or try another spot"));
     /* very near it, before anything else: from there on it is a matter of looking. The bar is the signal's */
     s.db = -35; f.close = 1; CHECK(SAYS("Very near: look round you"));
     v.vain = 0; CHECK(SAYS("Very near: look round you"));
@@ -154,9 +157,9 @@ static void words(void)
     f.close = 0; CHECK(SAYS("Look slowly far to the left, then to the right"));
     s.heard = 0; CHECK(SAYS("Nothing heard yet")); s.heard = FIND_PICTURE;
     f.state = AIM_LIVE; f.fit.err = 5; v.fine = 1; CHECK(SAYS("Turn until the frame is in the middle"));
-    v.ahead = 1; CHECK(SAYS("Straight ahead: walk this way"));
+    v.ahead = 1; CHECK(SAYS("Straight ahead: lift the goggles and walk this way"));
     f.close = 1; CHECK(SAYS("Very near: look round you")); f.close = 0;
-    v.wide = 1; CHECK(SAYS("Probably this way: walk, and look left and right"));
+    v.wide = 1; CHECK(SAYS("Probably this way: lift the goggles, walk, look again"));
     v.ahead = 0; CHECK(SAYS("Turn until the frame is in the middle"));
     v.ahead = 1; v.wide = 0;
     v.fine = 0; CHECK(SAYS("Roughly there. Another turn makes it better"));

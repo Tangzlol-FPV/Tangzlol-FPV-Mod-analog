@@ -258,7 +258,7 @@
                 <span class="mod-ico"><Icon name={modIcon(m.manifest?.id ?? m.id)} size={18} /></span>
                 <span class="mod-meta">
                   <span class="mod-name">{m.manifest?.name ?? m.id}</span>
-                  <span class="mod-ver muted">{m.version}{marketplace?.mods.find((item) => item.id === m.id)?.incompatible ? " · incompatible" : ""}</span>
+                  <span class="mod-ver muted">{m.version}{marketplace?.mods.find((item) => item.id === m.id)?.incompatible ? " · ใช้กับระบบรุ่นนี้ไม่ได้" : ""}</span>
                 </span>
                 {#if dirtyMods[m.id]}
                   <span class="unsaved-dot" title="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก" aria-label="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก"></span>

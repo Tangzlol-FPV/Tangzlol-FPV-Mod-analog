@@ -273,5 +273,7 @@
     .theme-btn { width: 44px; height: 44px; }
     .app { padding-inline: 18px; }
   }
-  @media (max-width: 400px) { .hide-xs { display: none !important; } }
+  /* this fork's header has its logo and the other language too: "about" (also in the footer) goes first, then the two-lens mark */
+  @media (max-width: 480px) { .hide-xs { display: none !important; } }
+  @media (max-width: 400px) { .brand svg { display: none; } }
 </style>

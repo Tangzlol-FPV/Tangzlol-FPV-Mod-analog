@@ -110,7 +110,7 @@ static inline aim_box_t aim_draw_mark(tg_ui *ui, const aim_view_t *v, aim_place_
     return b;
 }
 
-/* What to do now, in one line */
+/* What to do now, in one line. The goggles cover the eyes: whoever is to walk is told to lift them first */
 static inline const char *aim_advice(const aim_view_t *v, char *t, size_t n)
 {
     const aim_find_t *a = v->a;
@@ -125,11 +125,11 @@ static inline const char *aim_advice(const aim_view_t *v, char *t, size_t n)
         return t;
     }
     if (a->state == AIM_LIVE) return !v->fine ? "Roughly there. Another turn makes it better" : !v->ahead ? "Turn until the frame is in the middle"
-                                     : v->wide ? "Probably this way: walk, and look left and right" : "Straight ahead: walk this way";
+                                     : v->wide ? "Probably this way: lift the goggles, walk, look again" : "Straight ahead: lift the goggles and walk this way";
     if (!v->f->heard) return "Nothing heard yet";
     if (v->waves && !v->vain) return "Look slowly far to the left, then to the right";
     if (!v->waves && a->seen < AIM_SEEN) return "Turn round once, slowly, with your whole body";
-    return "No clear direction: turn again, or walk a little";
+    return "No clear direction: turn again, or try another spot";
 }
 #define AIM_FOOT "Not a compass: about this way"
 static inline const char *aim_keys(const aim_view_t *v)

@@ -39,12 +39,13 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
   compare what the left and the right fold-out antenna hear, and put a blinking frame over the picture, about where the
   video transmitter's signal comes from. Off the screen, an arrow at the edge shows which way to turn. When the
   picture is gone, a blue frame shows which way the pilot last looked, for 30 minutes.
-- **The finder is a mod of its own,** [Lost drone finder](../mods/tangzlol_finder/README.md) 0.2.0. It opens from the same place.
+- **The finder is a mod of its own,** [Lost drone finder](../mods/tangzlol_finder/README.md) 0.2.1. It opens from the same place.
 - **New base for everything around it:** tinkerglass as of 27 December 2026, newer than its last release. From the original:
   faster menus and no lost presses, mods switched from the home page, the RC Motion 3 as a pointer, an Info page
   with temperatures, colour themes, a new USB mode in which the SD card shows up on the computer, and an installer that
   talks to running mods without ADB, checks for mods of other programs and says how much space an install takes.
-- **The other mods at their newest versions,** and Themes by stv0g as a new one. Network now starts on 2.4 GHz.
+- **The other mods at their newest versions,** and Themes by stv0g as a new one. Network now starts on 2.4 GHz,
+  and a 5 GHz choice from before goes back to it once.
 - The analog reception is that of 0.3.9, still on the original's v0.7.0.
 
 **Tested:** four searches for a drone on the ground, all on 28 December by one pilot, who walked up to it every time. In the

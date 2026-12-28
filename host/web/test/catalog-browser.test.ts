@@ -82,7 +82,7 @@ class Page {
 interface Card { repository: string; selectValue: string; version: string; versions: string[]; options: string[]; checked: boolean; selected: string; text: string }
 const CARD = `document.querySelector('li[data-card="remote%3Aalpha"]')`;
 
-async function withCatalog(scenario: string, body: (page: Page) => Promise<void>) {
+async function withCatalog(scenario: string, body: (page: Page) => Promise<void>, define: Record<string, string> = {}) {
   const profile = tmpDir("tg-catalog-browser-");
   let server: ViteDevServer | undefined, browser: ChildProcess | undefined, shutdown: (() => Promise<void>) | undefined;
   try {
@@ -96,7 +96,7 @@ async function withCatalog(scenario: string, body: (page: Page) => Promise<void>
         { find: "$app/paths", replacement: `${ui}paths.ts` },
         { find: "$app/navigation", replacement: `${ui}navigation.ts` },
       ] },
-      define: { "import.meta.env.VITE_TG_MOD_PROXY": JSON.stringify("https://proxy.example") },
+      define: { "import.meta.env.VITE_TG_MOD_PROXY": JSON.stringify("https://proxy.example"), ...define },
       server: { host: "127.0.0.1", port: 0, fs: { allow: [root] }, hmr: false },
     });
     await server.listen();
@@ -240,4 +240,17 @@ test("choosing another repository while a local checkout is selected shows its r
     assert.deepEqual([shown.repository, shown.version, shown.checked], [B, release("b"), true], "choosing B's release replaces the checkout");
     assert.deepEqual(await preview(page), { selections: [`${B}@v1.0.0`], remove: [], local: [] });
   });
+});
+
+test("a site with its own mods says how much space the install takes, and offers to install for good", { skip: !chrome && "needs Chrome or Chromium (CHROME)", timeout: 120000 }, async () => {
+  await withCatalog("own", async (page) => {
+    const press = `[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "ดูก่อนติดตั้ง" && !b.disabled)`;
+    await page.until("the preview button", `!!${press}`);
+    await page.eval(`${press}.click()`);
+    await page.until("the review", `[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "ติดตั้งตามรายการนี้")`);
+    await delay(500);
+    const review = await page.eval<string>(`document.querySelector('section[aria-label="รายการที่เตรียมไว้"]').innerText.replace(/\\s+/g, " ")`);
+    assert.match(review, /ขนาดที่ติดตั้ง 3\.0 MB/);
+    assert.match(review, /แว่นเหลือที่ว่าง 100 MB/);
+  }, { "import.meta.env.VITE_TZ_OWN_MODS": JSON.stringify("1") });
 });

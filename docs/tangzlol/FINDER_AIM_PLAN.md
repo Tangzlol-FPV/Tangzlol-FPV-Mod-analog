@@ -2,7 +2,7 @@
 
 Status 2026-12-28: tried on goggles as a part of the quick bar (0.3.10-b1, b2 and b3, below), and in the open as a mod of its own,
 [mods/tangzlol_finder](../../mods/tangzlol_finder) 0.1.0 with Analog FPV 0.3.10-b4, which gives it what it needs. 0.2.0 with 0.3.10-b6, which shows a frame much
-sooner, was tried indoors that evening, **not yet in the open**. Built on the released 0.3.9; 0.3.10 has it on tinkerglass of 2026-12-27. The program is [aim.c](../../mods/tangzlol_finder/aim.c); how it is used is in the
+sooner, was tried indoors that evening, **not yet in the open**. 0.2.1 differs only in its words on the screen: lift the goggles before you walk. Built on the released 0.3.9; 0.3.10 has it on tinkerglass of 2026-12-27. The program is [aim.c](../../mods/tangzlol_finder/aim.c); how it is used is in the
 [mod's README](../../mods/tangzlol_finder/README.md), "The direction page".
 
 ## What was asked for
@@ -64,7 +64,7 @@ what each look says, and lets it blur with time, as the pilot walks. It shows a 
 both sides, and when the looks are foretold clearly better than by chance.
 
 Since 0.2.0 that goes in two steps. After four good seconds, what was not good taken off, the frame stands about there: as wide as it gets (13° to
-both sides), and when the head is on it, the card says "Probably this way: walk, and look left and right". Within the limits that 0.1.0 had for any
+both sides), and when the head is on it, the card says "Probably this way: lift the goggles, walk, look again". Within the limits that 0.1.0 had for any
 direction, for 0.6 s, it is clear, and the frame as narrow as it is sure. Seconds count, not answers: on the goggles the page asked for a direction
 only some 3.6 times a second, not five times. Without a look the time stands still, and after three seconds without any all begins anew. A step
 that was lost for a moment is back in half the time: until then the page shows the old direction, for 10 s at most, and by then the looks may know

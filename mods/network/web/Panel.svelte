@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import type { PanelClient } from "#tg/panel";
   import { AP_ADDRESS, BANDS, CHANNELS_5G, DEFAULTS, FALLBACK_COUNTRY, fromConfig, invalid, LIMITS, problems, pskState, toConfig, type Band, type Field, type Network } from "./settings.ts";
+  import { thai } from "./th.ts";
 
   let { client }: { client: PanelClient } = $props();
   let stored = $state<Record<string, string>>({});
@@ -29,7 +30,7 @@
     "5": "5 GHz ที่ต่ำกว่า 5.725 GHz",
     "24": "2.4 GHz เท่านั้น",
   };
-  const refusals = $derived(problems(n));
+  const refusals = $derived(Object.fromEntries(Object.entries(problems(n)).map(([f, why]) => [f, thai(why)])) as Partial<Record<Field, string>>);
 
   let reads = 0;
   let active = true;
@@ -50,7 +51,7 @@
   });
 
   const shown = (f: Field) => typed[f] ?? String(n[f]);
-  const error = (f: Field) => (refused[f] && typed[f] !== undefined ? invalid(f, typed[f]) : null);
+  const error = (f: Field) => (refused[f] && typed[f] !== undefined ? thai(invalid(f, typed[f]) ?? "") : null);
 
   async function save(f: Field, v: Network[Field]) {
     const values = toConfig({ [f]: v });
@@ -114,8 +115,8 @@
     <label class="small field">{n.mode === "hotspot" ? "ชื่อ hotspot" : "ชื่อเครือข่าย"}
       <input id="network-ssid" type="text" value={shown(sf)} disabled={locked} autocomplete="off" spellcheck="false"
         aria-invalid={!!error(sf)} oninput={(e) => typing(sf, e.currentTarget.value, false)} onchange={(e) => typing(sf, e.currentTarget.value, true)} />
-      {#if error(sf)}<span class="err">ยังไม่ได้บันทึก: {error(sf)}.</span>
-      {:else if refusals[sf] && typed[sf] === undefined}<span class="err">{n.mode === "hotspot" ? "hotspot " : "การเชื่อมต่อ"}จะไม่เริ่ม: ชื่อ {refusals[sf]}.</span>
+      {#if error(sf)}<span class="err">ยังไม่ได้บันทึก: {error(sf)}</span>
+      {:else if refusals[sf] && typed[sf] === undefined}<span class="err">{n.mode === "hotspot" ? "hotspot " : "การเชื่อมต่อ"}จะไม่เริ่ม: ชื่อ{n.mode === "hotspot" ? " hotspot " : "เครือข่าย"}{refusals[sf]}</span>
       {:else}<span class="muted">1 ถึง {LIMITS.ssidMax} ไบต์ ห้ามใช้เครื่องหมายคำพูดหรือ backslash</span>{/if}
     </label>
     <div class="field small">
@@ -125,7 +126,7 @@
           aria-invalid={!!error(pf)} oninput={(e) => typing(pf, e.currentTarget.value, false)} onchange={(e) => typing(pf, e.currentTarget.value, true)} />
         <button type="button" class="ghost" onclick={() => (showPsk = !showPsk)} aria-pressed={showPsk}>{showPsk ? "ซ่อน" : "แสดง"}</button>
       </div>
-      {#if error(pf)}<span class="err">ยังไม่ได้บันทึก: {error(pf)}.</span>
+      {#if error(pf)}<span class="err">ยังไม่ได้บันทึก: {error(pf)}</span>
       {:else}<span class="muted">{LIMITS.pskMin} ถึง {LIMITS.pskMax} ตัวอักษร ASCII ห้ามใช้เครื่องหมายคำพูดหรือ backslash เว้นว่าง: เครือข่ายไม่มีรหัสผ่าน</span>{/if}
     </div>
     {#if n.mode === "hotspot"}
@@ -137,21 +138,21 @@
           <select id="network-channel-5g" value={n.channel_5g} disabled={locked} onchange={(e) => save("channel_5g", e.currentTarget.value)}>
             {#each CHANNELS_5G as c (c)}<option value={c}>{c}</option>{/each}
           </select>
-          {#if refusals.channel_5g}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel_5g} {refusals.channel_5g}.</span>{/if}
+          {#if refusals.channel_5g}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel_5g} {refusals.channel_5g}</span>{/if}
         </label>
       {:else}
         <label class="small field">ช่อง 2.4 GHz
           <select id="network-channel" value={n.channel} disabled={locked} onchange={(e) => save("channel", Number(e.currentTarget.value))}>
             {#each channels as c (c)}<option value={c}>{c}</option>{/each}
           </select>
-          {#if refusals.channel}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel} {refusals.channel}.</span>{/if}
+          {#if refusals.channel}<span class="err">hotspot จะไม่เริ่ม: ช่อง {n.channel} {refusals.channel}</span>{/if}
         </label>
       {/if}
       <label class="small field">ประเทศของ hotspot
         <input id="network-country" type="text" maxlength="2" value={shown("country")} disabled={locked} autocomplete="off" spellcheck="false"
           aria-invalid={!!error("country")} oninput={(e) => typing("country", e.currentTarget.value, false)} onchange={(e) => typing("country", e.currentTarget.value, true)} />
-        {#if error("country")}<span class="err">ยังไม่ได้บันทึก: {error("country")}.</span>{/if}
-        {#if refusals.country}<span class="err">ประเทศที่บันทึกไว้ {refusals.country}.</span>{/if}
+        {#if error("country")}<span class="err">ยังไม่ได้บันทึก: {error("country")}</span>{/if}
+        {#if refusals.country}<span class="err">ประเทศที่บันทึกไว้ {refusals.country}</span>{/if}
         <span class="muted">เว้นว่างจะใช้ {FALLBACK_COUNTRY} ใส่ประเทศที่คุณใช้แว่นอยู่ และตรวจกฎในพื้นที่ก่อนใช้กลางแจ้ง</span>
       </label>
     {:else}

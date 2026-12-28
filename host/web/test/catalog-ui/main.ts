@@ -2,7 +2,8 @@
 // the browser test of the catalog's repository dropdown. ?scenario=local: as installed, with a local checkout of alpha.
 // ?scenario=installed: alpha is installed from repository A at
 // a release the marketplace lists; ?scenario=unlisted: from A at a release it no longer lists. Repositories A and
-// B both list alpha 1.0.0.
+// B both list alpha 1.0.0. ?scenario=own: a site with its own mods (VITE_TZ_OWN_MODS), whose preview succeeds: 3 MB
+// for /vendor, from the site's bundle.
 import { mount } from "svelte";
 import { validateManifest } from "../../../core/src/mod/manifest.ts";
 import MarketplaceInstall from "../../src/lib/components/MarketplaceInstall.svelte";
@@ -45,5 +46,17 @@ app.snapshot = {
     },
   }],
 };
+if (scenario === "own") {
+  const own = manifest("2.0.0");
+  localMods.push({ id: "alpha", directory: "alpha" });
+  app.bundle = { meta: { sdk: "1.4.0", mods: [{ manifest: own }] } };
+  app.ready = {
+    snapshot: app.snapshot, bootStart: false, downgrade: null, localBuild: true, trustedIds: [],
+    prepared: {
+      plan: { version: "2.0.0", index: "", mods: [{ manifest: own }], files: [{ data: new Uint8Array(3 * 1024 * 1024) }] },
+      changes: [{ id: "alpha", action: "update", from: { version: "1.0.0", capabilities: [] }, to: { version: "2.0.0", capabilities: [], localSha256: digest("d") } }],
+    },
+  };
+}
 (globalThis as unknown as { app: typeof app }).app = app;
 mount(MarketplaceInstall, { target: document.getElementById("app")! });

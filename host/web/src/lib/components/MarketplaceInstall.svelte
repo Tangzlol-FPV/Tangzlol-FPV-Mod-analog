@@ -5,7 +5,7 @@
   import { app, localMods, type MarketplacePreview } from "#web/app.svelte.ts";
   import { fitsRamInstall } from "#core/plan.ts";
   import { OWN_MODS } from "#web/site.ts";
-  import { device } from "#core/contract.ts";
+  import { device, targetPlatform } from "#core/contract.ts";
   import type { KnownMod } from "#core/mod/proxy.ts";
   import type { InstalledMods } from "#core/mod/installed.ts";
   import {
@@ -76,7 +76,7 @@
     defaultsDone = true;
     // only what the list below shows for this firmware
     const ticked = startingMods(locals, installed, !app.status?.installed, (manifest) =>
-      compatibleManifest(manifest, device.platform, app.fw?.version ?? "", false, app.bundle?.meta.sdk ?? device.sdk));
+      compatibleManifest(manifest, app.fw?.platform ?? targetPlatform(), app.fw?.version ?? "", false, app.bundle?.meta.sdk ?? device.sdk));
     selectedLocal = ticked;
     finderAdded = installed.length > 0 && ticked.length > 0;
   });
@@ -367,7 +367,7 @@
         downgrade={!!preview.downgrade}
         endsTry={!!preview.snapshot?.ram}
       />
-      {#if !preview.localBuild}<InstallSpace plan={preview.prepared.plan} />{/if}
+      {#if !preview.localBuild || OWN_MODS}<InstallSpace plan={preview.prepared.plan} />{/if}
       <div class="row">
         {#if !preview.localBuild || OWN_MODS}<button
             class:primary={!preview.downgrade}

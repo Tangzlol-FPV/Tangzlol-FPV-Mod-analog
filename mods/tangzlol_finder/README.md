@@ -8,7 +8,7 @@ signal with the goggles' own radio, and it only listens: the drone's battery has
 
 1. Turn analog on and tune it to the drone's channel, or stay on it after a crash.
 2. Open the tinkerglass console, Mods, Lost drone finder, **Find my drone**. The picture goes on behind the card.
-3. Turn slowly, then walk where it beeps faster. Or push the joystick up for the direction page, which shows about which way it is.
+3. Turn slowly, then lift the goggles and walk where it beeps faster. Or push the joystick up for the direction page, which shows about which way it is.
 
 The card shows the level of the tuned channel (smoothed over about half a second), the strongest so far, whether it is stronger or weaker
 than 2.4 s ago, and which side of the headset hears it best. A beep comes every 1.5 s at -88 dB and every 0.13 s at -28; weaker than about
@@ -18,10 +18,10 @@ the card says so and closes after 15 s.
 ### The direction page
 
 Look slowly far to the left, then to the right, about 45 degrees to each side, until the bar is full: a blinking frame then stays about
-where the signal comes from. Turn until it is at the mark in the middle of the screen, and walk that way. **With the goggles on you do not
-see where you step: lift them before you walk, or have somebody beside you.** With many
-reflections the first frame is a wide one and may be 30 degrees off: go on looking left and right while you walk, and it gets narrower. When
-there is no frame after a while, turn round once with the whole body, or walk a little. It blinks faster the closer the head points to it and the
+where the signal comes from. Turn until it is at the mark in the middle of the screen, then lift the goggles and walk that way. **With the
+goggles on you do not see where you step: never walk with them before your eyes, or have somebody beside you.** With many
+reflections the first frame is a wide one and may be 30 degrees off: stop after some steps, look left and right again, and it gets narrower. When
+there is no frame after a while, turn round once with the whole body, or try from another spot. It blinks faster the closer the head points to it and the
 stronger the signal, under three times a second; outside the screen an arrow at the edge shows which way to turn. From about -36 dB, a few metres
 from the drone, there is no arrow any more and the card says "Very near": look round you, as every step changes the direction there. Left starts
 anew, OK switches the sound, Back closes.
@@ -44,7 +44,7 @@ minutes, and gone when analog is turned off.
   yet**. Worked out from what was recorded in the two searches in the open, its wide frame comes after 11 and 21 seconds, at first 27 and
   15 degrees beside the way that was walked in the end. Had the page been opened at any other of their first 45 seconds, it would come within 12
   and 19 seconds half of the times (0.1.0: 26 and 33), up to 31 degrees beside that way. How far off a frame is has not been measured in any
-  other way.
+  other way. 0.2.1 finds in the same way; only its words on the screen are new: lift the goggles before you walk.
 - Behind a wall or a hill only reflections may be left. Simulated, with nothing but those, 5 to 11 of 100 searches show a frame, by how far the head
   is turned, and it may point anywhere.
 - "Very near" goes by the level: with a strong transmitter it comes from further away, with a weak one only beside the drone.
