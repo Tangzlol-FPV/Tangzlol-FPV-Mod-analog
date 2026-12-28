@@ -138,8 +138,8 @@ int main(int argc, char **argv)
 {
     (void)driver_main;
     a.px = calloc(1, ALL);
-    a.clip = (ui_box){ 0, 0, TG_UI_W, TG_UI_H };             /* as ui.c opens it: nothing is drawn outside */
     b.px = calloc(1, ALL);
+    a.clip = b.clip = (ui_box){ 0, 0, TG_UI_W, TG_UI_H };    /* as ui.c opens it: nothing is drawn outside */
     if (argc < 2 || !a.px || !b.px || ui_fonts_load(&a, argv[1]) < 0 || ui_fonts_load(&b, argv[1]) < 0) return 2;
     if (argc > 2) {
         FILE *f = fopen(argv[2], "wb");

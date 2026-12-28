@@ -93,6 +93,10 @@ export const needsReplacement = (mod: InstalledMod): boolean => !mod.release && 
 /** Installed without a release source (an install from before the marketplace). */
 export const isLegacyMod = (mod: InstalledMod): boolean => needsReplacement(mod) && !mod.incompatible;
 
+/** A site with its own mods: one of `own` is on the goggles from somewhere else (an incompatible one is told apart, whatever put it there). */
+export const fromElsewhere = (installed: InstalledMod[], own: string[]): boolean =>
+  installed.some((mod) => !mod.local && !mod.incompatible && own.includes(mod.id));
+
 export function marketplaceSelection(
   mod: KnownMod, selected: boolean, installed: InstalledMod[], requests: KnownMod[], removed: string[],
 ): { requests: KnownMod[]; removed: string[] } {

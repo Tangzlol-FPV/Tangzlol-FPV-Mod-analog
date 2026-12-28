@@ -10,6 +10,7 @@
   import type { InstalledMods } from "#core/mod/installed.ts";
   import {
     DEFAULT_MODS,
+    fromElsewhere,
     isLegacyMod,
     compatibleManifest,
     marketplaceSelection,
@@ -213,7 +214,7 @@
         ตัวที่ไม่มีรุ่นให้เลือกจะถูกเอาออก
       </p>
     {/if}
-    {#if OWN_MODS && installed.some((mod) => !mod.local && locals.some((item) => item.id === mod.id))}
+    {#if OWN_MODS && fromElsewhere(installed, locals.map((item) => item.id))}
       <p class="note info">
         mod บางตัวบนแว่นไม่ได้ติดตั้งจากเว็บนี้ ตัวที่ติ๊กอยู่จะถูกแทนด้วยรุ่นที่มากับเว็บนี้
         ถ้าอยากลบ mod ตัวไหนออกแทน ให้เอาติ๊กออก

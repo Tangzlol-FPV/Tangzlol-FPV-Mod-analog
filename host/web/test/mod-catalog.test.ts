@@ -6,7 +6,7 @@ import { modSource } from "../../core/src/mod/source.ts";
 import type { Bundle } from "../../core/src/bundle.ts";
 import type { InstalledMods } from "../../core/src/mod/installed.ts";
 import type { KnownMod } from "../../core/src/mod/proxy.ts";
-import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, isInstalledRelease, isLegacyMod, isUntrustedItem, marketplaceSelection, needsReplacement, mergeRepositories, fitsPlatforms, onPlatforms, platformOptions, releaseForPlatform, modSelectionKey, modVariantKey, replacedOwner, repositoryOptions, sourceLabel, spdxLicenseUrl, startingMods, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
+import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, fromElsewhere, isInstalledRelease, isLegacyMod, isUntrustedItem, marketplaceSelection, needsReplacement, mergeRepositories, fitsPlatforms, onPlatforms, platformOptions, releaseForPlatform, modSelectionKey, modVariantKey, replacedOwner, repositoryOptions, sourceLabel, spdxLicenseUrl, startingMods, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
 import { changeAction, platformAction, reviewWarnings } from "../src/lib/mod-review.ts";
 import { loadModDetails, type ModDetailsTarget } from "../src/lib/mod-details.ts";
 import { highlightJson } from "../src/lib/json-highlight.ts";
@@ -257,6 +257,16 @@ test("a site with its own mods: what starts out ticked, on new goggles and where
   assert.deepEqual(startingMods(mods, [has("sounds", "1.0.0", [inside])], false, all), [], "no Analog FPV: nothing was taken out");
   assert.deepEqual(startingMods(mods, [before], false, (m) => m.id !== "tangzlol_finder"), []);
   assert.deepEqual(startingMods(mods.filter((m) => m.id !== "analog"), [before], false, all), [], "this site does not replace it");
+});
+
+test("the note on mods from elsewhere leaves out what this site installed for an older tinkerglass", () => {
+  const ours = ["pcdisplay", "sounds"];
+  const sounds = { id: "sounds", version: "1.3.0", release: null };
+  assert.equal(fromElsewhere([sounds], ours), true, "installed before mods had releases");
+  assert.equal(fromElsewhere([{ ...sounds, local: {} } as unknown as InstalledMods["mods"][number]], ours), false, "from this site");
+  assert.equal(fromElsewhere([{ id: "pcdisplay", version: "0.5.0", release: null, incompatible: { reason: "sdk ^1.0.0" } }], ours), false,
+    "it cannot be read any more, so nobody knows where it came from; it has a note of its own");
+  assert.equal(fromElsewhere([{ ...sounds, id: "other" }], ours), false, "this site has nothing to put in its place");
 });
 
 test("license links use SPDX license pages only for single identifiers", () => {
