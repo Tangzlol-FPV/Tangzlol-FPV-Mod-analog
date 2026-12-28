@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { hostC, linuxC } from "../../../host/testing.ts";
 import { tmpDir } from "../../../host/leftovers.ts";
@@ -35,6 +36,14 @@ hostC.test("a direction from the phase between the two outer antennas, in a fiel
 hostC.test("the cards and the marks: all that was drawn is wiped, and every line fits", () => {
   const bin = build("aim_draw_test", ["-Wno-unused-function", "-Wno-unused-parameter", "-Wno-format-truncation", "-DTG_HOST", "-D_GNU_SOURCE"]);
   for (const TG_UI_LANG of ["en", "th"]) ok(bin, [join(REPO, "device/lib/ui/font")], { TG_UI_LANG });
+});
+// aim_draw_test.c holds the English lines to it; tinkerglass itself has no Thai
+const THAI = join(REPO, "device/lib/ui/lang/th.txt");
+test("in Thai too, a line that sends the pilot walking says to lift the goggles", { skip: !existsSync(THAI) && "a tree without Thai" }, () => {
+  const lines = readFileSync(THAI, "utf8").split(/\r?\n/);
+  const shown = ["aim_draw.h", "finder_draw.h"].flatMap((f) => readFileSync(join(MOD, f), "utf8").match(/"[^"\n]*lift the goggles[^"\n]*"/gi) ?? []);
+  assert.ok(shown.length >= 3, `the lines are found: ${shown.length}`);
+  for (const text of shown.map((s) => s.slice(1, -1))) assert.match(lines[lines.indexOf(text) + 1] ?? "", /ยกแว่นขึ้น/, text);
 });
 linuxC.test("where the head points, now and a moment ago, and the last direction's file", () => ok(build("heading_test", ["-D_GNU_SOURCE", "-lpthread"])));
 

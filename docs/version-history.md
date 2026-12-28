@@ -49,8 +49,8 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
 - The analog reception is that of 0.3.9, still on the original's v0.7.0.
 
 **Tested:** four searches for a drone on the ground, all on 28 December by one pilot, who walked up to it every time. In the
-open with 0.3.10-b4: the frame came after 48 and 52 seconds. Indoors with 0.3.10-b6, whose finder is the released one: after
-7 and 9 seconds, but from the signal's strength alone.
+open with 0.3.10-b4: the frame came after 48 and 52 seconds. Indoors with 0.3.10-b6, whose finder is the released one but for
+its words on the screen: after 7 and 9 seconds, but from the signal's strength alone.
 
 **Not known yet:** whether the frame comes as soon in the open, and how far off it is. Its first direction can be some 30
 degrees off. A drone that is really lost has not been looked for.
@@ -63,7 +63,7 @@ degrees off. A drone that is really lost has not been looked for.
 | b2 | 27 Dec | The direction from the phase between the antennas. Too much work for the goggles, the picture came later |
 | b3 | 28 Dec | The same from what the radio works out anyway, so the picture comes as early as without it |
 | b4 | 28 Dec | The finder as a mod of its own. Tried in the open and flown |
-| b6 | 28 Dec | A wide frame first and much sooner. Its finder became 0.3.10's |
+| b6 | 28 Dec | A wide frame first and much sooner. Its finder became 0.3.10's, which has new words on the screen |
 
 There was no b5 to try: the number was left out.
 

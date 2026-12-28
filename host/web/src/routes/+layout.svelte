@@ -275,5 +275,5 @@
   }
   /* this fork's header has its logo and the other language too: "about" (also in the footer) goes first, then the two-lens mark */
   @media (max-width: 480px) { .hide-xs { display: none !important; } }
-  @media (max-width: 400px) { .brand svg { display: none; } }
+  @media (max-width: 411px) { .brand svg { display: none; } }
 </style>

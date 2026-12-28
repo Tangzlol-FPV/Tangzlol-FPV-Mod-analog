@@ -4,8 +4,8 @@
 const TH: [RegExp, (...m: string[]) => string][] = [
   [/^must be hotspot or join\b.*$/, () => "ต้องเป็น Hotspot หรือ Join"],
   [/^must be (\d+) to (\d+) bytes(?: \(this is (\d+)\))?$/, (_, a, b, n) => `ต้องยาว ${a} ถึง ${b} ไบต์${n ? ` (ตอนนี้ ${n})` : ""}`],
-  [/^cannot contain quotes, backslashes or control characters$/, () => "ห้ามใช้เครื่องหมายคำพูดหรือ backslash"],
-  [/^cannot contain quotes, backslashes, control or non-ASCII characters$/, () => "ใช้ได้เฉพาะตัวอักษรอังกฤษ ตัวเลข และสัญลักษณ์ ห้ามใช้เครื่องหมายคำพูดหรือ backslash"],
+  [/^cannot contain quotes, backslashes or control characters$/, () => "ห้ามใช้เครื่องหมายคำพูด backslash แท็บ หรือการขึ้นบรรทัดใหม่"],
+  [/^cannot contain quotes, backslashes, control or non-ASCII characters$/, () => "ใช้ได้เฉพาะตัวอักษรอังกฤษ ตัวเลข และสัญลักษณ์ ห้ามใช้เครื่องหมายคำพูด backslash แท็บ หรือการขึ้นบรรทัดใหม่"],
   [/^must be empty \(an open network\) or (\d+) to (\d+) characters \(this is (\d+)\)$/, (_, a, b, n) => `ต้องยาว ${a} ถึง ${b} ตัวอักษร (ตอนนี้ ${n}) หรือเว้นว่างถ้าไม่ใช้รหัสผ่าน`],
   [/^must be (\d+) to (\d+)$/, (_, a, b) => `ต้องเป็น ${a} ถึง ${b}`],
   [/^must be on or off$/, () => "ต้องเป็นเปิดหรือปิด"],
