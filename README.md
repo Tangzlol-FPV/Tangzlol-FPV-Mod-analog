@@ -101,7 +101,9 @@ The other mods, such as Themes (by stv0g), Quality of Life (by yi5), PC Display,
 OSD Fonts and Sounds, are also theirs, at the versions released by then.
 
 Quality of Life has an FCC mode for DJI drones. It is set to Auto, which leaves things as they are. FCC transmit
-power is higher than many countries allow: turn it on only where your local radio rules permit it.
+power is higher than many countries allow: turn it on only where your local radio rules permit it. The settings on
+the goggles do not show this warning. The mod goes by the words of DJI's messages and by the names of the OSD's
+parts, so it can hide more than you want: switch on one thing at a time, and look on the ground at what goes.
 
 If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 

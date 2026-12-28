@@ -48,7 +48,8 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
   and a 5 GHz choice from before goes back to it once.
 - **Quality of Life 0.2.0** by yi5 and contributors, also new here, for flying DJI drones: hides DJI's nagging messages and parts
   of its OSD, one switch each. It is not ticked by default. Its FCC mode is set to Auto, which leaves things as they are;
-  FCC power is only for places whose radio rules allow it. We have not tried this mod on goggles ourselves.
+  FCC power is only for places whose radio rules allow it. It goes by the words of DJI's messages and can miss a warning: look on the
+  ground at what it hides. We have not tried this mod on goggles ourselves.
 - The analog reception is that of 0.3.9, still on the original's v0.7.0.
 
 **Tested:** four searches for a drone on the ground, all on 28 December by one pilot, who walked up to it every time. In the
