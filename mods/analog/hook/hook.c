@@ -1429,6 +1429,7 @@ COLD static void run_iq_stream_small(void *dev, uint32_t a0, uint32_t a1, uint32
             if (g_hb.armed && (int32_t)(now - g_hb.due) >= 0) { hb_take(now); continue; }
             sm_nap(now, ahead);
         }
+        __asm__ volatile("dmb sy" ::: "memory");        /* `made` first, then the piece it counts */
         struct pkt_raw *const d = &g_sm_pkt[k % CP_STREAM_SLOTS];
         if (!ok || d->w[15]) { ok = 0; break; }
         const uint32_t c0 = REG32(DWT_CYCCNT), back = m->made - k;
@@ -1456,6 +1457,7 @@ COLD static void run_iq_stream_small(void *dev, uint32_t a0, uint32_t a1, uint32
         ant[0] |= p->up << 24;
         ant[1] |= hb_word1(&g_hb.h, (int)g_hb.looked, (int)g_hb.side, (int)g_hb.used);
         ant[2] |= hb_word2(g_hb.gain);
+        ant[3] |= IQP_IQ8_MRC4_WORD(cp_weight(p->w, fh->seq & 7u));
         g_hb.looked = 0u;
         *(volatile uint32_t *)(void *)(buf + IQP_SMALL_BYTES - 4u) = 0x5a010000u | (g_sm_seq++ & 0xffffu);
         void *const pkt = PKT_INIT((void *)d, (void *)buf, IQP_SMALL_BYTES);

@@ -43,7 +43,16 @@ int trim_back(void) { g_backs++; return g_back_fails ? -2 : 0; }
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s (loads %d stocks %d)\n", __func__, __LINE__, #c, g_loads, g_stocks); fails++; } } while (0)
 
-static void file(const char *name, const char *text) { char p[128]; snprintf(p, sizeof p, "%s/%s", g_dir, name); FILE *f = fopen(p, "w"); fputs(text, f); fclose(f); }
+/* A command goes in under the lock, as cmd_append has it: the service would else take the file away between its making and its text */
+static void file(const char *name, const char *text) {
+    char p[128];
+    snprintf(p, sizeof p, "%s/%s", g_dir, name);
+    const int lock = strcmp(name, "analog.cmd") ? -1 : files_lock(p);
+    FILE *f = fopen(p, "w");
+    fputs(text, f);
+    fclose(f);
+    if (lock >= 0) close(lock);
+}
 static int has(const char *name, const char *text) { char p[128], b[512]; snprintf(p, sizeof p, "%s/%s", g_dir, name); return get(p, b, sizeof b) >= 0 && strstr(b, text) != NULL; }
 static void gone(const char *name) { char p[128]; snprintf(p, sizeof p, "%s/%s", g_dir, name); unlink(p); }
 
@@ -62,6 +71,16 @@ static void on_quit(int s) { (void)s; g_quit = 1; }
 static void end(void) { pthread_kill(T, SIGUSR1); pthread_join(T, NULL); }
 static int until(const char *name, const char *text) { for (int i = 0; i < 400; i++, usleep(5000)) if (has(name, text)) return 1; return 0; }
 
+/* Whole or not at all, as the picture's program writes it (view/later.h): a test may read it at any moment */
+static void child_status(const char *path, const char *text) {
+    char part[300];
+    snprintf(part, sizeof part, "%s.part", path);
+    FILE *f = fopen(part, "w");
+    if (!f) return;
+    fputs(text, f);
+    if (fclose(f) == 0) rename(part, path);
+}
+
 /* The child: as the picture or the scan, behaving as $CHILD says */
 static volatile int c_term;
 static void on_term(int s) { (void)s; c_term = 1; }
@@ -77,7 +96,7 @@ static int child(int argc, char **argv) {
             if (errno != EEXIST) return 1;
         }
         if (argc > 4 && !strcmp(argv[4], "live")) {
-            if (!strcmp(how, "no-ipc")) return SCAN_NO_IPC;
+            if (!strcmp(how, "no-ipc")) { usleep(60000); return SCAN_NO_IPC; }      /* a slow start: longer than the service (its clock is fast here) waits for an asker who is gone */
             signal(SIGTERM, on_term);
             FILE *f = fopen(argv[2], "w");
             fprintf(f, "state=live\nscope=%s\nreq=%s\n", argv[3], argc > 5 ? argv[5] : "0");
@@ -89,15 +108,18 @@ static int child(int argc, char **argv) {
     if (argc != 7) return 2;
     if (!strcmp(how, "falls")) signal(SIGTERM, SIG_DFL);        /* dies of it, on its way out */
     else if (strcmp(how, "deaf")) signal(SIGTERM, on_term); else signal(SIGTERM, SIG_IGN);
+    const aim_kept_t look = { .magic = AIM_MAGIC, .from = AIM_FLIGHT };
+    if (!strcmp(how, "looks")) aim_file_write(&look);
     analog_settings_t was, set;
     settings_read(getenv("SETTINGS"), &was);
     for (int i = 0; !c_term; i++) {
         settings_read(getenv("SETTINGS"), &set);
         if (set.wide != was.wide) return VIEW_RESTART;
         if (!strcmp(how, "crash") && i == 3) raise(SIGSEGV);
-        if (strcmp(how, "hang") || i == 0) { FILE *f = fopen(argv[4], "w"); fprintf(f, "state=viewing\nfreq=%s name=%s\n", argv[2], argv[6]); fclose(f); }
+        if (strcmp(how, "hang") || i == 0) { char now[200]; snprintf(now, sizeof now, "state=viewing\nfreq=%s name=%s\n", argv[2], argv[6]); child_status(argv[4], now); }
         usleep(10000);
     }
+    if (!strcmp(how, "looks")) aim_file_write(&look);           /* the picture went just now */
     return 0;
 }
 
@@ -305,12 +327,18 @@ static void live_spectrum_then_choose(void) {
     end();
     CHECK(g_stocks == 1);
 }
+/* The page that asked is open, as on the goggles: without it the service stops the search as nobody waits for it, and says no error */
 static void live_spectrum_no_ipc_keeps_mode(void) {
+    char lp[300];
+    snprintf(lp, sizeof lp, "%s/%s", g_dir, SERVICE_LIST);
+    const int page = open(lp, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+    CHECK(page >= 0 && flock(page, LOCK_EX) == 0);
     start("search live all beef\n", "no-ipc");
     CHECK(until("analog.status", "live_error=1"));
     usleep(50000);
     /* Must NOT abandon saved analog mode or exit as a radio fault */
     CHECK(has("analog.conf", "mode=1") && g_stocks == 0);
+    close(page);
     file("analog.cmd", R6);
     CHECK(until("analog.status", "name=R6"));
     end();
@@ -402,6 +430,26 @@ static void only_one(void) {
     CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 0);
     CHECK(has("radio", "-"));
     end();
+}
+
+/* The last direction is measured from the headings' zero, which the service keeps: its file goes when the service comes and when it
+ * leaves, also what the picture's program writes on its way out */
+static int looked(void) { char p[128]; return aim_file_path(p, sizeof p) == 0 && access(p, F_OK) == 0; }
+static void the_last_direction_goes_with_the_service(void) {
+    char p[128];
+    snprintf(p, sizeof p, "%s/analog", g_dir);
+    const aim_kept_t old = { .magic = AIM_MAGIC, .from = AIM_FINDER };
+    CHECK(mkdir(p, 0755) == 0 && aim_file_write(&old) == 0 && looked());
+    start(R5, "good");
+    CHECK(until("analog.status", "name=R5") && !looked());
+    end();
+    start(R5, "looks");
+    CHECK(until("analog.status", "name=R5") && looked());
+    file("analog.cmd", R6);                     /* another picture, the same service: it stays */
+    CHECK(until("analog.status", "name=R6") && looked());
+    file("analog.cmd", "set-mode digital\n");
+    pthread_join(T, NULL);
+    CHECK(g_rc == 0 && has("analog.status", "state=digital") && !looked());
 }
 
 /* After 20 MHz the radio gives 10 MHz nothing until it is loaded again */
@@ -529,9 +577,10 @@ int main(int argc, char **argv) {
     if (!mkdtemp(g_dir)) return 1;
     snprintf(g_settings, sizeof g_settings, "%s/settings.conf", g_dir);
     setenv("SETTINGS", g_settings, 1);
+    setenv("TG_RUN_ROOT", g_dir, 1);        /* no hub there, and the last direction's file */
     giving_up_keeps_unknown_keys();
     log_stays_small(); log_stays_small_while_viewing(); linked_radio_is_loaded_again(); no_command_is_lost(); half_a_command_is_taken_back(); giving_up_spares_a_newer_choice(); an_armed_aircraft_keeps_its_radio(); nor_is_it_taken_by_a_second_try(); commands(); view_retune_leave(); a_clock_that_stays_is_no_reason_to_stop(); search_then_choose(); live_spectrum_then_choose(); live_spectrum_no_ipc_keeps_mode(); live_spectrum_stops_when_requester_gone(); crashes_end_in_digital(); hang_is_restarted();
-    stop_always_restores(); radio_that_does_not_load(); after_a_killed_service(); only_one(); list_gets_the_plane();
+    stop_always_restores(); radio_that_does_not_load(); after_a_killed_service(); only_one(); the_last_direction_goes_with_the_service(); list_gets_the_plane();
     narrow_after_wide_gets_a_fresh_radio(); search_without_samples_gets_a_fresh_radio();
     module_is_quiet_while_analog_is_on(); module_is_left_to_the_updater_at_the_start(); module_comes_back_after_a_killed_service();
     module_comes_back_for_an_armed_aircraft(); module_that_stays_is_no_reason_to_stop();

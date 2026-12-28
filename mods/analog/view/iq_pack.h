@@ -32,8 +32,9 @@
 
 /* What the hook answers a ping with: which requests it knows. 0: those before the fields in a stream request (headband.h),
  * which it would take for a frame count. 1: answers whose iqp_stats ends before `lat`. A reader that finds another number
- * has the radio loaded anew */
-#define IQP_PROTO        3u
+ * has the radio loaded anew. Tangzlol-FPV Mod: 3, upstream's, has no weights in the frames (IQP_IQ8_MRC4_WEIGHT). Ours begins with
+ * "TZ": whatever upstream's next number stands for, it is not this */
+#define IQP_PROTO        0x545a0004u
 
 #define IQP_MAGIC        0x31505149u   /* "IQP1" little-endian: start of every frame */
 #define IQP_FMT_PHASE8   1u
@@ -44,6 +45,10 @@
 #define IQP_IQ8_MRC4_PRELUDE 16u
 #define IQP_IQ8_MRC4_UP(w)   ((w) >> 24)          /* in the prelude's first word: the samples are this many bits finer, 0 .. 3 */
 #define IQP_IQ8_MRC4_POWER(w) ((w) & 0xffffffu)   /* in each of its words; the top bytes of the second and third: headband.h */
+/* Tangzlol-FPV Mod: in its fourth word one of the frame's eight weights, int8: W[seq & 7] of real, imaginary for R0 R1 A2 A3. How the
+ * signal lies across the antennas (../waves.h) */
+#define IQP_IQ8_MRC4_WORD(x)   ((uint32_t)(uint8_t)(x) << 24)
+#define IQP_IQ8_MRC4_WEIGHT(w) ((int8_t)((w) >> 24))
 #define IQP_FMT_MASK     0x0fu
 #define IQP_FMT_ANT(f)   (((f) >> 4) & 3u)   /* in a frame header's fmt: which antenna, with ant mask 0x0f */
 #define IQP_FMT_PAUSE    0x80u   /* in a frame header's fmt: `lost` holds a receiver pause */

@@ -122,6 +122,7 @@ static __attribute__((noinline)) void cp_stream(void)
         cp_piece_t *const p = &m->p[s];
         p->peak = pk; p->full = full + full2; p->looked = looked + looked2; p->up = up; p->lost = lost; p->how = how;
         for (int a = 0; a < 4; a++) p->ant_p[a] = (uint32_t)g_mrc.p[a];
+        cp_weights_put(p->w, g_mrc.W);
         lost = 0u;
         up = cp_up(pk >> 4);
         off += need;

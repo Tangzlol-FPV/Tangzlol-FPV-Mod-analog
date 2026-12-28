@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The finder's card (finder.c, Tangzlol-FPV Mod), apart from the program so that a host test can draw it. */
-#ifndef ANALOG_FINDER_DRAW_H
-#define ANALOG_FINDER_DRAW_H
+/* The level page's card (finder.c), apart from the program so that a host test can draw it. */
+#ifndef FINDER_DRAW_H
+#define FINDER_DRAW_H
 
 #include <stdio.h>
 #include <string.h>
@@ -11,7 +11,7 @@
 #define FD_W 1240
 #define FD_H 236
 #define FD_X ((TG_UI_W - FD_W) / 2)
-#define FD_Y (TG_UI_H - FD_H - 36)      /* the quick bar's place */
+#define FD_Y (TG_UI_H - FD_H - 36)      /* where Analog FPV's quick bar stands */
 #define FD_BAR_X (FD_X + 300)
 #define FD_BAR_W 600
 #define FD_BAR_Y (FD_Y + 72)
@@ -26,6 +26,13 @@
 #define FD_GOOD    0xff3ec46du
 
 static inline uint32_t finder_color(int heard) { return heard == FIND_PICTURE ? FD_GOOD : heard == FIND_CARRIER ? FD_AMBER : FD_DIM; }
+
+#define FD_FOOT "Turn slowly, walk where it beeps faster"
+static inline const char *finder_keys(int sound)
+{
+    return sound ? "UP  direction  \xc2\xb7  OK  sound off  \xc2\xb7  LEFT  reset  \xc2\xb7  BACK  close"
+                 : "UP  direction  \xc2\xb7  OK  sound on  \xc2\xb7  LEFT  reset  \xc2\xb7  BACK  close";
+}
 
 /* live: samples come; sound: the beeps are on */
 static inline void finder_draw(tg_ui *ui, const finder_t *f, int live, int sound)
@@ -82,8 +89,8 @@ static inline void finder_draw(tg_ui *ui, const finder_t *f, int live, int sound
     }
 
     tg_ui_rect(ui, FD_X + 30, FD_Y + FD_H - 60, FD_W - 60, 1, 0, FD_EDGE);
-    tg_ui_text(ui, TG_FONT_SMALL, FD_X + 30, FD_Y + FD_H - 46, "Turn slowly, then walk where it beeps faster", FD_CAPTION);
-    const char *keys = sound ? "OK  sound off  \xc2\xb7  LEFT  reset  \xc2\xb7  BACK  close" : "OK  sound on  \xc2\xb7  LEFT  reset  \xc2\xb7  BACK  close";
+    tg_ui_text(ui, TG_FONT_SMALL, FD_X + 30, FD_Y + FD_H - 46, FD_FOOT, FD_CAPTION);
+    const char *keys = finder_keys(sound);
     tg_ui_text(ui, TG_FONT_SMALL, FD_X + FD_W - 30 - tg_ui_text_width(ui, TG_FONT_SMALL, keys), FD_Y + FD_H - 46, keys, FD_CAPTION);
 }
 #endif

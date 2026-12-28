@@ -2,7 +2,7 @@
 /* beep — a short pattern for the goggles' buzzer, from the analog programs to the UI (Tangzlol-FPV Mod).
  *
  * Only the UI process can use DJI's buzzer player (docs/architecture.md, Sounds). The picture's program (the signal
- * alarm, view/alarm.h) and the finder (finder.c) are programs of their own, so they send one datagram per pattern to
+ * alarm, view/alarm.h) and the mod tangzlol_finder are programs of their own, so they send one datagram per pattern to
  * beeper.c, which plays it at once. The sender keeps the time: nothing here repeats, so a sender that dies is silent.
  * The first half has no system calls, for the host tests. */
 #ifndef ANALOG_BEEP_H

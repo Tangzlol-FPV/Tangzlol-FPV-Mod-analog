@@ -13,10 +13,10 @@ export function reviewWarnings(prepared: {
   return { experimental, untrusted };
 }
 
-/** A mod's `update` that goes to an older version is a downgrade. */
+/** A mod's `update` that goes to an older version is a downgrade, and so is one from a source that the goggles do not tell. */
 export function changeAction<T extends LocalPlan["changes"][number] | MarketplaceChange>(change: T): T["action"] | "downgrade" {
   const from = change.from?.version, to = change.to?.version;
-  return change.action === "update" && valid(from) && valid(to) && lt(to!, from!) ? "downgrade" : change.action;
+  return (change.action === "update" || change.action === "migrate") && valid(from) && valid(to) && lt(to!, from!) ? "downgrade" : change.action;
 }
 
 export type PlatformAction = "install" | "keep" | "update" | "downgrade";

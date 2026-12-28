@@ -15,8 +15,10 @@
 #include <time.h>
 #include <unistd.h>
 #include "../capture.h"
+#include "../aim_file.h"
 #include "../files_lock.h"
 #include "../gen/tg_analog_contract.h"
+#include "../heading.h"
 #include "gfsk.h"
 #include "load.h"
 #include "radio.h"
@@ -218,6 +220,8 @@ int service(const char *dir, const char *self, const char *hook, volatile int *s
     int fails = 0, rc = 0, paused = 0, taken, unfit = 0;         /* unfit: the last load failed */
     int hushed = 0;                     /* DJI's 2.4 GHz module was asked to be quiet, once */
     int live_had_list = 0, live_lost = 0;
+    heading_t head = HEADING_NONE;      /* not used: it keeps the headings' stream running from one program to the next, and
+                                         * with it their zero, which the last direction is measured from */
     /* spent: since its load the radio streamed 20 MHz, or gave a search nothing. A 10 MHz stream then gets no samples
      * until the radio is loaded again. */
     int spent;
@@ -236,6 +240,7 @@ int service(const char *dir, const char *self, const char *hook, volatile int *s
     taken = same_boot();                /* by a service that was killed: its child may still be there */
     if (!taken) unlink(F.radio);
     spent = taken;                      /* how a killed service's child streamed is not known */
+    aim_file_forget();                  /* from a stream of headings that has ended */
 
     while (!*stop) {
         log_cap(STDERR_FILENO, TG_LIMIT_LOG_BYTES);
@@ -286,6 +291,7 @@ int service(const char *dir, const char *self, const char *hook, volatile int *s
             hushed = 1;
             say(gfsk_quiet() == 0 ? "the 2.4 GHz module is quiet" : "the 2.4 GHz module stays on");
         }
+        if (now.what == W_VIEW) heading_now(&head, "analog.service");
         int st;
         if (child && waitpid(child, &st, WNOHANG) == child) {
             child = 0;
@@ -324,9 +330,11 @@ int service(const char *dir, const char *self, const char *hook, volatile int *s
         }
         usleep(POLL_MS * 1000);
     }
+    heading_close(&head);
     if (taken) gfsk_back(!*stop);       /* first: it takes no time, and tgd may not leave us any */
     if (capture_full(0) == CAPTURE_CHANGED) say("DJI's screen capture is as it was");      /* the UI ended while recording */
     finish(child);
+    aim_file_forget();                  /* the headings' zero ends here. After the picture's program, which may write it on its way out */
     if (taken) clock_back();            /* digital gets the panel's clock as it was, whatever became of the picture */
     if (taken && unfit && access(F.flying, F_OK) == 0) say("the radio is put back once the aircraft is disarmed");    /* entry.c sees to it */
     else if (taken) {

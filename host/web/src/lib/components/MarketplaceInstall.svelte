@@ -15,6 +15,7 @@
     marketplaceSelection,
     modSelectionKey,
     modVariantKey,
+    startingMods,
   } from "#web/mod-catalog.ts";
   import AddRepository from "./AddRepository.svelte";
   import ModCatalog from "./ModCatalog.svelte";
@@ -66,17 +67,17 @@
       snapshotLoading = false;
     }
   }
-  // a site with its own mods, goggles without any mod: its default mods and Analog FPV (what this version is
-  // for) start out ticked, once, as the bundled first install does
+  // a site with its own mods: what starts out ticked, once, as the bundled first install does (mod-catalog.ts)
   let defaultsDone = false;
+  let finderAdded = $state(false);
   $effect(() => {
     if (!OWN_MODS || defaultsDone || snapshotLoading || snapshotError || !app.bundle) return;
     defaultsDone = true;
-    if (installed.length || app.status?.installed) return;
     // only what the list below shows for this firmware
-    selectedLocal = locals.filter((mod) => !!mod.manifest && (mod.manifest.default || mod.id === "analog")
-      && compatibleManifest(mod.manifest, device.platform, app.fw?.version ?? "", false, app.bundle?.meta.sdk ?? device.sdk))
-      .map((mod) => mod.id);
+    const ticked = startingMods(locals, installed, !app.status?.installed, (manifest) =>
+      compatibleManifest(manifest, device.platform, app.fw?.version ?? "", false, app.bundle?.meta.sdk ?? device.sdk));
+    selectedLocal = ticked;
+    finderAdded = installed.length > 0 && ticked.length > 0;
   });
   onMount(() => {
     void loadInstalled();
@@ -224,6 +225,10 @@
         ให้เอาติ๊กออก
       </p>
     {/if}
+    {#if finderAdded}<p class="note info">
+        ตัวหาโดรนตกแยกออกจาก Analog FPV เป็น mod ของตัวเองแล้ว (Lost drone finder) เลยติ๊กไว้ให้
+        ถ้าไม่ใช้ ให้เอาติ๊กออก
+      </p>{/if}
     {#if snapshotLoading}<p class="small muted" role="status">
         กำลังอ่าน mod ที่ติดตั้งอยู่…
       </p>

@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "tg_popup.h"
 #include "../tone.h"
+#include "../waves.h"
 
 /* what the viewer knows, every 200 ms */
 typedef struct {
@@ -27,6 +28,7 @@ typedef struct {
     const char *channel;    /* "B3" */
     int batt_pct;           /* 0..100 goggles battery from dji_sys log, or -1 if unavailable */
     int batt_charging;      /* 1 while charging */
+    waves_msg_t waves;      /* Tangzlol-FPV Mod: for the direction finder (../waves.h); n 0 where fewer than four antennas are received */
 } hud_in_t;
 
 /* The goggles' battery, from the last whole report in dji_sys' log (as tgd.c). 1 = found, `at` is its
@@ -70,7 +72,7 @@ void hud_params(const hud_in_t *in, const analog_settings_t *set, hud_shown_t *s
 typedef struct { char path[256]; tg_popup_hdr *map; size_t len; } hud_out_t;
 int hud_publish(hud_out_t *o, const g3h_cache_t *c);
 
-/* Tangzlol-FPV Mod: the numbers for the finder (../finder.c), each antenna's level as hud_params has it */
+/* Tangzlol-FPV Mod: the numbers for the finder (../finder.h), each antenna's level as hud_params has it */
 void hud_finder(const hud_in_t *in, finder_sample_t *out);
 /* Any thread: how often each alarm has sounded since the start (alarm.h's levels), for radio.log */
 void hud_alarms(unsigned out[ALARM_LEVELS]);

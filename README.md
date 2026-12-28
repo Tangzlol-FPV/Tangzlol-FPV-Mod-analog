@@ -6,7 +6,7 @@
 
 An unofficial fork of [tinkerglass](https://github.com/tinkerglass-org/tinkerglass) by Tangzlol_FPV
 
-![Analog FPV 0.3.9](https://img.shields.io/badge/Analog%20FPV-0.3.9%20test%20version-0a7266)
+![Analog FPV 0.3.10](https://img.shields.io/badge/Analog%20FPV-0.3.10%20test%20version-0a7266)
 ![Firmware 01.00.1600 only](https://img.shields.io/badge/Goggles%203%20firmware-01.00.1600%20only-0b64a0)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-informational)](LICENSE)
 
@@ -37,7 +37,12 @@ the pilot. It is free and open source.
 - **Lost-drone finder.** Push the joystick up and choose **Lost drone**. The goggles beep faster as
   the drone's video signal gets stronger, and show the level, the strongest level so far, and how
   strong it is at the left, middle and right of the headset. It works without a picture. The drone's
-  battery must still be connected and its video transmitter on.
+  battery must still be connected and its video transmitter on. Since 0.3.10 it is a
+  [mod of its own](mods/tangzlol_finder/README.md), ticked for you in the installer.
+- **An aiming frame for the finder.** Push the joystick up once more, stand still and look slowly to
+  the left and to the right: a blinking frame over the picture shows about which way the signal comes
+  from. When the picture is gone, a blue frame shows which way you last looked. It is no compass, and
+  it is new: see [what has been tested](#what-has-been-tested). On the ground only, never in flight.
 - **Picture controls.** Brightness, contrast and colour, 10 steps each way, changed over the live
   picture. Four cameras can each keep their own settings.
 - **Thai on the goggles.** The tinkerglass menus and the Analog FPV pages in Thai or English.
@@ -47,7 +52,7 @@ the pilot. It is free and open source.
 <p align="center">
   <img src="docs/images/tangzlol-lost-drone-finder.jpg" alt="The lost-drone finder over a live analog picture: level -48 dB, strongest -44 dB, and bars for left, middle and right" width="720">
   <br>
-  <sub><i>The lost-drone finder over the live analog picture, with the drone parked on the ground. Menu in Thai.</i></sub>
+  <sub><i>The lost-drone finder's first page over the live analog picture, with the drone parked on the ground. Menu in Thai.</i></sub>
 </p>
 
 <p align="center">
@@ -84,10 +89,16 @@ the pilot. It is free and open source.
 The platform, the installer's foundation and the analog reception itself are the work of the
 tinkerglass project and the Analog FPV authors. That includes the receive code in the goggles'
 radio, the four-antenna combining, the video decoder, band search and Live Spectrum, the quick bar,
-the reception display and recording. Analog FPV 0.3.9 here is based on the original's analog
-**v0.7.0**. The version numbers are our own, so our 0.3.9 is not older than their 0.7.0.
+the reception display and recording. Analog FPV 0.3.10 here is based on the original's analog
+**v0.7.0**. The version numbers are our own, so our 0.3.10 is not older than their 0.7.0.
 
-The other mods, such as PC Display, Background, OSD Fonts and Sounds, are also theirs.
+The platform under it is tinkerglass as of 27 December 2026, which is newer than their last release:
+faster menus, the RC Motion 3 as a pointer, an Info page with temperatures, colour themes, and an
+installer that talks to running mods over USB without ADB. What each of these is, is in their
+[CHANGELOG.md](CHANGELOG.md).
+
+The other mods, such as Themes (by stv0g), PC Display, Screen Cast, Background, OSD Fonts and Sounds,
+are also theirs, at the versions released by then.
 
 If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 
@@ -97,6 +108,7 @@ If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 |---|---|---|---|
 | **Signal alarm** | Yes, 23 Dec 2026 | Yes | Whether its timing and loudness suit every setup |
 | **Lost-drone finder** | Opened during the 23 Dec session | Yes | Finding a drone that is really lost |
+| **Its aiming frame** | Never: on the ground only | Four searches on 28 Dec 2026 | In the open as it is now; how far off it is |
 | **Picture controls** | Yes, 23 Dec 2026 | Yes | |
 | **NTSC cameras** | Yes | Yes | |
 | **PAL cameras** | No | Synthetic signal only, by the original project | A real PAL camera |
@@ -105,10 +117,18 @@ The flights on 23 December used one set of goggles and NTSC cameras. The goggles
 twelve and a half minutes of picture in four stretches. The weak-signal alarm sounded twice in
 flight, and the lost-picture alarm sounded all four times the video transmitter was switched off.
 
+The four searches with the aiming frame were for a drone on the ground, by one pilot, who walked up to
+it every time. Two in the open were with an earlier test build: the frame came after 48 and 52
+seconds, too late, so it was changed to come sooner. Two indoors were with the changed one, 7 and 9
+seconds, but there the frame came from the signal's strength alone. Comparing the left and the right
+antenna, which is what was changed, is not proven yet.
+
 **Known limits**
 
 - The alarm is a help, not a guarantee. A picture can go without a warning.
 - The finder hears the channel, not your drone. Someone else on the same channel can lead you to theirs.
+- The aiming frame can be some 30 degrees off at first, and can point the wrong way where only reflections
+  are left, as behind a building or a hill.
 - In those flights about 2 pictures in 100 had a narrow strip that arrived late and still showed the
   picture before. We do not know the cause yet.
 - Bands H and U use different frequencies here from most published charts. H2, for example, is
@@ -122,6 +142,7 @@ The fork started on 15 December 2026. Every release so far is a test version.
 
 | Version | Released | What it brought |
 |---|---|---|
+| **0.3.10** | 28 Dec 2026 | An aiming frame for the finder, which is a mod of its own now, and tinkerglass of 27 December 2026 as the new base |
 | **0.3.9** | 24 Dec 2026 | Signal alarm, lost-drone finder, picture controls |
 | **0.3.8** | 21 Dec 2026 | The original's analog v0.7.0 as the new base, and a fix for the goggles' date |
 | **0.3.5** | 18 Dec 2026 | The original's analog v0.6.0 as the new base, with a delay that no longer grows in flight |
@@ -150,7 +171,8 @@ Everything since the first day, with the test builds and what was flown, is in t
    **Options → List All Devices**, then **BULK Interface (Interface 4)**, and no other entry.
 2. Close DJI Assistant 2, switch the goggles on and plug them in.
 3. Open the [installer](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/en/) and click **Connect**.
-4. Tick **Analog FPV**. Choose **Try** to run it until the next power-off, or **Install** to keep it.
+4. Leave **Analog FPV** and **Lost drone finder** ticked. Choose **Try** to run them until the next power-off,
+   or **Install** to keep them. After an update from 0.3.9 switch the goggles off and on once.
 5. On the goggles, press the middle button and go to **Status → Switch → ANALOG**.
 
 **The goggles' menu starts in Thai.** For English, open **More → tinkerglass**, then
@@ -204,7 +226,8 @@ tinkerglass app by its repository URL. Use the installer above.
 ## ภาษาไทย
 
 ม็อดนี้พัฒนาต่อจาก tinkerglass สำหรับ DJI Goggles 3 เฟิร์มแวร์ 01.00.1600 เท่านั้น ใช้ดูภาพ analog 5.8 GHz
-ด้วยวิทยุของแว่นเอง ส่วนที่ Tangzlol_FPV เพิ่มคือเสียงเตือนเมื่อสัญญาณอ่อน โหมดหาโดรนตก การปรับภาพ และเมนูภาษาไทย
+ด้วยวิทยุของแว่นเอง ส่วนที่ Tangzlol_FPV เพิ่มคือเสียงเตือนเมื่อสัญญาณอ่อน ตัวหาโดรนตกพร้อมกรอบเล็งบอกทิศ การปรับภาพ
+และเมนูภาษาไทย
 
 ตอนนี้ยังเป็นรุ่นทดสอบ ใช้โดยยอมรับความเสี่ยงเอง และห้ามอัปเดตเฟิร์มแวร์เกิน 01.00.1600
 [ติดตั้งจากเว็บภาษาไทย](https://tangzlol-fpv.com/TinkerGlassModTangzlolFPV/) ·

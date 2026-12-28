@@ -17,7 +17,7 @@
   const warnings = $derived(reviewWarnings(prepared, trustedIds));
   const names = $derived(new Map(prepared.plan.mods.map(({ manifest }) => [manifest.id, manifest.name])));
   const labels: Record<LocalPlan["changes"][number]["action"] | MarketplaceChange["action"] | "downgrade", string> = {
-    keep: "คงเดิม", add: "เพิ่ม", update: "อัปเดต", "replace-source": "เปลี่ยนแหล่งที่มา", migrate: "ย้ายเข้าคลัง mod",
+    keep: "คงเดิม", add: "เพิ่ม", update: "อัปเดต", "replace-source": "เปลี่ยนแหล่งที่มา", migrate: OWN_MODS ? "ใช้ตัวที่มากับเว็บนี้" : "ย้ายเข้าคลัง mod",
     remove: "ลบออก", downgrade: "ถอยรุ่น", "add-local": "เพิ่มตัวที่มากับเว็บนี้", "replace-with-local": "ใช้ตัวที่มากับเว็บนี้",
   };
   const changed = $derived(prepared.changes.filter((change) => changeAction(change) !== "keep"));

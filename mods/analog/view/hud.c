@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "hud.h"
+#include "../aim_file.h"
+#include "../heading.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <math.h>
@@ -246,6 +248,9 @@ static void *run(void *arg) {
     hud_shown_t shown = { 0 };
     hud_battery_t batt = HUD_BATTERY_NONE;
     alarm_t alarm = { 0 };
+    heading_t head = HEADING_NONE;      /* Tangzlol-FPV Mod: where the pilot looks, for the last direction (../aim.h) */
+    static aim_trail_t trail;
+    aim_kept_t kept;
     const int sounds = dgram_open();
     if ((tone = dgram_listen(TONE_SOCKET)) < 0) fprintf(stderr, "hud: no socket for the picture's settings: %s\n", strerror(errno));
     for (unsigned tick = 0;; tick++) {
@@ -258,11 +263,16 @@ static void *run(void *arg) {
         in.batt_charging = batt.charging;
         hud_params(&in, &set, &shown, &p);
         hud_sounds(sounds, &alarm, &in, &p, set.signal_alarm);
+        if (in.waves.n) dgram_send(sounds, WAVES_SOCKET, &in.waves, sizeof in.waves);
         g3h_update_cache(&g_cache, &p);
         const int published = hud_publish(&out, &g_cache) >= 0;       /* else the card may still say --% */
         __atomic_store_n(&g_battery, published && g_cache.main_valid && batt.pct >= 0, __ATOMIC_RELAXED);
+        const int headed = heading_now(&head, "analog.view");
+        if (aim_trail_look(&trail, mono_ms(), headed, head.yaw, (float)in.signal_db, in.video && in.sync >= FIND_LINES_ON, &kept) && aim_file_write(&kept) < 0)
+            fprintf(stderr, "hud: the last direction could not be kept: %s\n", strerror(errno));
         if (wait_quit(&tone)) break;
     }
+    heading_close(&head);
     if (sounds >= 0) close(sounds);
     if (tone >= 0) { close(tone); dgram_unlink(TONE_SOCKET); }      /* before the lock goes: the next viewer's is not touched */
     g_cache.main_valid = 0;

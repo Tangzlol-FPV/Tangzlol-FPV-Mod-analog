@@ -702,7 +702,7 @@ OK TO TUNE
 SIGNAL
 สัญญาณ
 
-# ---- Tangzlol-FPV Mod: the finder and the signal alarm (mods/analog/finder_draw.h, quickbar.c, mod.json)
+# ---- Tangzlol-FPV Mod: the finder (mods/tangzlol_finder), the picture's settings and the signal alarm (mods/analog: quickbar.c, adjust_draw.h, mod.json)
 LOST DRONE
 โดรนตก
 
@@ -711,6 +711,12 @@ Find
 
 FIND MY DRONE
 หาโดรนตก
+
+Find my drone
+หาโดรนตก
+
+By its video signal, with analog on
+จากสัญญาณภาพของโดรน โดยเปิด analog อยู่
 
 Picture on this channel
 มีภาพในช่องนี้
@@ -733,7 +739,7 @@ Weaker
 Strongest %d dB
 แรงสุด %d dB
 
-Turn slowly, then walk where it beeps faster
+Turn slowly, walk where it beeps faster
 หมุนตัวช้าๆ แล้วเดินไปทางที่เสียงถี่ขึ้น
 
 OK  sound off
@@ -744,6 +750,57 @@ OK  เปิดเสียง
 
 LEFT  reset
 LEFT  ล้างค่า
+
+Finding the drone
+กำลังหาโดรน
+
+UP  direction
+UP  หาทิศ
+
+One moment
+รอสักครู่
+
+The goggles do not tell which way they point
+แว่นยังไม่บอกทิศที่หันอยู่
+
+You looked this way before the picture went
+คุณหันทางนี้ก่อนภาพหลุด
+
+You looked this way before the picture went, %d min ago
+คุณหันทางนี้ก่อนภาพหลุด เมื่อ %d นาทีก่อน
+
+The signal was strongest this way
+สัญญาณเคยแรงสุดทางนี้
+
+The signal was strongest this way, %d min ago
+สัญญาณเคยแรงสุดทางนี้ เมื่อ %d นาทีก่อน
+
+Turn round once, slowly, with your whole body
+หมุนตัวช้าๆ ให้ครบหนึ่งรอบ
+
+Look slowly far to the left, then to the right
+ค่อยๆ หันไปทางซ้ายจนสุด แล้วหันไปทางขวาจนสุด
+
+Turn until the frame is in the middle
+หันจนกรอบอยู่กลางจอ
+
+Straight ahead: walk this way
+ตรงหน้าแล้ว เดินไปทางนี้ได้เลย
+
+Probably this way: walk, and look left and right
+น่าจะทางนี้ เดินไปพลางหันซ้ายขวา
+
+Roughly there. Another turn makes it better
+อยู่แถวนั้น หมุนตัวอีกรอบจะแม่นขึ้น
+
+Very near: look round you
+ใกล้มากแล้ว มองหารอบตัว
+
+No clear direction: turn again, or walk a little
+ทิศยังไม่ชัด หมุนอีกรอบ หรือเดินไปอีกหน่อย
+
+Not a compass: about this way
+ไม่ใช่เข็มทิศ บอกได้แค่ประมาณ
 
 PICTURE
 ภาพ

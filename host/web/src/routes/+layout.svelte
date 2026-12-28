@@ -15,7 +15,7 @@
   import { firmwareWarning } from "#web/firmware.ts";
   import { noticeId } from "#web/notices.ts";
   import { COLORS, DARK } from "#web/pwa.ts";
-  import { FORK_FEEDBACK_URL, FORK_NAME, FORK_REPO_URL, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_BASE, SITE_LANG, SITE_URL, SOURCE, TEST_LABEL, TEST_MAIN_URL, TEST_SOURCE_URL, VERSION } from "#web/site.ts";
+  import { BUILD_SOURCE_URL, FORK_FEEDBACK_URL, FORK_NAME, FORK_SITE_URL, IS_DEV, OTHER_LANG_BASE, PREVIEW_PR, PREVIEW_TITLE, PREVIEW_URL, REPO_URL, SITE_BASE, SITE_LANG, SITE_URL, SOURCE, TEST_LABEL, TEST_MAIN_URL, TEST_SOURCE_URL, VERSION } from "#web/site.ts";
   import { nextThemeMode, themeColorFor, themeLabel } from "#web/theme.ts";
   import { theme } from "#web/theme.svelte.ts";
   import { updates } from "#web/update.svelte.ts";
@@ -176,7 +176,7 @@
       <div class="col">
         <h3>ซอร์สโค้ด</h3>
         <ul>
-          {#if FORK_REPO_URL}<li><a href={FORK_REPO_URL}>ซอร์สของรุ่นนี้ <span class="muted">· fork ของ Tangzlol_FPV</span></a></li>{/if}
+          {#if BUILD_SOURCE_URL}<li><a href={BUILD_SOURCE_URL}>ซอร์สของรุ่นนี้ <span class="muted">· fork ของ Tangzlol_FPV</span></a></li>{/if}
           <li><a href={REPO_URL}>tinkerglass <span class="muted">· ต้นฉบับ: Mod, แอป, CLI</span></a></li>
           <li><a href="https://github.com/tinkerglass-org/eyepiece-pc">eyepiece-pc <span class="muted">· ฝั่ง PC ของ PC Display</span></a></li>
           <li><a href="https://codeberg.org/tinkerglass">Codeberg <span class="muted">· สำเนาของ tinkerglass</span></a></li>

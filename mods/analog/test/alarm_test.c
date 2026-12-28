@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The signal alarm (view/alarm.h), the finder's logic (finder.h) and the beeps they send (beep.h, without its sockets). */
+/* The signal alarm (view/alarm.h) and what the UI's player accepts (beep.h, without its sockets). */
 #define BEEP_NO_SOCKET
 #include <stdio.h>
 #include "../view/alarm.h"
-#include "../finder.h"
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { fails++; printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
@@ -66,53 +65,6 @@ static void alarms(void)
     CHECK(looks(&a, ALARM_CALM + ALARM_OFTEN, 1, 1, &l) >= 1 && l == ALARM_BAD);
 }
 
-static finder_sample_t at(int db, int lines) { return (finder_sample_t){ .magic = FINDER_MAGIC, .db = (int16_t)db, .lines = (uint8_t)lines, .channel = "R6" }; }
-static void hear(finder_t *f, int n, int db, int lines) { const finder_sample_t s = at(db, lines); while (n--) finder_look(f, &s); }
-
-static void finds(void)
-{
-    finder_t f = { 0 };
-    CHECK(finder_pace(&f) == 0 && finder_trend(&f) == 0);
-    /* the noise of an empty channel, as measured: silent */
-    for (int db = -92; db <= -83; db++) { f = (finder_t){ 0 }; hear(&f, 100, db, 8); CHECK(f.heard == FIND_NOTHING && !finder_pace(&f) && !f.found); }
-    /* a level without lines is a signal, with lines a picture, also down in the noise */
-    hear(&f, 50, -70, 5); CHECK(f.heard == FIND_CARRIER && finder_pace(&f) > 0 && finder_sound(&f).note[0].hz == 1800);
-    hear(&f, 50, -70, 90); CHECK(f.heard == FIND_PICTURE && finder_sound(&f).note[0].hz == 2730);
-    hear(&f, 50, -89, 60); CHECK(f.heard == FIND_PICTURE && finder_pace(&f) == FIND_SLOW_MS);
-    hear(&f, 50, -89, 50); CHECK(f.heard == FIND_PICTURE);
-    hear(&f, 50, -89, 40); CHECK(f.heard == FIND_NOTHING);
-    /* nearer is faster, step by step, within the ends */
-    int was = 1 << 20;
-    for (int db = -86; db <= -30; db += 4) { f = (finder_t){ 0 }; hear(&f, 30, db, 95); const int p = finder_pace(&f); CHECK(p < was && p >= FIND_FAST_MS && p <= FIND_SLOW_MS); was = p; }
-    f = (finder_t){ 0 }; hear(&f, 30, 0 - 5, 95); CHECK(finder_pace(&f) == FIND_FAST_MS);
-    /* one loud frame does not make the way */
-    f = (finder_t){ 0 }; hear(&f, 30, -70, 95); hear(&f, 1, -50, 95); CHECK(f.db > -63 && f.db < -61);
-    /* the trend over 2.4 s, the strongest so far, and a break of the numbers */
-    f = (finder_t){ 0 }; hear(&f, 30, -70, 95); CHECK(finder_trend(&f) == 0);
-    hear(&f, 8, -60, 95); CHECK(finder_trend(&f) == 1); hear(&f, 30, -60, 95); CHECK(finder_trend(&f) == 0);
-    hear(&f, 8, -75, 95); CHECK(finder_trend(&f) == -1 && f.best > -60.5f && f.best < -59.5f);
-    finder_gap(&f); CHECK(!finder_pace(&f) && finder_trend(&f) == 0 && f.best > -60.5f);
-    hear(&f, 1, -80, 95); CHECK(f.db == -80 && finder_trend(&f) == 0);
-    /* no frame of the radio yet: no level, no beep, and it does not count as one afterwards either */
-    f = (finder_t){ 0 };
-    hear(&f, 10, FINDER_NO_DB, 0); CHECK(!f.known && !f.heard && !f.found && !finder_pace(&f) && !finder_trend(&f));
-    hear(&f, 1, -88, 5); CHECK(f.db == -88 && !f.heard && !f.found);
-    hear(&f, 30, -50, 95); hear(&f, 1, FINDER_NO_DB, 0); CHECK(!finder_pace(&f) && f.found && f.best > -51);
-    /* right beside it a level can be 0 or more */
-    f = (finder_t){ 0 }; hear(&f, 1, 0, 95); CHECK(f.found && f.best == 0); hear(&f, 60, 8, 95); CHECK(f.best > 7 && finder_pace(&f) == FIND_FAST_MS);
-    /* the headset's sides; none stands out when two are alike */
-    int side[3];
-    f = (finder_t){ 0 };
-    hear(&f, 1, -80, 95);
-    CHECK(!finder_sides(&f, side));
-    CHECK(finder_side((int[3]){ -50, -60, -70 }) == 0 && finder_side((int[3]){ -60, -50, -70 }) == 1 && finder_side((int[3]){ -60, -61, -50 }) == 2);
-    CHECK(finder_side((int[3]){ -50, -50, -70 }) == -1 && finder_side((int[3]){ FINDER_NO_DB, FINDER_NO_DB, FINDER_NO_DB }) == -1);
-    finder_sample_t s = at(-50, 95);
-    s.four = 1; s.ant[0] = -70; s.ant[1] = -60; s.ant[2] = -50; s.ant[3] = FINDER_NO_DB;
-    finder_look(&f, &s);
-    CHECK(finder_sides(&f, side) && side[0] == -50 && side[1] == -60 && side[2] == FINDER_NO_DB);
-}
-
 static void beeps(void)
 {
     for (int l = ALARM_WEAK; l < ALARM_LEVELS; l++) for (int loud = 1; loud <= 2; loud++) { const beep_msg m = alarm_sound(l, loud); CHECK(beep_ok(&m, sizeof m)); }
@@ -132,9 +84,8 @@ static void beeps(void)
 int main(void)
 {
     alarms();
-    finds();
     beeps();
     if (fails) return 1;
-    printf("finder: ok\n");
+    printf("alarm: ok\n");
     return 0;
 }

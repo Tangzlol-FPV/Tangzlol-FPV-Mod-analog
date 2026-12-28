@@ -45,3 +45,5 @@ export const FORK_FEEDBACK_URL: string = import.meta.env.VITE_TZ_FEEDBACK || "";
 export const TEST_LABEL: string = import.meta.env.VITE_TZ_TEST || "";
 export const TEST_MAIN_URL: string = import.meta.env.VITE_TZ_TEST_MAIN || "";
 export const TEST_SOURCE_URL: string = import.meta.env.VITE_TZ_TEST_SOURCE || "";
+/** the source of this very build (AGPL): a test page carries its own, the public repository need not have it yet */
+export const BUILD_SOURCE_URL: string = TEST_SOURCE_URL || FORK_REPO_URL;

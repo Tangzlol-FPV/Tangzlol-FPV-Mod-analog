@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The quick bar and its pages on the goggles' own drawing code (device/lib/ui/draw.c): what is drawn again after a key is, pixel
- * for pixel, what drawing all of it gives, in English and Thai; the pages stay inside the popup; and a popup frame written for
+/* The quick bar and its page on the goggles' own drawing code (device/lib/ui/draw.c): what is drawn again after a key is, pixel
+ * for pixel, what drawing all of it gives, in English and Thai; the page stays inside the popup; and a popup frame written for
  * the changed rows only (tg_popup.h) is the frame written from all of them.
- *   pages_test <fonts> [file]      file: the bar and its pages as one PPM, to look at */
+ *   pages_test <fonts> [file]      file: the bar, with the finder and without, and its page as one PPM, to look at */
 #define main driver_main                /* thai_driver.c: draw.c with what ui.c gives it stubbed */
 #include "../../../device/lib/ui/test/thai_driver.c"
 #undef main
@@ -19,7 +19,6 @@ void tg_ui_key_sound(tg_ui *ui, int k) { (void)ui; (void)k; }
 #define main quickbar_main
 #include "../quickbar.c"
 #undef main
-void finder_page(tg_ui *ui) { (void)ui; }
 void adjust_page(tg_ui *ui) { (void)ui; }
 void adjust_finish(void) { }
 char *tgc_path(char *out, size_t n, const char *abs) { (void)n; (void)abs; return out; }              /* only its main asks */
@@ -58,10 +57,11 @@ static void bar(void)
     memset(a.px, 0, ALL);
     bar_as(&a, &s, T_BAND, NULL, NULL, 1);
     for (int i = 0; i < 150; i++) {
-        switch (rnd(5)) {
+        switch (rnd(6)) {
         case 0: s.band = rnd(NBANDS); s.channel = rnd(8); break;
         case 1: s.tuned_band = s.band; s.tuned_channel = s.channel; break;
         case 2: s.link = rnd(2); s.video = rnd(2); s.has_status = rnd(4) > 0; break;
+        case 4: s.finder = rnd(2); break;
         case 3: s.sync = rnd(101); s.signal_db = -rnd(100); snprintf(s.standard, sizeof s.standard, "%s", rnd(2) ? "PAL" : "NTSC"); break;
         }
         const int focus = rnd(T_CHANNEL + 1), n = rnd(5), m = rnd(5);
@@ -95,12 +95,6 @@ static void adjuster(void)
         adjust_draw(&b, &t, focus, note, 1);
         CHECK(!memcmp(a.px, b.px, ALL));
     }
-    outside();
-    wipe(&a);
-    finder_t f = { 0 };
-    const finder_sample_t s = { .magic = FINDER_MAGIC, .db = -60, .lines = 90, .channel = "R6" };
-    finder_look(&f, &s);
-    finder_draw(&a, &f, 1, 1);
     outside();
     wipe(&a);
     long left = 0;
@@ -144,6 +138,7 @@ int main(int argc, char **argv)
 {
     (void)driver_main;
     a.px = calloc(1, ALL);
+    a.clip = (ui_box){ 0, 0, TG_UI_W, TG_UI_H };             /* as ui.c opens it: nothing is drawn outside */
     b.px = calloc(1, ALL);
     if (argc < 2 || !a.px || !b.px || ui_fonts_load(&a, argv[1]) < 0 || ui_fonts_load(&b, argv[1]) < 0) return 2;
     if (argc > 2) {
@@ -151,17 +146,14 @@ int main(int argc, char **argv)
         if (!f) return 2;
         fprintf(f, "P6\n%d %d\n255\n", BAR_W, POP_H * 6);
         for (g_lang = 0; g_lang < 2; g_lang++) {
-            state_t s = { .band = 4, .channel = 5, .tuned_band = 4, .tuned_channel = 5, .link = 1, .video = 1, .sync = 100, .signal_db = -41, .has_status = 1, .standard = "NTSC" };
-            draw(&a, &s, T_PICTURE, NULL, NULL, 1); shot(f);
+            state_t s = { .band = 4, .channel = 5, .tuned_band = 4, .tuned_channel = 5, .link = 1, .video = 1, .sync = 100, .signal_db = -41, .has_status = 1, .standard = "NTSC", .finder = 1 };
+            draw(&a, &s, T_FIND, NULL, NULL, 1); shot(f);
+            s.finder = 0;
+            draw(&a, &s, T_FIND, NULL, NULL, 1); shot(f);
             wipe(&a);
             tone_file_t t;
             tone_parse(&t, "1=2 -3 0\n");
             adjust_draw(&a, &t, AD_CONTRAST, NULL, 1); shot(f);
-            wipe(&a);
-            finder_t fd = { 0 };
-            const finder_sample_t m = { .magic = FINDER_MAGIC, .db = -55, .lines = 95, .four = 1, .ant = { -70, -66, -55, -61 }, .channel = "R6" };
-            for (int i = 0; i < 20; i++) finder_look(&fd, &m);
-            finder_draw(&a, &fd, 1, 1); shot(f);
         }
         return fclose(f) == 0 ? 0 : 2;
     }

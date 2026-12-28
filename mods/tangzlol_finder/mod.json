@@ -1,0 +1,35 @@
+{
+  "schema": 3,
+  "sdk": "^1.0.0",
+  "id": "tangzlol_finder",
+  "name": "Lost drone finder",
+  "version": "0.2.0",
+  "summary": "Find a drone that is down by its analog video signal.",
+  "description": "For a drone that lies somewhere with its battery connected. A card over the analog picture shows how strong its video transmitter is heard, the strongest so far and which side of the headset hears it best, and beeps faster the closer you get. A second page puts a blinking frame about where the signal comes from. It only listens, and it is no compass. Needs Analog FPV, tuned to the drone's channel.",
+  "authors": [{ "name": "Tangzlol_FPV", "github": "https://github.com/Tangzlol-FPV" }],
+  "license": "AGPL-3.0-or-later",
+  "platforms": { "zv902": "1.0.1600" },
+  "requires": {
+    "core.display": "^1.0.0",
+    "core.hub": "^1.0.0",
+    "core.menu": "^1.0.0",
+    "analog": "~0.3.10-b4"
+  },
+  "default": false,
+  "maturity": "beta",
+  "capabilities": [
+    "adds a \"Find my drone\" entry to the tinkerglass console's Mods, a card over whatever is on the screen",
+    "reads the signal levels that Analog FPV measures, five times a second, only while it is open; Analog FPV's signal alarm is silent meanwhile",
+    "on its direction page, reads where the head points from the goggles' motion sensor, and how the signal lies across the headset's antennas",
+    "keeps what the direction page heard in aim.log in the mod's data, a little over 4 MB at most, and the last direction for 30 minutes in Analog FPV's run directory (aim.dir)",
+    "beeps with DJI's buzzer player, through Analog FPV, by the strength of the drone's video signal"
+  ],
+  "build": {
+    "bins": {
+      "finder": { "src": ["main.c", "finder.c", "aim.c"], "use": ["ui"], "libs": ["m"] }
+    }
+  },
+  "menu": [
+    { "label": "Find my drone", "subtitle": "By its video signal, with analog on", "run": "finder" }
+  ]
+}

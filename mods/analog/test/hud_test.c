@@ -113,15 +113,51 @@ int main(void) {
         hud_finder(&in, &f);
         CHECK(f.magic == FINDER_MAGIC && f.db == -50 && f.lines == 95 && f.four && !strcmp(f.channel, "R6"));
         CHECK(f.ant[0] == FINDER_NO_DB && f.ant[1] == -70 && f.ant[2] == -50 && f.ant[3] == -60);
-        hud_in_t one = { .ants = 4, .sync = 40, .signal_db = -61 };
+        hud_in_t one = { .ants = 4, .power = { 1, 1, 100, 10 }, .sync = 40, .signal_db = -61 };
         hud_finder(&one, &f);
-        CHECK(!f.four && f.db == -61 && f.ant[2] == FINDER_NO_DB && !f.channel[0]);
+        CHECK(!f.four && f.db == -61 && f.ant[1] == FINDER_NO_DB && f.ant[2] == FINDER_NO_DB && !f.channel[0]);
         /* no frame of the radio yet: no level, not 0 dB */
-        hud_in_t none = { .channel = "R6" };
+        hud_in_t none = { .sync = 40, .four = 1, .power = { 1, 1, 100, 10 }, .channel = "R6" };
         hud_finder(&none, &f);
-        CHECK(f.db == FINDER_NO_DB && !f.lines && !f.four && f.ant[0] == FINDER_NO_DB && !strcmp(f.channel, "R6"));
+        CHECK(f.db == FINDER_NO_DB && !f.lines && !f.four && f.ant[0] == FINDER_NO_DB && f.ant[2] == FINDER_NO_DB && !strcmp(f.channel, "R6"));
         analog_settings_t a = from("");
         CHECK(a.signal_alarm == 1 && from("signal_alarm=Off\n").signal_alarm == 0 && from("signal_alarm=Loud\n").signal_alarm == 2);
+    }
+    /* over its socket, as long as it listens, also with the alarm off. It beeps by itself: no alarm meanwhile, and none for what was
+     * good then */
+    {
+        char root[] = "/tmp/tg-levels-XXXXXX", dir[64];
+        if (!mkdtemp(root)) abort();
+        snprintf(dir, sizeof dir, "%s/analog", root);
+        if (mkdir(dir, 0755) < 0 || setenv("TG_RUN_ROOT", root, 1) < 0) abort();
+        const g3h_params_t good = { .cvbs_ok = 1, .quality = 3 }, gone = { 0 };
+        const int out = dgram_open(), ui = dgram_listen(BEEP_SOCKET), ear = dgram_listen(FINDER_SOCKET);
+        CHECK(out >= 0 && ui >= 0 && ear >= 0);
+        finder_sample_t f;
+        beep_msg m;
+        alarm_t a = { 0 };
+        for (int loud = 0; loud < 2; loud++) {
+            for (int i = 0; i < 2 * ALARM_ARM; i++) {
+                memset(&f, 0, sizeof f);
+                hud_sounds(out, &a, &in, &good, loud);
+                CHECK(dgram_newest(ear, &f, sizeof f) && f.magic == FINDER_MAGIC && f.db == -50 && f.ant[3] == -60 && !strcmp(f.channel, "R6"));
+            }
+            hud_sounds(out, &a, &in, &gone, loud);
+            CHECK(dgram_newest(ear, &f, sizeof f) && !dgram_newest(ui, &m, sizeof m));
+        }
+        for (int i = 0; i < ALARM_ARM; i++) hud_sounds(out, &a, &in, &good, 1);
+        close(ear);
+        dgram_unlink(FINDER_SOCKET);
+        hud_sounds(out, &a, &in, &gone, 1);
+        CHECK(!dgram_newest(ui, &m, sizeof m));
+        for (int i = 0; i < ALARM_ARM; i++) hud_sounds(out, &a, &in, &good, 1);
+        hud_sounds(out, &a, &in, &gone, 1);
+        CHECK(dgram_newest(ui, &m, sizeof m) && beep_ok(&m, sizeof m));
+        close(ui);
+        close(out);
+        dgram_unlink(BEEP_SOCKET);
+        CHECK(rmdir(dir) == 0 && rmdir(root) == 0);
+        unsetenv("TG_RUN_ROOT");
     }
 
     /* a receiver on its antenna in the headband: its row says so, in its place and with its bars; not with fewer than four */

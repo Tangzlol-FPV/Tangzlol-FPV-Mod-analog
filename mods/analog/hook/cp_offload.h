@@ -69,7 +69,7 @@ typedef struct {
     volatile uint32_t lost;                /* samples skipped before this piece: the ring was about to overrun */
     volatile uint32_t ant_p[4];
     volatile uint32_t how;                 /* CP_W_*: what it was to the weights */
-    volatile uint32_t rsv[2];
+    volatile uint32_t w[2];                /* the eight weights it was combined with: cp_weight() */
 } cp_piece_t;
 typedef struct {
     volatile uint32_t stop, freed;         /* AP: end it; pieces the USB controller is done with */
@@ -82,6 +82,14 @@ typedef struct {
     volatile uint32_t look_from, look_to, fresh_from, fresh;
     cp_piece_t p[CP_STREAM_SLOTS];
 } cp_stream_t;
+
+/* The weights in there, in words like all the rest of the page */
+static inline void cp_weights_put(volatile uint32_t w[2], const int8_t W[8])
+{
+    for (uint32_t i = 0u; i < 8u; i += 4u)
+        w[i / 4u] = (uint32_t)(uint8_t)W[i] | (uint32_t)(uint8_t)W[i + 1u] << 8 | (uint32_t)(uint8_t)W[i + 2u] << 16 | (uint32_t)(uint8_t)W[i + 3u] << 24;
+}
+static inline int8_t cp_weight(const volatile uint32_t w[2], uint32_t i) { return (int8_t)(w[i / 4u & 1u] >> (8u * (i & 3u))); }
 
 /* How many bits finer than the sum's top byte the output can be for samples up to `pk` (the last frame's peak): a weak
  * signal is a step or two of the antennas' 8 bits, and rounding the sum to whole steps would cost it 1 to 2 dB. A third

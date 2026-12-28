@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { validateManifest } from "../../core/src/mod/manifest.ts";
+import { validateManifest, type Manifest } from "../../core/src/mod/manifest.ts";
 import { modSource } from "../../core/src/mod/source.ts";
 import type { Bundle } from "../../core/src/bundle.ts";
 import type { InstalledMods } from "../../core/src/mod/installed.ts";
 import type { KnownMod } from "../../core/src/mod/proxy.ts";
-import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, isInstalledRelease, isLegacyMod, isUntrustedItem, marketplaceSelection, needsReplacement, mergeRepositories, fitsPlatforms, onPlatforms, platformOptions, releaseForPlatform, modSelectionKey, modVariantKey, replacedOwner, repositoryOptions, sourceLabel, spdxLicenseUrl, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
+import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, isInstalledRelease, isLegacyMod, isUntrustedItem, marketplaceSelection, needsReplacement, mergeRepositories, fitsPlatforms, onPlatforms, platformOptions, releaseForPlatform, modSelectionKey, modVariantKey, replacedOwner, repositoryOptions, sourceLabel, spdxLicenseUrl, startingMods, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
 import { changeAction, platformAction, reviewWarnings } from "../src/lib/mod-review.ts";
 import { loadModDetails, type ModDetailsTarget } from "../src/lib/mod-details.ts";
 import { highlightJson } from "../src/lib/json-highlight.ts";
@@ -223,6 +224,41 @@ test("available updates use the newest compatible non-yanked release from the in
   assert.deepEqual(availableUpdates(installed, [mod("2.0.0-rc.1")]), []);
 });
 
+test("a site with its own mods: what starts out ticked, on new goggles and where the finder was still a part of Analog FPV", () => {
+  const local = (id: string, version: string, extra: object = {}) => ({ id, manifest: manifest(id, version, extra) });
+  const mods = [
+    local("analog", "0.3.10"), local("sounds", "1.0.0", { default: true }), local("aircraft_list", "1.0.0"),
+    local("tangzlol_finder", "0.2.0", { requires: { analog: "~0.3.10-b4" } }), { id: "not_built" },
+  ];
+  const all = () => true;
+  // an Analog FPV that had the finder inside says so (the line as in 0.3.9's mod.json); the one of this site must not
+  const inside = "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal, with the finder for a lost drone and the picture's brightness, contrast and colour, kept for four cameras in the mod's data (picture.conf)";
+  const has = (id: string, version: string, capabilities?: string[]) =>
+    ({ id, version, release: null, local: { sha256: "f".repeat(64), meta: { schema: 1, sdk: "1.0.0", files: [], manifest: manifest(id, version, { capabilities }) } } }) as InstalledMods["mods"][number];
+  const ours = JSON.parse(readFileSync(new URL("../../../mods/analog/mod.json", import.meta.url), "utf8")) as Manifest;
+  assert.deepEqual(startingMods(mods, [], true, all), ["analog", "sounds", "tangzlol_finder"], "new goggles");
+  assert.deepEqual(startingMods(mods, [], true, (m) => m.id !== "tangzlol_finder"), ["analog", "sounds"], "only what fits the firmware");
+  assert.deepEqual(startingMods(mods, [], false, all), [], "tinkerglass without mods stays as it is");
+  // the site's Analog FPV takes the place of theirs, and has no finder any more
+  const before = has("analog", "0.3.9", ["keeps the goggles awake while analog is on", inside]);
+  assert.deepEqual(startingMods(mods, [before], false, all), ["tangzlol_finder"]);
+  assert.deepEqual(startingMods(mods, [{ ...before, local: undefined, release: { manifest: before.local!.meta.manifest } } as typeof before], false, all),
+    ["tangzlol_finder"], "from a release");
+  // left by a newer page, with a manifest that cannot be read here: nobody knows what it had
+  assert.deepEqual(startingMods(mods, [{ id: "analog", version: "0.3.11", release: null, incompatible: { reason: "manifest schema 4" } }], false, all), []);
+  // it never was a part of theirs, or was left out when this site's came: also when this site has a newer one since
+  for (const version of ["0.9.0", "0.3.8"]) assert.deepEqual(startingMods(mods, [has("analog", version, ["keeps the goggles awake while analog is on"])], false, all), [], version);
+  assert.deepEqual(startingMods(mods, [has("analog", "0.3.8")], false, all), [], "says nothing of what it does");
+  assert.deepEqual(startingMods(mods, [has("analog", ours.version, ours.capabilities)], false, all), []);
+  assert.deepEqual(startingMods(mods, [has("analog", "0.3.10-b3", ours.capabilities)], false, all), [], "whatever its version");
+  assert.deepEqual(startingMods(mods, [{ id: "analog", version: "0.3.0", release: null }], false, all), [], "from before mods had releases");
+  // there already; no Analog FPV; not for these goggles; not of this site
+  assert.deepEqual(startingMods(mods, [before, has("tangzlol_finder", "0.1.0")], false, all), []);
+  assert.deepEqual(startingMods(mods, [has("sounds", "1.0.0", [inside])], false, all), [], "no Analog FPV: nothing was taken out");
+  assert.deepEqual(startingMods(mods, [before], false, (m) => m.id !== "tangzlol_finder"), []);
+  assert.deepEqual(startingMods(mods.filter((m) => m.id !== "analog"), [before], false, all), [], "this site does not replace it");
+});
+
 test("license links use SPDX license pages only for single identifiers", () => {
   assert.equal(spdxLicenseUrl("AGPL-3.0-or-later"), "https://spdx.org/licenses/AGPL-3.0-or-later.html");
   assert.equal(spdxLicenseUrl("MIT"), "https://spdx.org/licenses/MIT.html");
@@ -359,10 +395,13 @@ test("the plan says what happens to tinkerglass itself", () => {
 
 test("a mod update to an older version is shown as a downgrade", () => {
   const side = (version: string) => ({ version, identity: null, capabilities: [] });
-  const change = (from: string, to: string) => ({ id: "alpha", action: "update" as const, from: side(from), to: side(to) });
+  const change = (from: string, to: string, action: "update" | "migrate" = "update") => ({ id: "alpha", action, from: side(from), to: side(to) });
   assert.equal(changeAction(change("1.2.0", "1.1.0")), "downgrade");
   assert.equal(changeAction(change("1.1.0", "1.2.0")), "update");
   assert.equal(changeAction(change("1.1.0", "1.1.0")), "update");
+  // the same for one whose source the goggles do not tell, as after a newer page
+  assert.equal(changeAction(change("1.2.0", "1.1.0", "migrate")), "downgrade");
+  assert.equal(changeAction(change("1.1.0", "1.2.0", "migrate")), "migrate");
   assert.equal(changeAction({ id: "alpha", action: "keep", from: side("1.2.0"), to: side("1.1.0") }), "keep");
 });
 

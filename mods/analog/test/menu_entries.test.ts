@@ -22,8 +22,8 @@ test("the quick bar and the Status menu's row open the channel list", () => {
   assert.equal(entry("quickbar.c"), "channels");
   assert.equal(entry("stock_ui.c"), "channels");
 });
-test("the finder and the picture's settings are pages of the quick bar's own program", () => {
+test("the picture's settings are a page of the quick bar's own program", () => {
   const { build } = JSON.parse(readFileSync(join(MOD, "mod.json"), "utf8"));
-  assert.deepEqual(build.bins.quickbar.src, ["quickbar.c", "adjust.c", "finder.c"]);
+  assert.deepEqual(build.bins.quickbar.src, ["quickbar.c", "adjust.c"]);
   assert.deepEqual(menu.map((m) => m.run), ["channels", "quickbar"]);
 });

@@ -582,6 +582,20 @@ static void four_heard(const float p[4], int frames) {
     __atomic_fetch_add(&g_pairs[1], 1u, __ATOMIC_RELAXED);
 }
 
+/* Tangzlol-FPV Mod: the phases between the antennas for the direction finder (../waves.h), from what the combining measured:
+ * the goggles' own, or the radio's, whose weights come with its frames */
+static waves_ring_t g_waves;
+static void waves_heard(const radio_frame_t *r, const float cr[4], const float ci[4], const float p[4], int samples) {
+    static waves_sum_t s;
+    waves_cell_t c;
+    if (waves_add(&s, cr, ci, p, samples, r->t_us, hud_peak_gain(0, r->gain, g_gain), &c)) waves_put(&g_waves, &c);
+}
+static void waves_weighed(const radio_frame_t *r, uint32_t word, const float p[4]) {
+    static waves_set_t set;
+    float cr[4], ci[4];
+    if (waves_set(&set, r->u.h.seq, IQP_IQ8_MRC4_WEIGHT(word), cr, ci)) waves_heard(r, cr, ci, p, (r->u.h.n + 63) / 64);     /* CP_W_STEP */
+}
+
 /* The radio's looks at the headband's antennas, for radio.log: how many, how many of them found the headband's in use, the
  * changes, and what they brought: the sum of the four receivers against the same with the fold-out antennas, in dB */
 #define WEAK_DB (-75)
@@ -633,6 +647,7 @@ static void clean(const radio_frame_t *r) {
             iqlp_phase(&lp, b->n, lut, g_raw);
         } else mrc4_phase(&m, (const int8_t *)src, b->n, lut, g_raw);
         four_heard(m.p, 256);
+        waves_heard(r, m.cr, m.ci, m.p, (b->n + 15) / 16);
     } else if ((r->u.h.fmt & IQP_FMT_MASK) == IQP_FMT_PH8X2) {
         static pair_t pair; static uint8_t lut[IQP_LUT_SIZE]; static int built;
         if (!built) { iqp_build_phase_lut(lut); built = 1; }
@@ -664,6 +679,7 @@ static void clean(const radio_frame_t *r) {
         four_heard(now, b->n > (int)IQP_SMALL_N ? 128 : 520);
         const hb_report_t hb = hb_report(p[1], p[2]);
         headband_heard(r->run, &hb, signal_db(r->u.h.peak, r->gain));
+        if (!hb.on[0] && !hb.on[1]) waves_weighed(r, p[3], now);        /* the headband's antennas are not where the direction finder takes them to be */
     } else memcpy(g_raw, src, (size_t)b->n);
     if (done < b->n) { block_measure(b); block_part(b, 0, b->n); }
     block_end(b);
@@ -910,6 +926,7 @@ static void hud_sample(hud_in_t *in) {
     in->four = in->ants == 0x0fu;                   /* IQ8X4 carries all four */
     in->channel = g_name;
     in->bars_beside = g_width < TG_SCREEN_W;         /* black bars beside a 4:3 picture */
+    waves_take(&g_waves, &in->waves);
 }
 
 static void status(int mhz) {

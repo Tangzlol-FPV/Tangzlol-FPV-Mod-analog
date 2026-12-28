@@ -287,6 +287,24 @@ export function filterMods(
 export const maturityLabel = (maturity: ModMaturity) =>
   maturity === "eol" ? "สิ้นสุดการดูแล" : maturity === "stable" ? "เสถียร" : maturity[0].toUpperCase() + maturity.slice(1);
 
+/** Tangzlol-FPV Mod: what starts out ticked on a site with its own mods, of those that fit the goggles.
+ * New goggles: the default mods, Analog FPV (what this version is for) and the finder that belongs to it.
+ * Goggles whose Analog FPV has the finder inside, as 0.3.9 to 0.3.10-b3 had: the finder, because the site's Analog FPV, which comes in
+ * the place of theirs, has it no longer. On all others it was never there, or the pilot has left it out. */
+export function startingMods(
+  mods: { id: string; manifest?: Manifest }[], installed: InstalledMod[], fresh: boolean, fits: (manifest: Manifest) => boolean,
+): string[] {
+  const shown = mods.flatMap((mod) => (mod.manifest && fits(mod.manifest) ? [mod.manifest] : []));
+  if (fresh && !installed.length)
+    return shown.filter((manifest) => manifest.default || manifest.id === "analog" || manifest.id === FINDER).map((manifest) => manifest.id);
+  const analog = installed.find((mod) => mod.id === "analog"), theirs = analog?.release?.manifest ?? analog?.local?.meta.manifest;
+  const inside = theirs?.capabilities?.some((line) => line.includes(FINDER_INSIDE));
+  return inside && !installed.some((mod) => mod.id === FINDER) && [FINDER, "analog"].every((id) => shown.some((manifest) => manifest.id === id)) ? [FINDER] : [];
+}
+const FINDER = "tangzlol_finder";
+/** From what Analog FPV with the finder inside says it does (its mod.json's capabilities: "takes the joystick pushed up ... with ...") */
+const FINDER_INSIDE = "with the finder for a lost drone";
+
 /** Repositories of the mods preselected on the first installation. */
 export const DEFAULT_MODS = [
   "https://github.com/tinkerglass-org/tinkerglass-mod-analog",

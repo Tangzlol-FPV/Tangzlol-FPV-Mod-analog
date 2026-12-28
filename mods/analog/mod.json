@@ -3,7 +3,7 @@
   "sdk": "^1.0.0",
   "id": "analog",
   "name": "Analog FPV",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "summary": "Analog 5.8 GHz video, received by the goggles' own radio.",
   "description": "Analog video via the goggles' own O4 radio, no receiver module. Combines all four antennas (maximum-ratio combining) for a steadier picture on weak links. Band search lists active channels. Adds ANALOG to the Select Aircraft menu. Stable: Goggles 3, firmware 01.00.1600 only.",
   "authors": [
@@ -13,7 +13,7 @@
     { "name": "contributors", "website": "https://github.com/tinkerglass-org/tinkerglass-mod-analog/blob/main/README.md#credits" }
   ],
   "license": "AGPL-3.0-or-later",
-  "links": { "source": "https://github.com/hyiplistchecker-gif/Tangzlol-FPV-Mod-analog/tree/tangzlol/main/mods/analog" },
+  "links": { "source": "https://github.com/Tangzlol-FPV/Tangzlol-FPV-Mod-analog/tree/tangzlol/main/mods/analog" },
   "platforms": { "zv902": "1.0.1600" },
   "default": false,
   "maturity": "stable",
@@ -32,10 +32,12 @@
     "answers DJI's repeated question for the last O4 background clip from memory while analog is on, which saves CPU",
     "ignores the double tap for DJI's camera view while analog is on, and closes the view before analog starts",
     "adds an Analog FPV page to the tinkerglass console's Mods, the channel list first, and a row on its Home",
-    "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal, with the finder for a lost drone and the picture's brightness, contrast and colour, kept for four cameras in the mod's data (picture.conf)",
+    "takes the joystick pushed up over the analog picture for a quick bar of band, channel, frequency and signal, with the picture's brightness, contrast and colour, kept for four cameras in the mod's data (picture.conf), and a tile that opens the Lost drone finder mod where that is installed",
     "waits after switching on until DJI's UI is up, 30 s at most, before analog that was on last takes the radio again",
     "shows a reception HUD of antennas, signal bars and channel over the analog picture, through core.display's overlay card",
-    "beeps with DJI's buzzer player when the analog picture gets weak, and in the finder (the quick bar's Lost drone) by the strength of the drone's video signal"
+    "beeps with DJI's buzzer player when the analog picture gets weak, and when a mod asks it to, as the Lost drone finder does",
+    "reads the head's direction from the goggles' motion sensor while analog is on, and keeps for 30 minutes where the pilot looked before the picture went, for the Lost drone finder",
+    "gives the Lost drone finder, while that is open, the signal's level at each antenna and how it lies across them"
   ],
   "assets": ["assets/icon.rgba", "assets/tile.rgba"],
   "build": {
@@ -65,8 +67,7 @@
       "quickbar": {
         "src": [
           "quickbar.c",
-          "adjust.c",
-          "finder.c"
+          "adjust.c"
         ],
         "use": [
           "ui"

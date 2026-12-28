@@ -5,8 +5,8 @@
  *
  *   Search    OK: a new search of the band and the channel list (channels.c), as the list's own Search;
  *             while a picture is on air it needs a second OK within CONFIRM_MS, as in the list
- *   Find      OK: the finder, a page in the bar's place (finder.c), for a drone that is down (Tangzlol-FPV Mod)
- *   Picture   OK: brightness, contrast and colour, a page too (adjust.c) (Tangzlol-FPV Mod)
+ *   Find      OK: the finder for a drone that is down, a mod of its own (tangzlol_finder); "Off" without it (Tangzlol-FPV Mod)
+ *   Picture   OK: brightness, contrast and colour, a page in the bar's place (adjust.c) (Tangzlol-FPV Mod)
  *   Band      Up/Down: the band letter
  *   Channel   Up/Down: the channel number
  *   ---
@@ -37,7 +37,6 @@
 
 #include "tg_ui.h"
 #include "adjust_draw.h"
-#include "finder_draw.h"
 #include "pages.h"
 #include "tg_request.h"
 #include "files_lock.h"
@@ -49,6 +48,7 @@
 #define RADIO_MAX 5969
 #define POLL_MS 250
 #define CHANNELS_ENTRY "analog.0"   /* mod.json's first menu entry: Analog Channel */
+#define FINDER_ENTRY "tangzlol_finder.0"        /* that mod's: Find my drone */
 
 /* As in view/scan.c */
 #define NBANDS 11
@@ -116,11 +116,10 @@ static void band_step(int *b, int *c, int dir)
 #define BAR_H (TILE_H + 2 * PAD)
 #define BAR_X ((TG_UI_W - BAR_W) / 2)
 #define BAR_Y (TG_UI_H - BAR_H - 36)
-/* the popup: room for the bar and its pages, which stand on the same line; what is not drawn on is not seen */
-#define POP_Y FD_Y
+/* the popup: room for the bar and its page, which stand on the same line; what is not drawn on is not seen */
+#define POP_Y AD_Y
 #define POP_H (BAR_Y + BAR_H - POP_Y)
-_Static_assert(FD_Y <= AD_Y && FD_Y <= BAR_Y && FD_Y + FD_H <= BAR_Y + BAR_H && AD_Y + AD_H <= BAR_Y + BAR_H, "pages");
-_Static_assert(FD_X >= BAR_X && AD_X >= BAR_X && FD_X + FD_W <= BAR_X + BAR_W && AD_X + AD_W <= BAR_X + BAR_W, "pages");
+_Static_assert(AD_Y <= BAR_Y && AD_Y + AD_H <= BAR_Y + BAR_H && AD_X >= BAR_X && AD_X + AD_W <= BAR_X + BAR_W, "page");
 
 #define C_BAR      0xd8101214u
 #define C_BAR_EDGE 0x40ffffffu
@@ -141,6 +140,7 @@ typedef struct {
     int link, video, sync, signal_db, has_status;
     char standard[8];
     int armed;
+    int finder;                    /* the finder mod is installed */
 } state_t;
 
 /* ---- files ------------------------------------------------------------------ */
@@ -266,6 +266,29 @@ static int search(void)
     return 0;
 }
 
+/* Whether the goggles' menu has the finder (core.menu's file: a line for each entry, its id first) */
+static int finder_installed(void)
+{
+    static char t[TG_LIMIT_MENU_ENTRIES * 1024];
+    char p[TGC_PATH_MAX];
+    if (tgc_read(tgc_join(p, sizeof p, TG_PATH_CURRENT, TG_FILE_MENU), t, sizeof t) < 0) return 0;
+    for (const char *l = t; l; l = strchr(l, '\n')) {
+        l += *l == '\n';
+        if (!strncmp(l, FINDER_ENTRY "\t", sizeof FINDER_ENTRY)) return 1;
+    }
+    return 0;
+}
+
+/* Only when the bar's popup is closed: there is one at a time, and the finder opens its own */
+static void find_drone(void)
+{
+    char prefix[TGC_PATH_MAX], path[TG_REQUEST_PATH];
+    static const char req[] = FINDER_ENTRY "\n";
+    tgc_join(prefix, sizeof prefix, TG_PATH_RUN, TG_FILE_LAUNCH);
+    if (tg_request_put(prefix, "quickbar", req, sizeof req - 1, path, sizeof path) == 0) tgc_log('I', "analog", "quickbar: the finder");
+    else tgc_log('W', "analog", "quickbar: the finder could not be asked for");
+}
+
 /* ---- drawing ------------------------------------------------------------------ */
 
 /* a small filled triangle, pointing up (dir -1) or down (1), centred on cx with its flat side at y */
@@ -356,7 +379,8 @@ static void draw(tg_ui *ui, const state_t *s, int focus, const char *search_note
     if (fresh(ui, T_SEARCH, "%d %s", focus == T_SEARCH, search_note ? search_note : "-"))
         tile(ui, T_SEARCH, focus == T_SEARCH, "SEARCH", search_note ? search_note : "Scan", NULL,
          search_note ? C_PENDING : C_VALUE, 0, 0, 0);
-    if (fresh(ui, T_FIND, "%d", focus == T_FIND)) tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", "Find", NULL, C_VALUE, 0, 0, 0);
+    if (fresh(ui, T_FIND, "%d %d", focus == T_FIND, s->finder))
+        tile(ui, T_FIND, focus == T_FIND, "LOST DRONE", s->finder ? "Find" : "Off", NULL, s->finder ? C_VALUE : C_DIM, 0, 0, 0);
     if (fresh(ui, T_PICTURE, "%d", focus == T_PICTURE)) tile(ui, T_PICTURE, focus == T_PICTURE, "PICTURE", "Adjust", NULL, C_VALUE, 0, 0, 0);
     if (fresh(ui, T_BAND, "%d %s %d", focus == T_BAND, band, pending))
         tile(ui, T_BAND, focus == T_BAND, "BAND", band, NULL, pending ? C_PENDING : C_VALUE, focus == T_BAND, 0, 0);
@@ -399,9 +423,10 @@ int main(void)
     state_t s = { 0 };
     load_conf(&s);
     load_status(&s);
+    s.finder = finder_installed();
     if (!tunable(s.band, s.channel))     /* an old conf: offer one the radio takes */
         band_step(&s.band, &s.channel, band_usable(s.band) ? 0 : 1);
-    int focus = T_BAND;
+    int focus = T_BAND, find = 0;
     int64_t last_key = tgc_mono_ms(), search_armed = 0;
     const char *search_note = NULL, *apply_note = NULL;
     draw(ui, &s, focus, search_note, apply_note, 1);
@@ -434,9 +459,11 @@ int main(void)
                 const int r = search();
                 if (r == 0) close_after = 1;
                 else { search_note = r == -2 ? "Armed" : "Failed"; search_armed = 0; }
-            } else if (focus == T_FIND || focus == T_PICTURE) {
+            } else if (focus == T_FIND) {
+                find = close_after = s.finder;
+            } else if (focus == T_PICTURE) {
                 wipe(ui);
-                if (focus == T_FIND) finder_page(ui); else adjust_page(ui);
+                adjust_page(ui);
                 close_after = 1;
             } else if (s.band != s.tuned_band || s.channel != s.tuned_channel) {
                 const int r = tune(&s);
@@ -451,6 +478,7 @@ int main(void)
         draw(ui, &s, focus, search_note, apply_note, 0);
     }
     tg_ui_close(ui);
+    if (find) find_drone();
     adjust_finish();
     return 0;
 }

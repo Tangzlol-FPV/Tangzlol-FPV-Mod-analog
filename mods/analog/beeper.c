@@ -1,7 +1,7 @@
 /*
  * beeper — the goggles' buzzer for the analog programs (Tangzlol-FPV Mod).
  *
- * The signal alarm (view/alarm.h) and the finder (finder.c) run outside the UI; their patterns come as datagrams
+ * The signal alarm (view/alarm.h) and the mod tangzlol_finder run outside the UI; their patterns come as datagrams
  * (beep.h). A thread of its own plays them through DJI's BuzzerManager::playBack, as the Sounds mod plays its clicks:
  * nothing is opened or written that the stock UI does not write, and DJI's mute flag and its mutex apply. Where the
  * Sounds mod is on with "Apply to all sounds", its volume and its Off apply too.

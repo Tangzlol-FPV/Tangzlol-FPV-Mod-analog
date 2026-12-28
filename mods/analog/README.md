@@ -31,7 +31,7 @@ settings open over an O4 picture.
 | Tile | |
 |---|---|
 | Search | OK: a new search of the band, then the channel list. With a picture on air it asks for a second OK (`OK?`), as the list does: a search takes the picture away for about 13 s (9 s at 10 MHz) |
-| Lost drone | OK: the finder, below (Tangzlol-FPV Mod) |
+| Lost drone | OK: closes the bar and opens the [Lost drone finder](../tangzlol_finder), a mod of its own; "Off" where that is not installed (Tangzlol-FPV Mod) |
 | Picture | OK: brightness, contrast and colour, below (Tangzlol-FPV Mod) |
 | Band | Up/Down: the band letter |
 | Channel | Up/Down: the channel number |
@@ -173,7 +173,8 @@ budget. A weak signal is a step or two of those 8 bits, so the sum is sent up to
 
 It goes out in small pieces (`IQP_FMT_IQ8_MRC4`: the four antennas' powers, then 2016 samples, 2 camera lines, 4 KiB). The CP
 polls the ring's write pointer and combines each piece as soon as its last sample is in (0.10 of the 0.13 ms a piece takes);
-the radio's other core only puts the header on and hands the buffer to the USB controller as it is, without the firmware's copy
+the radio's other core only puts the header on (and in it, for the Lost drone finder, one of the eight weights the piece was combined with:
+[waves.h](waves.h)) and hands the buffer to the USB controller as it is, without the firmware's copy
 and without the empty packet that ends a transfer. So eight pieces run into one transfer of the goggles, which
 [view/radio.c](view/radio.c) does not wait for: it sees each piece's last word arrive in the transfer's memory. The kernel maps
 that memory uncached, so it is read through a second, cached mapping, found once at the start by signing the pages and looking for
@@ -279,6 +280,8 @@ In the mod's run folder (`run/analog/`):
 |---|---|---|
 | `status` | the preload's entry worker | Home's row, card, LIVE line and pill ([docs/mods.md](../../docs/mods.md), Home): off (grey, the remembered channel), starting or searching (amber), a search done or the list open (blue), a picture (green: channel, standard, signal), no video (amber), the service gave up (red) |
 | `service.log` | service and its children | what they print, emptied at 256 KiB; the console's Logs shows it as Analog |
+| `picture.sock` | the quick bar's Picture | the brightness, contrast and colour being tried, to the viewer ([tone.h](tone.h)) |
+| `beep.sock`, `finder.sock`, `wave.sock`, `aim.dir` | the viewer, the service and the Lost drone finder | the signal alarm's beeps and what the finder gets, below |
 
 Live Spectrum snapshots travel over a RAM-only abstract-namespace `AF_UNIX` `SOCK_DGRAM` socket bound by `channels` (no files written in `run/analog/` during continuous sweeps).
 
@@ -320,9 +323,11 @@ ANALOG row stays after DJI's rows, with a copy of the first aircraft tile that i
 - **The panel gets its timing back.** Analog changes its blanking only, for 59.94 or 50 Hz, with DJI's own calls, and goes back to
   the mode it found when the picture ends. A timing of one's own must not stay: DJI's player would bring the panel to a standstill after a
   video. After a crash it stays until the picture begins and ends again, or a power cycle.
-- **Tangzlol-FPV Mod 0.3.5 to 0.3.9 are built with three flags of this fork** (`mod.json`), after RAM test flights of
+- **Tangzlol-FPV Mod 0.3.5 to 0.3.10 are built with three flags of this fork** (`mod.json`), after RAM test flights of
   0.3.4 and its test builds on 2026-12-18 (0.3.8 on upstream's v0.7.0: one NTSC flight on goggles, 2026-12-21; 0.3.9 as
-  0.3.9-b5: NTSC flights on 2026-12-23, below):
+  0.3.9-b5: NTSC flights on 2026-12-23, below; 0.3.10-b3 for a minute on the bench and 0.3.10-b4 for a quarter of an hour, also
+  in flight, on 2026-12-28; 0.3.10-b6, b4 but for its number, for some minutes indoors that evening; 0.3.10 is b6 but for its
+  number, on a newer tinkerglass):
   - `TZ_CLOCK_FOLLOW=1` ([view/trim.c](view/trim.c)): the panel's clock follows the camera as in upstream (next bullet).
     0.3.4 was made without it.
   - `TZ_HOLD_NOISY_LINES=1` ([view/fm_cvbs_demod.c](view/fm_cvbs_demod.c)): every line with noise counts as torn, as in
@@ -418,14 +423,12 @@ cc -O3 -std=gnu11 test/iqreplay.c view/iqlp.c view/offset.c -lm -o iqreplay && .
 `analog_view -r` read as many bytes as a frame has samples, which is right only for the one-byte formats; it takes the
 payload's length from the format now.
 
-## Signal alarm and finder (Tangzlol-FPV Mod)
+## Signal alarm (Tangzlol-FPV Mod)
 
-Tried on the goggles on the bench by the Owner, who found both working (2026-12-22, no log read), and flown on 2026-12-23
+Tried on the goggles on the bench by the pilot, who found it working (2026-12-22, no log read), and flown on 2026-12-23
 (0.3.9-b5, one set of goggles, NTSC; `radio.log` and `tinkerglass.log` read after it). In four stretches with a picture, 12.6 minutes
 in sync, the weak alarm was given twice in flight, and the torn and lost ones each time the transmitter was switched off (as
-`radio.log` counts them); the finder was open for 9 s and for 67 s, with -44 and -33 dB as the strongest. Not known: whether the
-alarm's timing and loudness are right in flight, and how the finder does with a craft that is really lost. Host-tested, the sockets
-on Linux too.
+`radio.log` counts them). Not known: whether the alarm's timing and loudness are right in flight. Host-tested, the socket on Linux too.
 
 The alarm goes by what the reception HUD shows, whether it is on the screen or not ([view/alarm.h](view/alarm.h)). It is armed by
 three seconds of a good picture, so an empty channel is silent.
@@ -437,23 +440,35 @@ three seconds of a good picture, so an empty channel is silent.
 | lost | "No video signal" | two long low ones, every 1.6 s for 5 s, then silence until the next good picture |
 
 A better level counts after two seconds, so fading does not start an alarm anew each time. `radio.log`'s 10 s line counts the
-alarms that sounded. Switching a transmitter off sounds like a lost picture:
+alarms that were sent to the UI process. Switching a transmitter off sounds like a lost picture:
 bad for a moment, then lost. It is a help, not a guarantee.
 
-The finder ([finder.c](finder.c)) is for a drone that is down with its battery connected: the quick bar's **Lost drone**. A card
-shows the level of the tuned channel (smoothed over about half a second), the strongest so far, whether it is stronger or weaker than 2.4 s
-ago, and the headset's left, middle and right antennas; a beep comes every 1.5 s at -88 dB and every 0.13 s at -28. OK
-switches the sound, Left starts the strongest anew, Back closes. The alarm is silent meanwhile.
-
-- It hears the channel, not the drone: another transmitter on it, or a strong one beside it, sounds the same. Without lines on time the
-  beep is lower and the card says "A signal without a picture"; that needs -76 dB, as Wi-Fi and others came up to -60 dB
-  without a picture in our logs. An empty channel measures -83 to -92 dB there.
-- Many flight controllers can lower the transmitter's power when disarmed: then it is heard from less far.
-- How much the sides tell about the direction is not measured. A body between the goggles and the drone takes more.
-
-The programs send their beeps as datagrams (`run/analog/beep.sock`, [beep.h](beep.h)) to the UI process, where
+The viewer sends the beeps as datagrams (`run/analog/beep.sock`, [beep.h](beep.h)) to the UI process, where
 [beeper.c](beeper.c) plays them with DJI's `BuzzerManager::playBack` as the Sounds mod does; its volume and Off apply where it is
-on for all sounds. The finder gets the viewer's numbers through `run/analog/finder.sock`, five times a second.
+on for all sounds.
+
+## What the Lost drone finder gets (Tangzlol-FPV Mod)
+
+The [Lost drone finder](../tangzlol_finder) finds a drone that is down with its battery connected by its signal: how strong it is, and about
+which way it comes from. In 0.3.9 it was a page of the quick bar; since 0.3.10-b4 it is a mod of its own, installed beside this one, and the bar's
+**Lost drone** opens it. What it can and cannot do is in its README. From here it has, in the run directory:
+
+| | |
+|---|---|
+| `analog/finder.sock` ([finder.h](finder.h)) | the viewer's numbers, five times a second: the strongest antenna's level, the lines on time, each antenna's level, the channel. The signal alarm is silent as long as a finder listens there |
+| `analog/wave.sock` ([waves.h](waves.h)) | for its direction page, five times a second: how alike the left antenna and each of the other three hear the signal and the phase between them, in cells of 20 ms |
+| `analog/aim.dir` ([aim.h](aim.h)) | when the picture goes: the direction in which the pilot looked in the last 20 seconds, the strong moments counting most. It holds for 30 minutes, from where the pilot stood, and goes when analog is turned off: headings have no zero of their own |
+| `analog/beep.sock` ([beep.h](beep.h)) | takes its beeps, as the alarm's |
+
+- **The picture goes on as it is**, with the finder open or closed. The phases come out of the weights that the radio's second core combines the
+  antennas with ([hook/cp_mrc4.h](hook/cp_mrc4.h)): one of the eight comes with each frame, in a byte that was zero
+  ([view/iq_pack.h](view/iq_pack.h)), and the picture's program reads them from there. With `cp_offload` off they come from the goggles' own
+  combining. With fewer than four antennas received (`antennas`) there are none. On the goggles on 2026-12-28 (0.3.10-b3, one minute of
+  picture indoors, the direction page open for 34 s of it, and 0.3.10-b4 in the open, open for 70 and 74 s) the picture stayed in sync and came as
+  early as with the page closed.
+- The head's direction comes from the goggles' motion sensor through core.hub ([heading.h](heading.h)). It has no north and drifts. The radio's service
+  keeps the connection open while analog is on, so that its zero stays the same from one picture to the next.
+- The finder has copies of these messages' formats; [test/finder_mod.test.ts](test/finder_mod.test.ts) holds both sides together.
 
 ## Brightness, contrast and colour (Tangzlol-FPV Mod)
 
@@ -487,7 +502,8 @@ In 0.3.9-b2 the finder and the picture's settings were programs of their own: fr
 0.27 to 0.37 s went by between a card's last key and its end, with the card still on the screen (the goggles' `tinkerglass.log`,
 2026-12-22; that most of it is the kernel giving back the grabbed buttons is inferred). Since 0.3.9-b3 they are pages in the bar's own card
 ([pages.h](pages.h)), the toolkit takes a card off the screen before it closes the rest (`device/lib/ui/ui.c`), a key draws only the tiles that
-change ([test/pages_test.c](test/pages_test.c): the same pixels), and the bar's program runs at nice -10. Not timed on the goggles yet.
+change ([test/pages_test.c](test/pages_test.c): the same pixels), and the bar's program runs at nice -10. Not timed on the goggles yet. The finder is a
+program of its own again since 0.3.10-b4, so it takes longer to open than in 0.3.9: 0.7 to 0.8 s from the key to the card (0.3.10-b4, twice, 2026-12-28).
 
 ## Reception HUD
 
@@ -532,10 +548,11 @@ The order does not mean roles; everyone here made the mod better.
 
 - [kalabayevaltair](https://github.com/kalabayevaltair): Live Spectrum, the continuous frequency sweep in Search
 
-Tangzlol-FPV Mod 0.3.8 and 0.3.9 (our own version numbers) are upstream's [v0.7.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.7.0)
+Tangzlol-FPV Mod 0.3.8 to 0.3.10 (our own version numbers) are upstream's [v0.7.0](https://github.com/tinkerglass-org/tinkerglass-mod-analog/releases/tag/v0.7.0)
 with this fork's changes: Thai on the goggles, the raw I/Q recorder, the viewer's latency figures in `radio.log`, noisy
 lines held, the headband's antennas left unused and the goggles' date set again where the 2.4 GHz module was held in reset; 0.3.9
-adds the signal alarm, the finder, the picture's brightness, contrast and colour, and the wait for DJI's UI at a start.
+adds the signal alarm, the finder, the picture's brightness, contrast and colour, and the wait for DJI's UI at a start; since 0.3.10-b4
+the finder is a mod of its own, and this one gives it what it needs, for about which way the drone is too.
 
 Thank you also to everyone who tested the mod, reported problems and shared ideas.
 
