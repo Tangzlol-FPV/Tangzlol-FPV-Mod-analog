@@ -26,6 +26,6 @@ note lists ([patterns.h](patterns.h)) through DJI's own `BuzzerManager::playBack
 buzzer is driven exactly as the stock UI drives it. For Apply to all sounds it also wraps
 `gs_buzzer_playback`, the one function every note of DJI's player ends in, and scales the
 duty of DJI's notes there (or sleeps through them for Off). Details and the options considered:
-[docs/architecture.md](../../docs/architecture.md#sounds).
+[docs/architecture.md](https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/architecture.md#sounds).
 
-Experimental until it has been checked on the goggles ([docs/safety.md](../../docs/safety.md)).
+Experimental until it has been checked on the goggles ([docs/safety.md](https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/safety.md)).

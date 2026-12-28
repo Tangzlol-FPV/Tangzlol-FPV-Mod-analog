@@ -1,6 +1,8 @@
 <script lang="ts">
   import { untrack, type Component } from "svelte";
   import { modText } from "#web/mod-th.ts";
+  import { plainForm } from "#web/panel-lang.ts";
+  import { SITE_LANG } from "#web/site.ts";
   import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
   import { needsReload, parseConfig, settingShown, type Manifest } from "#core/mod/manifest.ts";
@@ -32,9 +34,11 @@
       );
   });
   let panelError = $state("");
-  const hasPanel = $derived(!!snapshot && !panelError &&
+  // the bundle's own panels are Thai (panel-lang.ts); one from the marketplace is shown as it is
+  const thaiPanel = $derived(!!installed?.local && plainForm(id, SITE_LANG));
+  const hasPanel = $derived(!!snapshot && !panelError && !thaiPanel &&
     !!((installed?.release?.panel?.stored && installed.release.panel) || installed?.local?.meta.panel));
-  const panelDeclared = $derived(!!(installed?.release?.panel || installed?.local?.meta.panel || manifest?.web?.panel));
+  const panelDeclared = $derived(!thaiPanel && !!(installed?.release?.panel || installed?.local?.meta.panel || manifest?.web?.panel));
   const loadingPanel = $derived(!snapshot && !!manifest?.web?.panel);
   const legacyPanel = $derived(!!snapshot && !!installed && !installed.release && !installed.local && !!panel && !panelError);
   $effect(() => { void snapshot?.dir; void snapshot?.ram; void version; panelError = ""; });

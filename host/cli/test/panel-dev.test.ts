@@ -25,10 +25,11 @@ test("in-tree mod panels build as standalone releases", async () => {
   }
 });
 
-test("legacy first-party mods package without standalone panels", async () => {
+test("a mod whose manifest declares no panel packages without one", async () => {
   for (const id of ["network", "screencast"]) {
     const dir = join(root, "mods", id);
-    const manifest = validateManifest(JSON.parse(readFileSync(join(dir, "mod.json"), "utf8")), dir);
+    const { web: _panel, ...declared } = JSON.parse(readFileSync(join(dir, "mod.json"), "utf8"));
+    const manifest = validateManifest(declared, dir);
     const bytes = new Uint8Array([1]);
     const paths = Object.keys(manifest.build?.bins ?? {}).map((bin) => `mods/${id}/bin/${bin}`);
     const files: FileEntry[] = await Promise.all(paths.map(async (path) => ({

@@ -1,17 +1,10 @@
-<script module lang="ts">
-  import { LISTENER_FIELDS } from "./settings.ts";
-  /** The settings this panel shows itself (Listeners.svelte); the mod card's form leaves them out. */
-  export const handles: string[] = [...LISTENER_FIELDS];
-</script>
-
 <script lang="ts">
-  // Screen Cast panel: the goggles' liveview or the drone's camera on this page, over the USB video
-  // interface. The bridge is started through the control link; no ADB involved.
+  // Screen Cast panel: the goggles' liveview or the drone's camera on this page, over a link
+  // stream. The bridge is started through the control link, then the panel opens its stream.
   import { onDestroy, onMount } from "svelte";
+  import type { PanelClient } from "#tg/panel";
   import Listeners from "./Listeners.svelte";
-  import { app } from "#web/app.svelte.ts";
-  import Message from "#web/components/Message.svelte";
-  import { startCast, type Cast } from "./cast.ts";
+  import { startCast, type Cast } from "./panel-cast.ts";
   import type { AccessUnit } from "./h264.ts";
   import CastHealth from "./CastHealth.svelte";
   import { Health, type Snapshot } from "./health.ts";
@@ -19,6 +12,7 @@
   import { nv12Size, nv12ToRgba } from "./nv12.ts";
   import { PIXFMT, type Format, type Info } from "./wire.ts";
 
+  let { client }: { client: PanelClient } = $props();
   const FORMAT_KEY = "tinkerglass.screencast.format";
   const FORMATS: Format[] = ["h264", "nv12"];
   const h264Ok = canDecodeH264();
@@ -78,8 +72,6 @@
   }
 
   async function start() {
-    const link = app.g?.link;
-    if (!link) return;
     note = "";
     if (format === "h264" && !h264Ok) { note = H264_UNSUPPORTED; return; }
     starting = true;
@@ -89,10 +81,10 @@
     try {
       if (format === "h264" && canvas) player = newPlayer();
       const started = await startCast({
-        link, health,
+        client, health,
         want: format === "h264" ? { format } : { format, scale, fps },
         onFrame: frame,
-        onLog: (l) => app.log(`screencast: ${l}`),
+        onLog: (l) => console.info(`screencast: ${l}`),
         signal: pending.signal,
       });
       if (destroyed) { await started.stop("page left"); return; }      // the panel went away while starting
@@ -114,20 +106,6 @@
   onDestroy(() => { destroyed = true; clearInterval(tick); pending?.abort(); void cast?.stop("page left"); player?.close(); });
 </script>
 
-{#if app.usbStock && !app.g}
-<div class="stack tight">
-  <div class="note warn small">
-    <strong>แว่นอยู่ในโหมด USB ของ DJI</strong>
-    <span>Screen Cast ต้องใช้โหมด USB ของ tinkerglass (การเริ่มเองตอนเปิดแว่นจะเข้าโหมดนี้ให้เอง)</span>
-  </div>
-  <div><button class="primary" onclick={app.switchUsb} disabled={!!app.busy}>{app.busy === "กำลังสลับโหมด USB" ? "กำลังสลับ…" : "สลับ USB สำหรับโปรแกรมบน PC"}</button></div>
-</div>
-{:else if app.usbRestart && !app.g}
-<div class="note warn small">
-  <strong>ปิดแล้วเปิดแว่นใหม่หนึ่งครั้ง เพื่อใช้โหมด USB แบบใหม่</strong>
-  <span>การอัปเดตนี้เปลี่ยนการจัด USB แว่นยังใช้แบบเดิมอยู่จนกว่าจะเปิดใหม่</span>
-</div>
-{:else}
 <div class="stack tight">
   <p class="small muted">
     {#if format === "h264"}ภาพ H.264 liveview ของแว่นเอง: วิดีโอจากโดรนพร้อม OSD แบบเดียวกับที่แอปบนโทรศัพท์ได้รับ{:else}ภาพจากกล้องของโดรนเอง ไม่มี OSD หรือเมนู ส่งเป็นเฟรมดิบ (USB 2.0 ส่งได้ 720×540 ที่ประมาณ 28 fps หรือเต็ม 1440×1080 ที่ประมาณ 10 fps){/if}
@@ -155,7 +133,8 @@
         </select>
       </label>
     </div>
-    <div><button class="primary" onclick={start} disabled={starting || !app.g}>{starting ? "กำลังเริ่ม…" : "เริ่ม"}</button></div>
+    <div><button class="primary" onclick={start} disabled={starting}>{starting ? "กำลังเริ่ม…" : "เริ่ม"}</button></div>
+    <p class="small muted">ถ้าแว่นอยู่ในโหมด USB ของ DJI ให้กด “สลับสำหรับโปรแกรมบน PC” ด้านบนก่อนเริ่ม</p>
   {:else}
     <div class="row">
       <button onclick={stop}>หยุด</button>
@@ -171,10 +150,9 @@
   {#if snap}<CastHealth {snap} />{/if}
   <canvas bind:this={canvas} class:hidden={!cast} aria-label="วิดีโอจากแว่น"></canvas>
   {#if format === "h264" && !h264Ok && !cast}<div class="small muted">{H264_UNSUPPORTED}</div>{/if}
-  {#if note}<div class="small muted"><Message text={note} /></div>{/if}
+  {#if note}<div class="small muted" role="status">{note}</div>{/if}
 </div>
-{/if}
-<Listeners />
+<Listeners {client} />
 
 <style>
   .tight { gap: 8px; }

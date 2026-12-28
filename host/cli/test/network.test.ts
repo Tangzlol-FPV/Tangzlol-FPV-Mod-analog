@@ -54,7 +54,7 @@ test("the password is shown only when asked for", () => {
 });
 
 test("the join band and default hotspot country show", () => {
-  const n = { ...DEFAULTS, mode: "hotspot" as const, channel_5g: "36", band: "5low" as const };
+  const n = { ...DEFAULTS, mode: "hotspot" as const, hotspot_5g: true, channel_5g: "36", band: "5low" as const };
   const text = networkText(n, false);
   assert.match(text, /channel: {3}36 \(5 GHz, --channel_5g, hotspot only\)/);
   assert.match(text, /band: {6}5low: 5 GHz channels 36 to 48 only/);

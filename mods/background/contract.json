@@ -1,6 +1,6 @@
 {
   "$comment": "The background mod's own values. docs/mods.md \"A mod's own contract\".",
-"stock": {
+  "stock": {
     "$comment": "The picture file the stock UI loads for the home background (open/stat of <dir>/<picture> is redirected). The N3's firmware ships it as the bright variant only; the G3's as the plain name.",
     "picture": { "zv902": "background_disconnect.jpg", "zv300": "background_disconnect_bright.jpg" }
   },

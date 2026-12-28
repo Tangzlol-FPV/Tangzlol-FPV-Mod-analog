@@ -97,7 +97,8 @@
 
   <h2>เครดิต</h2>
   <p>รุ่นนี้ดัดแปลงจาก <a href={REPO_URL}>tinkerglass</a> โดย Zuim และผู้ร่วมพัฒนา tinkerglass
-    mod Analog FPV เป็นผลงานของ MacieGx, yi5, LAP87 และผู้ร่วมพัฒนา</p>
+    mod Analog FPV เป็นผลงานของ MacieGx, yi5, LAP87 และผู้ร่วมพัฒนา
+    mod Themes เป็นผลงานของ stv0g ส่วน mod อื่นที่มากับเว็บนี้เป็นผลงานของทีม tinkerglass และ grom-labs</p>
   <p>tinkerglass พัฒนาต่อจากสองโครงการของ grom-labs (tinkerglass is based on two projects by grom-labs):</p>
   <ul>
     <li><strong>toolya</strong> — <a href="https://toolya.dev">https://toolya.dev</a>, by grom-labs (AGPL-3.0)</li>

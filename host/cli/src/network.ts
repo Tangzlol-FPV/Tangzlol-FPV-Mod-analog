@@ -66,7 +66,7 @@ const MODE: Record<Mode, string> = {
 };
 const BAND: Record<Band, string> = {
   both: "both: 2.4 and 5 GHz, any channel",
-  "5low": "5low: 5 GHz channels 36 to 48 only (for flying a DJI O3)",
+  "5low": "5low: 5 GHz channels 36 to 48 only",
   "5": "5: 5 GHz below 5.725 GHz",
   "24": "24: 2.4 GHz only",
 };

@@ -1,7 +1,8 @@
 Tangzlol-FPV Mod analog — a modified version of tinkerglass, by Tangzlol_FPV (TANGZLOL R&D LABS), 2026
-Based on tinkerglass (https://github.com/tinkerglass-org/tinkerglass, commit ccec4240) by Zuim and the
+Based on tinkerglass (https://github.com/tinkerglass-org/tinkerglass, commit b29ebfd3) by Zuim and the
 tinkerglass contributors, and through it on toolya and natartos by grom-labs (notices below, kept as
-required). The Analog FPV mod is the work of the people named in mods/analog/README.md (Credits).
+required). The Analog FPV mod is the work of the people named in mods/analog/README.md (Credits), the
+other mods that of the people named in each mod's mod.json, NOTICE and README.
 Changes of ours: Thai text on the goggles (device/lib/ui: Noto Sans Thai atlases, Thai positional forms
 and line breaks), and what later commits of this repository record. Not made or endorsed by the
 tinkerglass maintainers.

@@ -1279,6 +1279,11 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (sls < 0 && ls < 0) {
+        vlog("neither the link stream nor TCP can be offered; exiting");
+        startup_failed = 1;
+        goto shutdown;
+    }
     /* The link stream, and TCP with -p: one client at a time. A session bridge (-1) that no client
      * reaches in FIRST_CLIENT_S gives the display back. */
     if (sls >= 0) ready_write();
