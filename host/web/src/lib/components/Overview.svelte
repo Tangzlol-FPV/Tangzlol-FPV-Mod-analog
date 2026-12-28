@@ -7,13 +7,15 @@
   import { app } from "#web/app.svelte.ts";
   import BootStart from "./BootStart.svelte";
   import Developer from "./Developer.svelte";
-  import Icon, { type IconName } from "./Icon.svelte";
+  import Icon from "./Icon.svelte";
+  import { modIcon } from "#web/mod-icons.ts";
   import Logs from "./Logs.svelte";
   import SystemStats from "./SystemStats.svelte";
   import ModCard from "./ModCard.svelte";
   import Working from "./Working.svelte";
+  import ErrorNote from "./ErrorNote.svelte";
   import type { Manifest } from "#core/mod/manifest.ts";
-  import { readInstalledMods, readInstalledModsFrom, type InstalledMods } from "#core/mod/installed.ts";
+  import { readInstalledMods, type InstalledMods } from "#core/mod/installed.ts";
   import { formatKb, sdCard, type SystemInfo } from "#core/sysinfo.ts";
   import { IS_DEV } from "#web/site.ts";
 
@@ -28,18 +30,13 @@
   let marketplace = $state<InstalledMods | null>(null);
   let marketplaceError = $state("");
   $effect(() => {
-    const g = app.g, link = app.link, dev = app.dev, dir = installedDir;
+    const g = app.g, dir = installedDir;
     void installedRam;
     marketplace = null;
     marketplaceError = "";
     if (!g || !dir) return;
     let active = true;
-    const read = link ? readInstalledModsFrom(() => g.status(), async (path, limit) => {
-      const bytes = await link.readWhole(path, limit + 1);
-      if (!bytes) throw new Error(`ไม่พบไฟล์ที่ติดตั้ง: ${path}`);
-      if (bytes.length > limit) throw new Error(`ไฟล์ที่ติดตั้งใหญ่เกินกำหนด: ${path}`);
-      return new TextDecoder().decode(bytes);
-    }) : dev ? readInstalledMods(dev) : Promise.reject(new Error("อ่านข้อมูลของ mod ที่ติดตั้งไม่ได้"));
+    const read = readInstalledMods(g);
     read.then((snapshot) => { if (active) marketplace = snapshot; },
       (error) => { if (active) marketplaceError = error instanceof Error ? error.message : String(error); });
     return () => { active = false; };
@@ -53,7 +50,7 @@
       ...m, manifest: marketplace?.mods.find((item) => item.id === m.id)?.release?.manifest ??
         marketplace?.mods.find((item) => item.id === m.id)?.local?.meta.manifest ??
         app.bundle?.meta.mods.find((b) => b.manifest.id === m.id)?.manifest,
-    })),
+    })).sort((a, b) => (a.manifest?.name ?? a.id).localeCompare(b.manifest?.name ?? b.id)),
   );
   let selectedId = $state<string | null>(null);
   let dirtyMods = $state<Record<string, boolean>>({});
@@ -61,8 +58,6 @@
     if (!installedMods.length) { selectedId = null; return; }
     if (!selectedId || !installedMods.some((m) => m.id === selectedId)) selectedId = installedMods[0].id;
   });
-  const modIcon = (id: string, m?: Manifest): IconName =>
-    (m?.id ?? id) === "pcdisplay" ? "monitor" : (m?.id ?? id) === "background" ? "image" : (m?.id ?? id) === "sounds" ? "bolt" : "puzzle";
   // #logs / #more open that tab (links, screenshots)
   const hash = typeof location !== "undefined" ? location.hash.slice(1) : "";
   let tab = $state<"mods" | "logs" | "more">(hash === "logs" || hash === "more" ? hash : "mods");
@@ -96,7 +91,7 @@
     const g = app.g;
     if (!g) { info = null; return; }
     let live = true;
-    g.systemInfo().then((i) => { if (live) info = i; }, () => {});
+    g.systemInfo(app.backend.ownPaths).then((i) => { if (live) info = i; }, () => {});
     return () => { live = false; };
   });
   const sd = $derived(info ? sdCard(info.disks) : null);
@@ -104,7 +99,7 @@
 </script>
 
 <div class="stack">
-  <div class="card status {phase}">
+  <div class="card toned status {phase}">
     <div class="row between">
       <div class="lead">
         <span class="state"><span class="dot" class:live={phase === "running"}></span></span>
@@ -112,8 +107,8 @@
           <h2>{titles[phase]}</h2>
           <p class="muted">
             {#if phase === "lost"}หน้านี้ขาดการเชื่อมต่อกับแว่น (สาย ช่อง USB
-            หรือมีโปรแกรมอื่นเข้าไปใช้แว่นแทน) mod ยังทำงานต่อบนแว่น และหน้านี้จะเชื่อมต่อกลับเอง
-            เมื่อแว่นกลับมา
+            หรือมีโปรแกรมอื่นเข้าไปใช้แว่นแทน) หน้านี้จะเชื่อมต่อกลับเองเมื่อแว่นกลับมา
+            ถ้าปิดแล้วเปิดแว่นใหม่ ให้กดเชื่อมต่อใหม่
             {:else if phase === "running"}หา mod ได้ในเมนูของแว่น{s?.ram ? " จนกว่าจะปิดแล้วเปิดแว่นใหม่ (นี่คือการลอง)" : app.bootState === "on" ? " ทั้งตอนนี้และทุกครั้งที่เปิดแว่น" : " จนกว่าคุณจะปิดแว่น"}
             {:else if phase === "starting"}เมนูของแว่นกำลังเริ่มใหม่พร้อม mod
             {:else if phase === "paused"}เริ่มเองตอนเปิดแว่นถูกตั้งเป็นไม่เริ่มเลย (<code>tg boot never</code>): mod จะไม่เริ่ม ทั้งจากหน้านี้และตอนเปิดแว่น
@@ -138,6 +133,12 @@
         {/if}
       </div>
     </div>
+    {#if app.linkBusy}
+      <div class="note warn">
+        <Icon name="alert" />
+        <span>ลิงก์ควบคุมผ่าน USB ของแว่นถูกแท็บ หน้าต่าง หรือโปรแกรมอื่นใช้อยู่ (eyepiece-pc หรือคำสั่ง tg) หน้านี้จึงใช้ ADB แทน ปิดตัวนั้นแล้ว<button class="link" onclick={app.reconnect} disabled={!!app.busy}>เชื่อมต่อใหม่</button></span>
+      </div>
+    {/if}
     {#if app.finalCheck && app.progress}<Working slim />{/if}
     <div class="chips">
       <span class="chip" class:warn={!fwOk}><Icon name={fwOk ? "check" : "alert"} size={15} /> Firmware {app.fw?.version ?? "ไม่ทราบรุ่น"}{fwOk ? "" : " · ยังไม่ได้ทดสอบ"}</span>
@@ -163,6 +164,8 @@
       {#if app.usbStock}
         <span class="chip warn" title="โปรแกรมบน PC (eyepiece-pc, หน้า PC Display) ต้องใช้โหมด USB ของ tinkerglass การเริ่มเองตอนเปิดแว่นจะเข้าโหมดนี้ให้เอง ปุ่มนี้เข้าโหมดให้ตอนนี้ จนกว่าจะปิดแล้วเปิดแว่นใหม่"><Icon name="alert" size={15} /> โหมด USB ของ DJI
           <button class="link" onclick={app.switchUsb} disabled={!!app.busy}>สลับสำหรับโปรแกรมบน PC</button></span>
+      {:else if app.usbRestart}
+        <span class="chip warn" title="การอัปเดตนี้เปลี่ยนรูปแบบ USB แว่นยังใช้แบบเดิมอยู่จนกว่าจะปิดแล้วเปิดใหม่"><Icon name="alert" size={15} /> ปิดแล้วเปิดแว่นใหม่หนึ่งครั้งเพื่อใช้โหมด USB แบบใหม่</span>
       {/if}
     </div>
     <BootStart />
@@ -171,27 +174,23 @@
   {#if app.progress && app.op && (app.op.kind === "restart" || app.op.kind === "save")}<Working compact />{/if}
 
   {#if s?.last_crash && s.last_crash !== dismissed && !app.running && !app.busy}
-    <div class="note bad">
-      <Icon name="alert" />
-      <strong>mod หยุดทำงานหลังจากล่ม</strong>
-      <span class="small mono">{s.last_crash}</span>
+    <ErrorNote title="mod หยุดทำงานหลังจากล่ม" text={s.last_crash} report ondismiss={dismissCrash}>
       {#if app.suspect && !app.suspect.startsWith("core") && app.suspect !== "loader"}
         <div class="row">
           <span>สาเหตุที่น่าจะเป็นที่สุด: <strong>{app.suspect}</strong></span>
-          <button onclick={() => without(app.suspect!)} disabled={!!app.busy}>ติดตั้งใหม่โดยไม่มีตัวนี้</button>
+          <button class="small" onclick={() => without(app.suspect!)} disabled={!!app.busy}><Icon name="refresh" size={16} /> ติดตั้งใหม่โดยไม่มีตัวนี้</button>
         </div>
       {/if}
-      <div><button class="ghost" onclick={dismissCrash}>ปิดข้อความ</button></div>
-    </div>
+    </ErrorNote>
   {/if}
 
   {#if upd}
     <div class="note info upd">
       <Icon name="sparkle" />
-      <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between">
-        <div style="display: grid; gap: 4px">
+      <div class="upd-head">
+        <div class="upd-copy">
           <strong>มีรุ่นใหม่{upd.from !== upd.to ? `: ${upd.from} → ${upd.to}` : ""}</strong>
-          {#if installedMods.length}<span>ดูรายละเอียดรุ่นใหม่ แล้วเลือกติดตั้งถาวรหรือลอง</span>{/if}
+          {#if installedMods.length}<span>ดูรายละเอียดรุ่นใหม่{app.backend.ram ? " แล้วเลือกติดตั้งถาวรหรือลอง" : "ก่อนติดตั้ง"}</span>{/if}
         </div>
         {#if installedMods.length}
           <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ดูรายละเอียดรุ่นใหม่</button>
@@ -208,11 +207,11 @@
         <span>ลองจะรันรุ่นนี้จนกว่าจะปิดแล้วเปิดแว่นใหม่ หลังจากนั้นรุ่นที่ติดตั้งไว้จะกลับมา การอัปเดตถาวรจะแทนที่รุ่นที่ติดตั้งไว้{app.bootState === "on" ? " และยังคงเริ่มเองตอนเปิดแว่น" : ""}</span>
         <div class="row">
           <button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> อัปเดตถาวร</button>
-          <button onclick={() => update(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>
+          {#if app.backend.ram}<button onclick={() => update(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>{/if}
         </div>
       {:else}
         <span>ทุกอย่างถูกติดตั้งใหม่ทั้งชุดในครั้งเดียว การตั้งค่าของคุณ{app.bootState === "on" ? "และการเริ่มเองตอนเปิดแว่น" : ""}ยังเหมือนเดิม</span>
-        <div><button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> อัปเดต</button></div>
+        <div class="row"><button class="primary" onclick={() => update(false)} disabled={!!app.busy}><Icon name="download" size={18} /> อัปเดต</button></div>
       {/if}
     </div>
   {/if}
@@ -233,7 +232,7 @@
         {#if installedMods.length}
           <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ดูรายละเอียดการลดรุ่น</button>
         {:else}
-          <button onclick={() => downgrade(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>
+          {#if app.backend.ram}<button onclick={() => downgrade(true)} disabled={!!app.busy}><Icon name="play" size={18} /> ลองจนกว่าจะปิดแล้วเปิดแว่นใหม่</button>{/if}
           <button class="danger" onclick={() => downgrade(false)} disabled={!!app.busy}><Icon name="download" size={18} /> ลดรุ่นถาวร</button>
         {/if}
       </div>
@@ -256,10 +255,10 @@
               {@const active = m.id === selectedId}
               <button type="button" class="mod-item" class:active role="option" aria-selected={active}
                 onclick={() => (selectedId = m.id)}>
-                <span class="mod-ico"><Icon name={modIcon(m.id, m.manifest)} size={18} /></span>
+                <span class="mod-ico"><Icon name={modIcon(m.manifest?.id ?? m.id)} size={18} /></span>
                 <span class="mod-meta">
                   <span class="mod-name">{m.manifest?.name ?? m.id}</span>
-                  <span class="mod-ver muted">{m.version}</span>
+                  <span class="mod-ver muted">{m.version}{marketplace?.mods.find((item) => item.id === m.id)?.incompatible ? " · incompatible" : ""}</span>
                 </span>
                 {#if dirtyMods[m.id]}
                   <span class="unsaved-dot" title="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก" aria-label="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก"></span>
@@ -299,7 +298,7 @@
             <h3>โหมดนักพัฒนา</h3>
             <p class="muted small">terminal สิทธิ์ root, หน้าจอของแว่นพร้อมปุ่มกดจากเครื่องนี้, สถานะดิบ, mod ทดลอง</p>
           </div>
-          <label class="switch"><input type="checkbox" role="switch" checked={app.devMode} onchange={(e) => app.setDevMode(e.currentTarget.checked)} /> <span class="small">{app.devMode ? "เปิด" : "ปิด"}</span></label>
+          <label class="switch"><input type="checkbox" role="switch" checked={app.devMode} disabled={!!app.busy} onchange={(e) => app.setDevMode(e.currentTarget.checked)} /> <span class="small">{app.devMode ? "เปิด" : "ปิด"}</span></label>
         </div>
       </div>
       {#if app.devMode}<Developer />{/if}
@@ -334,13 +333,11 @@
 
 <style>
   /* the phase's colour: a stripe on the left and a wash from the top left corner */
-  .status { --tone: var(--line-strong); padding: 24px 24px 24px 29px; gap: 18px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg);
-    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tone) 13%, transparent), transparent 55%), var(--surface); }
-  .status::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone); }
-  .status.running { --tone: var(--ok); border-color: color-mix(in srgb, var(--ok) 30%, var(--line)); }
-  .status.starting { --tone: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .status { gap: 18px; }
+  .status.running { --tone: var(--ok); }
+  .status.starting { --tone: var(--accent); }
   .status.starting::before { background: var(--grad); }
-  .status.paused, .status.lost { --tone: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, var(--line)); }
+  .status.paused, .status.lost { --tone: var(--warn); }
   .lost .state { background: var(--warn-soft); color: var(--warn); }
   .lead { display: flex; gap: 16px; align-items: center; min-width: 0; flex: 1 1 320px; }
   .state { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--surface-2); color: var(--muted); }
@@ -389,6 +386,8 @@
   .tabs button.active::after { transform: scaleX(1); }
   .empty { justify-items: center; text-align: center; padding: 32px; }
   .empty .ico { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface-2); color: var(--muted); }
+  .upd-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .upd-copy { display: grid; gap: 4px; }
   .upd ul, .down ul { margin: 0; padding-left: 20px; }
   .danger-zone { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
   @media (max-width: 600px) {
@@ -396,6 +395,5 @@
     .lead { gap: 12px; align-items: flex-start; }
     .acts { width: 100%; }
     .acts button { flex: 1; }
-    .status { padding: 18px 18px 18px 23px; }
   }
 </style>

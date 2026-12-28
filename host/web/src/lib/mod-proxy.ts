@@ -1,18 +1,42 @@
 import {
   announceProxiedMod, downloadProxiedMod, fetchProxiedAttestations, listKnownMods as listMods,
-  modProxyArchiveUrl, type KnownMod, type ModVariantSelection, type ProxiedDownloadOptions,
+  modProxyArchiveUrl, modProxyImageUrl, type KnownMod, type ModVariantSelection, type ProxiedDownloadOptions,
 } from "#core/mod/proxy.ts";
 import { modSource, type ModSource } from "#core/mod/source.ts";
-import { device } from "#core/contract.ts";
+import { device, targetPlatform } from "#core/contract.ts";
 import { compatibleManifest } from "#web/mod-catalog.ts";
 import { assessTrust, isTrusted, NO_TRUST, untrustedError, type ModTrust } from "#core/mod/trust.ts";
 
 export type CatalogMod = KnownMod & { trust: ModTrust; trusted: boolean };
 
+const MAX_TRUST_CACHE = 500;
+const TRUST_CONCURRENCY = 6;
+const trustCache = new Map<string, Promise<ModTrust>>();
+
+/** Clear cached attestation verification results (intended for tests). */
+export function clearTrustCache(): void {
+  trustCache.clear();
+}
+
 /** What the marketplace's attestations of an archive prove, verified here and not taken from the marketplace. */
-export async function trustOf(source: ModSource, tag: string, id: string, digest: string, attestations = 1): Promise<ModTrust> {
+export async function trustOf(source: ModSource, tag: string, id: string, digest: string, attestations?: number): Promise<ModTrust> {
+  const verify = async () =>
+    (await assessTrust(await loadAttestations(source, tag, id, digest), source, tag, digest)).trust;
+  if (attestations === undefined) return verify();
   if (!attestations) return NO_TRUST;
-  return (await assessTrust(await loadAttestations(source, tag, id, digest), source, tag, digest)).trust;
+  const key = `${proxyUrl()}\0${source.url}\0${tag}\0${id}\0${digest}\0${attestations}`;
+  const cached = trustCache.get(key);
+  if (cached) return cached;
+  if (trustCache.size >= MAX_TRUST_CACHE) {
+    const oldest = trustCache.keys().next().value;
+    if (oldest !== undefined) trustCache.delete(oldest);
+  }
+  const pending = verify().catch((error) => {
+    if (trustCache.get(key) === pending) trustCache.delete(key);
+    throw error;
+  });
+  trustCache.set(key, pending);
+  return pending;
 }
 
 export async function trustedMod(source: ModSource, tag: string, id: string, digest: string): Promise<boolean> {
@@ -35,14 +59,24 @@ async function marketplaceRequest<T>(request: () => Promise<T>): Promise<T> {
 
 export const listKnownMods = async (): Promise<CatalogMod[]> => {
   const mods = await marketplaceRequest(() => listMods(proxyUrl(), true));
-  return Promise.all(mods.map(async (mod) => {
-    // attestations the marketplace cannot serve or that do not check out leave the mod untrusted
-    const trust = await trustOf(mod.source, mod.tag, mod.id, mod.sha256, mod.attestations).catch(() => NO_TRUST);
-    return { ...mod, trust, trusted: isTrusted(trust) };
-  }));
+  const out = new Array<CatalogMod>(mods.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(TRUST_CONCURRENCY, mods.length) }, async () => {
+    while (next < mods.length) {
+      const index = next++;
+      const mod = mods[index];
+      // attestations the marketplace cannot serve or that do not check out leave the mod untrusted
+      const trust = await trustOf(mod.source, mod.tag, mod.id, mod.sha256, mod.attestations).catch(() => NO_TRUST);
+      out[index] = { ...mod, trust, trusted: isTrusted(trust) };
+    }
+  });
+  await Promise.all(workers);
+  return out;
 };
 export const proxiedArchiveUrl = (source: ModSource, tag: string, id: string, digest: string) =>
   modProxyArchiveUrl(proxyUrl(), source, tag, id, digest);
+export const proxiedImageUrls = (source: ModSource, tag: string, id: string, digest: string, images: string[] = []) =>
+  images.map((_, index) => modProxyImageUrl(proxyUrl(), source, tag, id, digest, index));
 export const loadAttestations = (source: ModSource, tag: string, id: string, digest: string) =>
   marketplaceRequest(() => fetchProxiedAttestations(proxyUrl(), source, tag, id, digest));
 export const downloadBrowserMod = async (
@@ -69,29 +103,30 @@ export function downloadSelectedMod(selection: ModVariantSelection, allowUntrust
 
 export async function addBrowserRepository(
   input: string, selected: string[], firmware: string, sdk = device.sdk, allowUntrusted = false,
+  platform: string = targetPlatform(),
 ): Promise<KnownMod[]> {
   const url = input.trim();
-  if (/\s/.test(url)) throw new Error("Enter one repository URL at a time.");
+  if (/\s/.test(url)) throw new Error("ใส่ URL ของ repository ครั้งละหนึ่งรายการ");
   const source = modSource(url);
-  if (selected.includes(source.url)) throw new Error("This repository is already selected.");
-  if (!firmware) throw new Error("Connect goggles with a known firmware version before adding a repository.");
+  if (selected.includes(source.url)) throw new Error("เลือก repository นี้ไว้แล้ว");
+  if (!firmware) throw new Error("เชื่อมต่อแว่นที่รู้จัก firmware ก่อน แล้วค่อยเพิ่ม repository");
   const proxy = proxyUrl();
   const tag = await marketplaceRequest(() => announceProxiedMod(proxy, source));
   const mods = await marketplaceRequest(() => listMods(proxy, true));
   const releaseMods = mods.filter((item) => item.source.url === source.url && item.tag === tag);
   const compatible = releaseMods.filter((mod) => mod.yanked === undefined &&
-    compatibleManifest(mod.manifest, device.platform, firmware, false, sdk));
+    compatibleManifest(mod.manifest, platform, firmware, false, sdk));
   if (!compatible.length) {
     const reason = releaseMods.length && releaseMods.every((mod) => mod.yanked !== undefined)
       ? releaseMods[0].yanked : undefined;
     throw new Error(reason !== undefined ? `marketplace: yanked${reason ? `: ${reason}` : ""}` : releaseMods.length
-      ? "No non-yanked variants are compatible with the connected goggles and SDK."
-      : "marketplace announcement contained no mods");
+      ? "ไม่มีรุ่นที่ยังใช้ได้และเข้ากับแว่นและ SDK นี้"
+      : "รุ่นล่าสุดไม่มี mod ที่ tinkerglass รุ่นนี้อ่านได้ (รูปแบบไฟล์เก่าหรือใหม่กว่า)");
   }
   const selectedMods: KnownMod[] = [];
   for (const id of new Set(compatible.map((mod) => mod.id))) {
     const release = await downloadBrowserMod(source, tag, allowUntrusted, {
-      id, compatibility: { platform: device.platform, firmware, sdk },
+      id, compatibility: { platform, firmware, sdk },
     });
     const mod = compatible.find((item) => item.id === id && item.sha256 === release.digest);
     if (!mod) throw new Error(`${id}: marketplace catalog changed; select a variant explicitly`);

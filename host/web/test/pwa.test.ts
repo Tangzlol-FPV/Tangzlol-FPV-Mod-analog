@@ -21,6 +21,15 @@ test("manifest and theme colours are app.css's tokens", () => {
   assert.equal(DARK.warnSoft, token(dark, "warn-soft"));
 });
 
+test("the dark theme chosen by hand is the same palette as the system's", () => {
+  const block = (from: string) => {
+    const at = css.indexOf(from);
+    assert.notEqual(at, -1, from);
+    return [...css.slice(at + from.length, css.indexOf("}", at)).matchAll(/(--[\w-]+|color-scheme):\s*([^;]+);/g)].map((m) => `${m[1]}: ${m[2]}`);
+  };
+  assert.deepEqual(block(':root[data-theme="dark"] {'), block(':root:not([data-theme="light"]) {'));
+});
+
 test("the manifest is installable and follows the base path", () => {
   for (const base of ["", "/tinkerglass", "/pr-42"]) {
     const url = `https://example.test${base}/manifest.webmanifest`;

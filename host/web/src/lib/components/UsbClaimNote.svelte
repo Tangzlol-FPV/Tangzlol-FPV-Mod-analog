@@ -5,7 +5,9 @@
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const mobile = /iPhone|iPad|iPod|Android/.test(ua);
-  let { scroll = false }: { scroll?: boolean } = $props();
+  let { scroll = false, reason = undefined, ondismiss = undefined }: { scroll?: boolean; reason?: string | null; ondismiss?: () => void } = $props();
+  const detail = $derived(reason === undefined ? app.claimError : reason);
+  const dismiss = () => (ondismiss ? ondismiss() : (app.claimError = null));
   let note = $state<HTMLElement>();
   $effect(() => { if (scroll) note?.scrollIntoView({ block: "center", behavior: "smooth" }); });
 </script>
@@ -13,7 +15,7 @@
 <div class="note bad" role="alert" bind:this={note}>
   <Icon name="alert" />
   <strong>เข้าถึงแว่นผ่าน USB ไม่ได้</strong>
-  {#if app.claimError}<span class="small muted">{app.claimError}</span>{/if}
+  {#if detail}<span class="small muted">{detail}</span>{/if}
   <ul class="claim-list small">
     {#if !mobile}
       <li><strong>Windows:</strong> Interface 4 ต้องใช้ driver <b>WinUSB</b> เปิด <a href="https://zadig.akeo.ie" target="_blank" rel="noopener">Zadig</a>
@@ -26,7 +28,7 @@ sudo udevadm control --reload</pre></li>
       <li>อาจมีแอปอื่นบนโทรศัพท์เครื่องนี้ใช้การเชื่อมต่อ USB อยู่ หรือการเข้าถึง USB ถูกปฏิเสธ ถอดแล้วเสียบแว่นใหม่ แล้วลองอีกครั้ง</li>
     {/if}
   </ul>
-  <div><button class="link" onclick={() => (app.claimError = null)}>ปิดข้อความ</button></div>
+  <div class="row"><button class="small" onclick={dismiss}><Icon name="close" size={16} /> ปิดข้อความ</button></div>
 </div>
 
 <style>

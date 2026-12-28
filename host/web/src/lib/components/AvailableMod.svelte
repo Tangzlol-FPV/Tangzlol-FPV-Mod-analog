@@ -1,16 +1,24 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { modText } from "#web/mod-th.ts";
   import type { Manifest } from "#core/mod/manifest.ts";
   import AuthorLinks from "./AuthorLinks.svelte";
   import type { ModSource } from "#core/mod/source.ts";
-  import type { ModTrust } from "#core/mod/trust.ts";
+  import { isTrusted, type ModTrust } from "#core/mod/trust.ts";
   import type { VersionOption } from "#web/mod-catalog.ts";
-  import Icon, { type IconName } from "./Icon.svelte";
+  import Icon from "./Icon.svelte";
+  import { modIcon } from "#web/mod-icons.ts";
   import ModFacts from "./ModFacts.svelte";
+  import ImageCarousel from "./ImageCarousel.svelte";
   import VersionSelect from "./VersionSelect.svelte";
 
-  let { id, manifest, version, source, tag, versions = [], versionValue = "", onversion, stars = null, downloads = null, attestations = null, trust, migration, yanked, update, local = false, selected = false, disabled = false, onselect, detailHref, children }: {
+  let { id, manifest, version, source, tag, versions = [], versionValue = "", onversion, repositories = [], repository = "", onrepository, stars = null, downloads = null, attestations = null, trust, origin, replaces, migration, yanked, update, local = false, selected = false, disabled = false, onselect, detailHref, children, platforms = [], platform = "", onplatform, platformBadges = false, images }: {
+    /** screenshot URLs: a catalogue card, its title over a carousel of them */
+    images?: string[];
+    platforms?: VersionOption[];
+    platform?: string;
+    onplatform?: (id: string) => void;
+    platformBadges?: boolean;
     id: string;
     manifest?: Manifest;
     version?: string;
@@ -18,13 +26,21 @@
     tag?: string;
     versions?: VersionOption[];
     versionValue?: string;
+    /** every repository that lists this mod; offered only when there is more than one */
+    repositories?: VersionOption[];
+    repository?: string;
+    onrepository?: (url: string) => void;
     onversion?: (variant: string) => void;
     stars?: number | null;
     downloads?: number | null;
     attestations?: number | null;
     trust?: ModTrust;
+    /** the repository's owner, when the name alone could mislead (sourceLabel) */
+    origin?: string;
+    /** the owner of the repository of an installed mod with this ID that installing this replaces */
+    replaces?: string;
     /** an install from before the marketplace or local build: what happens to it */
-    migration?: "migrate" | "remove" | "unlisted" | "local-untrusted";
+    migration?: "migrate" | "remove" | "unlisted" | "local-untrusted" | "incompatible";
     yanked?: string;
     /** a newer release of this installed mod: its version, and whether it is chosen */
     update?: { version: string; chosen: boolean };
@@ -36,33 +52,40 @@
     children?: Snippet;
   } = $props();
 
-  const icon = $derived<IconName>(id === "pcdisplay" ? "monitor" : id === "background" ? "image" : id === "sounds" ? "bolt" : "puzzle");
+  const icon = $derived(modIcon(id));
   const name = $derived(manifest?.name ?? id);
 </script>
 
 <article class="available" class:selected class:update={!!update}>
+  <div class:hero={!!images}>
+  {#if images}<ImageCarousel {images} {name} />{/if}
   <div class="top">
     <span class="mod-icon"><Icon name={icon} size={22} /></span>
     <div class="heading">
       <h3>{#if detailHref}<a href={detailHref} target={onselect ? "_blank" : undefined}
         rel={onselect ? "noopener" : undefined} aria-label={onselect ? `รายละเอียดของ ${name} (เปิดในแท็บใหม่)` : undefined}>{name}</a>{:else}{name}{/if}</h3>
+      {#if origin}<p class="origin" class:untrusted={!!trust && !isTrusted(trust)}>จาก {#if source}<a href={source.url} title={source.url}
+        target={onselect ? "_blank" : undefined} rel={onselect ? "noopener" : undefined}>{origin}</a>{:else}<strong>{origin}</strong>{/if}</p>{/if}
       {#if manifest?.authors?.length}<p class="byline">โดย <AuthorLinks authors={manifest.authors} /></p>{/if}
     </div>
     {#if onselect}
       <label class="select">
-        <input type="checkbox" checked={selected} onchange={onselect} disabled={disabled || (yanked !== undefined && !selected)}
+        <input type="checkbox" checked={selected} onchange={(event) => { const box = event.currentTarget; onselect(); void tick().then(() => { box.checked = selected; }); }} disabled={disabled || (yanked !== undefined && !selected)}
           aria-label={`เลือก ${name}${manifest ? "" : ` (${id})`} ${local ? "ที่มากับเว็บนี้" : "จากคลัง mod"}`} />
       </label>
     {/if}
+  </div>
   </div>
 
   {#if manifest}
     <p class="summary">{modText(manifest.summary)}</p>
     <div class="meta">
+    {#if repositories.length > 1}<VersionSelect label="Repository" name="repository" options={repositories} value={repository} onchange={onrepository} {disabled} />{/if}
+    <VersionSelect label="รุ่นของแว่น" name="platform" options={platforms} value={platform} onchange={onplatform} {disabled} />
     <VersionSelect options={versions} value={versionValue} onchange={onversion} {disabled}>
       {#snippet note()}{#if update}<span class="badge">{update.chosen ? `จะอัปเดตเป็น ${update.version}` : `มีรุ่นใหม่ ${update.version}`}</span>{/if}{/snippet}
     </VersionSelect>
-    <ModFacts {manifest} {source} {tag} {stars} {downloads} {attestations} {trust} />
+    <ModFacts {manifest} {source} {tag} {stars} {downloads} {attestations} {trust} {local} platforms={platformBadges} />
     </div>
   {:else}
     <p class="small muted">ชุดไฟล์ที่ใช้อยู่ตอนนี้ไม่มีรายละเอียดของ mod นี้</p>
@@ -75,7 +98,15 @@
       {migration === "migrate" ? local ? "จะถูกแทนด้วยรุ่นที่มากับเว็บนี้" : "จะถูกย้ายไปใช้รุ่นนี้จากคลัง mod"
         : migration === "remove" ? "จะถูกลบออก"
         : migration === "local-untrusted" ? "ติดตั้งจากเครื่องนี้ — เลือกรุ่นจากคลัง mod มาแทน หรือเอาติ๊กออกเพื่อลบ"
+        : migration === "incompatible" ? "ทำมาสำหรับ tinkerglass รุ่นอื่น และไม่มีในคลัง mod: จะถูกลบออก"
         : "ไม่มีในคลัง mod: เอาติ๊กออกเพื่อลบ"}
+    </p>
+  {/if}
+
+  {#if replaces}
+    <p class="migration warn" role="note">
+      <Icon name="alert" size={14} />
+      ใช้ ID เดียวกับตัวที่ติดตั้งอยู่จาก {replaces}: ถ้าติดตั้งตัวนี้ ตัวนั้นจะถูกแทนที่
     </p>
   {/if}
 
@@ -89,10 +120,20 @@
     border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow);
     overflow-wrap: anywhere; transition: border-color 0.15s, box-shadow 0.15s; }
   .available:hover { border-color: var(--line-strong); }
-  .badge { padding: 1px 6px; line-height: 1.2; border-radius: 5px; background: #f28c28; color: #1f1100; font-size: 11px; font-weight: 700; }
+  .badge { padding: 1px 6px; line-height: 1.2; border-radius: 5px; background: var(--update); color: var(--update-ink); font-size: 11px; font-weight: 700; }
   .available.selected { border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); }
-  .available.update { border-color: color-mix(in srgb, #f28c28 70%, var(--line)); background: color-mix(in srgb, #f28c28 7%, var(--surface)); }
+  .available.update { border-color: color-mix(in srgb, var(--update) 70%, var(--line)); background: color-mix(in srgb, var(--update) 7%, var(--surface)); }
   .top { display: flex; align-items: flex-start; gap: 12px; }
+  /* title and carousel share a grid cell. Neither is positioned: .select::after has to cover the whole card. */
+  .hero { display: grid; margin: -20px -20px 0; overflow: hidden; border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
+  .hero > :global(*) { grid-area: 1 / 1; }
+  .hero .top { z-index: 1; align-self: end; align-items: flex-end; padding: 48px 20px 12px; color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7) 40%, rgb(0 0 0 / 0.95)); text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+  .hero .byline, .hero .origin, .hero .origin.untrusted { color: rgb(255 255 255 / 0.85); }
+  .hero .origin.untrusted { color: #ff9c9c; }
+  .hero .byline :global(.author-link) { color: inherit; }
+  .hero h3 a:hover { color: #fff; }
+  .hero .select { margin: 0 -12px -8px 0; }
   .mod-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px;
     color: var(--accent); background: var(--accent-soft); }
   .heading { display: grid; gap: 4px; flex: 1; min-width: 0; }
@@ -115,7 +156,15 @@
   h3 a:hover { color: var(--accent); text-decoration: underline; }
   .summary { color: var(--muted); line-height: 1.5; }
   .byline { color: var(--muted); font-size: 13px; }
-  .meta { display: grid; gap: 14px; margin-top: auto; }
+  .origin { color: var(--muted); font-size: 13px; }
+  .origin.untrusted { color: var(--bad); }
+  .origin a, .origin strong { color: inherit; font-weight: 600; text-decoration: none; }
+  .origin a:hover { text-decoration: underline; }
+  .meta { display: grid; gap: 6px; margin-top: auto; }
+  /* label beside its dropdown; touch screens keep the 44 px height of app.css */
+  .meta :global(.version) { grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .meta :global(.version select) { min-width: 0; padding: 4px 8px; border-radius: 8px; font-size: 13px; }
+  .meta :global(.facts) { margin-top: 6px; }
   .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .fact { padding: 4px 9px; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; }
   .migration { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
@@ -123,5 +172,7 @@
   .yanked { padding: 10px 12px; border-radius: var(--r-sm); background: var(--bad-soft); color: var(--bad); font-size: 13px; }
   @media (max-width: 600px) {
     .available { padding: 16px; }
+    .hero { margin: -16px -16px 0; }
+    .hero .top { padding-inline: 16px; }
   }
 </style>

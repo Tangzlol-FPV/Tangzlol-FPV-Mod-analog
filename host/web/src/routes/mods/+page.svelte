@@ -3,6 +3,7 @@
   import { app, localModIds, localMods } from "#web/app.svelte.ts";
   import { OWN_MODS } from "#web/site.ts";
   import ModCatalog from "#web/components/ModCatalog.svelte";
+  import ErrorNote from "#web/components/ErrorNote.svelte";
 
   let localError = $state("");
   const locals = $derived(
@@ -31,10 +32,7 @@
 
 <section class="wrap stack page">
   <h1>{OWN_MODS ? "mod ของรุ่นนี้" : "คลัง mod"}</h1>
-  {#if localError}<div>
-      <p role="alert">รายละเอียด mod ในเครื่อง: {localError}</p>
-      <button onclick={loadLocalMods}>ลองอีกครั้ง</button>
-    </div>{/if}
+  {#if localError}<ErrorNote title="โหลดรายละเอียด mod ในเครื่องไม่สำเร็จ" text={localError} onretry={loadLocalMods} />{/if}
   <ModCatalog {locals} browseAllWhenDisconnected />
 </section>
 

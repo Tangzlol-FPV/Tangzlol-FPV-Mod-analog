@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
   import { INTERACTIVE_SHELL } from "#core/contract.ts";
+  import type { ShellSession } from "#core/link.ts";
   import Icon from "./Icon.svelte";
   import Remote from "./Remote.svelte";
 
   let termEl: HTMLDivElement | undefined = $state();
   let remoteOpen = $state(false);
   let term = $state<{ dispose(): void } | null>(null);
+  let shell: ShellSession | null = null;
   /** the shell in `term` ended; its last output stays until a new one opens */
   let ended = $state(false);
   /** the root terminal's warning was read and accepted (this page view only) */
@@ -17,8 +20,19 @@
   let confirm = $state<"reboot" | "off" | null>(null);
   let scan = $state((() => { try { return localStorage.getItem("tg.scan") === "1"; } catch { return false; } })());
 
+  /** the terminal's code is being loaded: a second click must not open a second one */
+  let opening = $state(false);
   async function openTerminal() {
-    if (!app.dev || (term && !ended) || !termEl) return;
+    if (opening) return;
+    opening = true;
+    try { await startTerminal(); }
+    catch (e) { app.error = `เปิด terminal ไม่สำเร็จ: ${e instanceof Error ? e.message : e}`; }
+    finally { opening = false; }
+  }
+  async function startTerminal() {
+    if (!app.g || (term && !ended) || !termEl) return;
+    await shell?.close().catch(() => {});
+    shell = null;
     term?.dispose();
     term = null;
     ended = false;
@@ -30,37 +44,42 @@
     t.open(termEl);
     fit.fit();
     term = t;
-    const sp = app.dev.adb.subprocess.shellProtocol;
-    if (!sp) { t.writeln("this device has no shell protocol (v2)"); return; }
-    // not a plain login shell: DJI's rc asks production units for a debug password (contract.ts)
-    const pty = await sp.pty({ command: INTERACTIVE_SHELL, terminalType: "xterm-256color" });
-    const w = pty.input.getWriter();
-    t.onData((d) => void w.write(new TextEncoder().encode(d)));
-    t.onResize(({ rows, cols }) => void pty.resize(rows, cols));
-    await pty.resize(t.rows, t.cols);
-    void (async () => {
-      const r = pty.output.getReader();
-      for (;;) {
-        const { done, value } = await r.read();
-        if (done) break;
-        t.write(value);
-      }
-    })().catch(() => {});
-    void pty.exited.then((code) => `exit ${code}`, (e) => (e instanceof Error ? e.message : String(e))).then((why) => {
-      t.writeln(`\r\n[shell ended: ${why}]`);
+    try {
+      // not a plain login shell: DJI's rc asks production units for a debug password (contract.ts)
+      const pty = await app.g.link.openShell({
+        command: INTERACTIVE_SHELL, rows: t.rows, cols: t.cols, term: "xterm-256color",
+        onData: (d) => t.write(d),
+      });
+      shell = pty;
+      let inputLost = false;
+      t.onData((d) => void pty.write(d).catch((e) => {
+        if (inputLost) return;
+        inputLost = true;
+        t.writeln(`\r\n[input lost: ${e instanceof Error ? e.message : e}]`);
+      }));
+      t.onResize(({ rows, cols }) => void pty.resize(rows, cols).catch(() => {}));
+      void pty.exited.then((code) => `exit ${code}`, (e) => (e instanceof Error ? e.message : String(e))).then((why) => {
+        t.writeln(`\r\n[shell ended: ${why}]`);
+        if (shell === pty) shell = null;
+        if (term === t) ended = true;
+      });
+    } catch (e) {
+      t.writeln(`\r\n[could not open shell: ${e instanceof Error ? e.message : e}]`);
       if (term === t) ended = true;
-    });
+    }
   }
-  onDestroy(() => term?.dispose());
+  onDestroy(() => { void shell?.close().catch(() => {}); shell = null; term?.dispose(); });
 
   async function pull() {
-    if (!app.dev) return;
+    if (!app.g) return;
     try {
-      const data = await app.dev.pull(path);
+      const data = await app.g.device().pull(path);
+      const url = URL.createObjectURL(new Blob([data as BlobPart]));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([data as BlobPart]));
+      a.href = url;
       a.download = path.split("/").pop() || "file";
       a.click();
+      URL.revokeObjectURL(url);
     } catch (e) { app.error = `ดาวน์โหลด ${path} ไม่สำเร็จ: ${e instanceof Error ? e.message : e}`; }
   }
   function setScan(on: boolean) { scan = on; try { localStorage.setItem("tg.scan", on ? "1" : "0"); } catch { /* ignore */ } }
@@ -70,10 +89,11 @@
 <div class="card dev">
   <div class="row between">
     <h3><Icon name="terminal" size={18} /> นักพัฒนา</h3>
-    <span class="small muted mono">tgd {app.status?.tgd} · {app.dev?.label}{app.status?.ram ? " · ติดตั้งชั่วคราว" : ""}</span>
+    <span class="small muted mono">tgd {app.status?.tgd} · {app.g?.via === "usb" ? "ลิงก์ USB" : app.dev?.label ?? "ADB"}{app.status?.ram ? " · ติดตั้งชั่วคราว" : ""}</span>
   </div>
   <p class="small muted">ไฟล์ที่ติดตั้งอยู่ที่ <code>/vendor/tinkerglass</code> (การลอง: RAM overlay ทับอยู่ด้านบน) การตั้งค่าและข้อมูลอยู่ที่
-    <code>/data/tinkerglass</code> session ทำงานใน SELinux domain ของเมนูเดิมของ DJI แบบ permissive (ถ้าแว่นเปิดมาเป็นเมนูเดิม การเชื่อมต่อจะสลับให้)</p>
+    <code>/data/tinkerglass</code> session ทำงานใน SELinux domain ของเมนูเดิมของ DJI แบบ permissive (ถ้าแว่นเปิดมาเป็นเมนูเดิม การเชื่อมต่อจะสลับให้)
+    <a href={resolve("/app/diagnostics")}>ตรวจหาปัญหา</a></p>
 
   <label class="check small">
     <input type="checkbox" id="dev-scan" checked={scan} onchange={(e) => setScan(e.currentTarget.checked)} />
@@ -84,7 +104,7 @@
     แสดงและติดตั้ง mod ที่ยังไม่ได้รับการยืนยัน: ไม่ได้ build ในองค์กร {TRUST_POLICY.org} หรือไม่ได้รับความเชื่อถือจากผู้ดูแล รวมถึงไฟล์ ZIP และ checkout ในเครื่อง (ไม่แนะนำ มีผลเฉพาะการเปิดหน้านี้ครั้งนี้)
   </label>
 
-  {#if app.link}
+  {#if app.g && app.status?.session.running}
     <div class="power">
       <div class="row between">
         <div class="stack tight">
@@ -143,9 +163,9 @@
         <div><button class="danger" onclick={() => (rootOk = true)}>ฉันเข้าใจความเสี่ยง</button></div>
       </div>
     {:else}
-      <p class="small muted">ทำงานด้วยสิทธิ์ root ใน SELinux domain ของ ADB shell พิมพ์ <code>exit</code> เพื่อจบ</p>
+      <p class="small muted">ทำงานด้วยสิทธิ์ root ผ่านลิงก์ควบคุม พิมพ์ <code>exit</code> เพื่อจบ</p>
       <div class="term" bind:this={termEl}></div>
-      {#if !term || ended}<div><button class="danger" onclick={openTerminal}><Icon name="terminal" size={18} /> {ended ? "เปิด terminal สิทธิ์ root ใหม่" : "เปิด terminal สิทธิ์ root"}</button></div>{/if}
+      {#if !term || ended}<div><button class="danger" disabled={opening} onclick={openTerminal}><Icon name="terminal" size={18} /> {opening ? "กำลังเปิด…" : ended ? "เปิด terminal สิทธิ์ root ใหม่" : "เปิด terminal สิทธิ์ root"}</button></div>{/if}
     {/if}
   </details>
 

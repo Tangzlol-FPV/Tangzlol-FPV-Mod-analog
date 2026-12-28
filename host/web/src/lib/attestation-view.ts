@@ -1,4 +1,4 @@
-import type { AttestationIdentity, AttestationStatement } from "#core/sigstore.ts";
+import { GITHUB_ACTIONS_ISSUER, type AttestationIdentity, type AttestationStatement } from "#core/sigstore.ts";
 
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -15,11 +15,15 @@ export function predicateLabel(type: string | undefined): string {
   }
 }
 
-export function predicateNote(type: string | undefined): string | undefined {
+export function predicateNote(type: string | undefined, identity: AttestationIdentity = {}): string | undefined {
   switch (type) {
     case "https://slsa.dev/provenance/v1":
     case "https://slsa.dev/provenance/v0.2": return "ไฟล์นี้ถูก build ที่ไหนและอย่างไร";
-    case "https://tinkerglass.org/attestation/vouch/v1": return "มีคนลงชื่อเข้าใช้ด้วยบัญชีของตัวเอง แล้วรับรองไฟล์นี้";
+    case "https://tinkerglass.org/attestation/vouch/v1": return !identity.issuer
+      ? "มีคนรับรองไฟล์นี้ แต่ตรวจไม่ได้ว่าเป็นใคร"
+      : identity.issuer === GITHUB_ACTIONS_ISSUER
+        ? "workflow ของ repository รับรองไฟล์นี้แทนผู้ดูแล"
+        : "มีคนลงชื่อเข้าใช้ด้วยบัญชีของตัวเอง แล้วรับรองไฟล์นี้";
     default: return undefined;
   }
 }

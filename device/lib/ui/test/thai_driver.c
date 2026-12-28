@@ -95,6 +95,8 @@ void ui_state_detail(tg_ui *ui, const char *title, const char *text, int first, 
     state_add("%s|%s", STR(title), STR(text));
 }
 void ui_state_modal_end(tg_ui *ui) { (void)ui; }
+void ui_pointer_anchor(tg_ui *ui) { (void)ui; }
+void ui_touch_cancel(tg_ui *ui) { (void)ui; }
 
 /* ---- screens with the texts the programs write (English): the toolkit shows them in the chosen language ---- */
 /* a mod's page of the console, as core.settings builds it from mods/analog/mod.json */

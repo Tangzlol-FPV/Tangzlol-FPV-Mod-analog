@@ -5,14 +5,15 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
-  import { lastBoot, stateUnreadable } from "#core/bootstart.ts";
+  import { failedStarts, lastBoot } from "#core/bootstart.ts";
   import { bootStartNoteTh, bootStartPauseTh, lastBootTextTh } from "#web/core-th.ts";
   import Icon from "./Icon.svelte";
 
-  const note = bootStartNoteTh();
+  const note = $derived(bootStartNoteTh());
   const s = $derived(app.status);
   const bs = $derived(app.bootState);
   const pause = $derived(bootStartPauseTh(s));
+  const failed = $derived(failedStarts(s));
   const lb = $derived(lastBoot(s));
   const ram = $derived(!!s?.ram);
   const fmt = (d: Date) => d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -44,13 +45,12 @@
         <span class="small muted">
           {#if bs === "unavailable"}ทำไม่ได้บน firmware {app.fw?.version ?? "ไม่ทราบรุ่น"}: ต้องเริ่ม mod จากแอปนี้ทุกครั้งหลังเปิดแว่น
           {:else if bs === "on"}เปิดอยู่: {note.what}
-          {:else if bs === "unknown"}ไม่ทราบ: แว่นไม่ให้การเชื่อมต่อนี้อ่านค่า ({stateUnreadable(s)})
           {:else if bs === "paused"}ปิดตัวเองไปแล้ว และจะปิดอยู่จนกว่าคุณจะเปิดอีกครั้ง
           {:else}ปิดอยู่: หลังปิดแว่น แว่นจะเริ่มตามปกติโดยไม่มี mod จนกว่าคุณจะเริ่ม mod จากหน้านี้{/if}
         </span>
       </div>
     </div>
-    {#if bs !== "unavailable" && bs !== "unknown"}
+    {#if bs !== "unavailable"}
       <label class="switch">
         <span class="sr">เริ่มเองอัตโนมัติตอนเปิดแว่น</span>
         <input type="checkbox" role="switch" id="boot-start" checked={bs === "on"} disabled={!!app.busy && !(app.finalCheck && bs === "on")}
@@ -68,14 +68,14 @@
     </div>
   {/if}
 
-  {#if bs !== "unavailable" && bs !== "unknown"}
-    {#if lb || (s?.armed && s.attempts > 0)}
+  {#if bs !== "unavailable"}
+    {#if lb || (s?.armed && failed > 0)}
       <div class="facts">
         {#if lb}
           <div><span class="k">การเปิดแว่นครั้งล่าสุด</span><span class="v"><span class="pill {lb.tone}">{lastBootTextTh(lb.text)}</span>{#if lb.at}<span class="small muted">{fmt(lb.at)}</span>{/if}</span></div>
         {/if}
-        {#if s?.armed && s.attempts > 0}
-          <div><span class="k">เริ่มไม่สำเร็จ</span><span class="v"><strong>{s.attempts}</strong><span class="small muted">จาก {s.attempts_max} ครั้งก่อนจะปิดตัวเอง</span></span></div>
+        {#if s?.armed && failed > 0}
+          <div><span class="k">เริ่มไม่สำเร็จ</span><span class="v"><strong>{failed}</strong><span class="small muted">จาก {s.attempts_max} ครั้งก่อนจะปิดตัวเอง</span></span></div>
         {/if}
       </div>
     {/if}

@@ -188,13 +188,13 @@ Pilots with **PAL cameras** can help the most: we have no test with one yet.
 ## Build it yourself
 
 ```sh
-pnpm install          # Node.js 24 or newer
-./tg doctor           # checks for adb and the Android NDK
-./tg dev build        # builds the bundle
-./tg dev push         # runs it from memory on the goggles; a reboot undoes it
+pnpm install        # Node.js 24 or newer
+pnpm tg doctor      # checks for adb and the Android NDK
+pnpm tg dev build   # builds the bundle
+pnpm tg dev push    # runs it from memory on the goggles; a reboot undoes it
 ```
 
-On Windows, use `.\tg` in place of `./tg`. More: [development](docs/dev.md) ·
+More: [development](docs/dev.md) ·
 [architecture](docs/architecture.md) · [Analog FPV in detail](mods/analog/README.md) ·
 [safety and hardware status](docs/safety.md).
 

@@ -60,6 +60,23 @@ test("texts with numbers and names in them", () => {
   assert.deepEqual(th("Up 3d 4h!", "Up xd 4h", "about s", "more mods"), ["Up 3d 4h!", "Up xd 4h", "about s", "more mods"]);
 });
 
+test("the console's Info page: sections, names, values and what stands beside them", () => {
+  const texts: [string, string][] = [
+    ["SYSTEM", "ระบบ"], ["TEMPERATURE AND FAN", "อุณหภูมิและพัดลม"], ["STORAGE", "พื้นที่เก็บข้อมูล"],
+    ["Version", "รุ่น"], ["Uptime", "เปิดมาแล้ว"], ["Battery", "แบตเตอรี่"], ["Fan", "พัดลม"],
+    ["Data", "ส่วนข้อมูล (data)"], ["Vendor", "ส่วนระบบ (vendor)"],
+    ["Release", "รุ่นปล่อยจริง"], ["Dev build 5ebdba05-424b7952", "build 5ebdba05-424b7952"], ["Build tz-1", "build tz-1"],
+    ["1d 2h 3m", "1 วัน 2 ชม. 3 นาที"], ["2h 3m", "2 ชม. 3 นาที"], ["3m", "3 นาที"], ["Under a minute", "ไม่ถึงหนึ่งนาที"],
+    ["Since the goggles started", "นับจากเปิดแว่น"], ["Unknown", "ไม่ทราบ"], ["Measuring…", "กำลังวัด…"],
+    ["12% busy", "ทำงานอยู่ 12%"], ["Load 1.2, 0.9, 0.8", "โหลดเฉลี่ย 1.2, 0.9, 0.8"],
+    ["1.5 GB free", "ว่าง 1.5 GB"], ["812 MB of 2.0 GB used", "ใช้ไป 812 MB จาก 2.0 GB"],
+    ["4 sensors, 41–47 °C", "เซนเซอร์ 4 จุด, 41–47 °C"], ["1 sensor, 41–41 °C", "เซนเซอร์ 1 จุด, 41–41 °C"], ["45 °C", "45 °C"],
+    ["85% charged", "มีไฟ 85%"], [`85% charged  ${DOT}  charging`, `มีไฟ 85%  ${DOT}  กำลังชาร์จ`],
+    ["Radio", "วิทยุ"], ["7500 rpm", "7500 รอบต่อนาที"], ["Set to 60%", "ตั้งไว้ 60%"],
+  ];
+  assert.deepEqual(th(...texts.map(([en]) => en)), texts.map(([, t]) => t));
+});
+
 test("texts joined by dots are translated part by part, the dots and what has no Thai kept", () => {
   assert.deepEqual(th(`Common bands  ${DOT}  12 s`, `Stops the picture  ${DOT}  about 13 s`, `Video  ${DOT}  -61 dBm`, `R5  ${DOT}  5806 MHz`,
     `37 more  ${DOT}  no video`, `SIGNAL ${DOT} NTSC`, `DEVICES & VIEWERS  ${DOT}  2 devices  ${DOT}  1 watching  ${DOT}  +3 more`),

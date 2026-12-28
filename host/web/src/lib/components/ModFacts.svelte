@@ -2,13 +2,18 @@
   // The facts row of a mod, shared by the catalog cards and the detail page.
   import { modMaturity, type Manifest } from "#core/mod/manifest.ts";
   import { modReleaseUrl, type ModSource } from "#core/mod/source.ts";
-  import { maturityLabel, isGitHubSource, safeModLink } from "#web/mod-catalog.ts";
+  import { platformShortName } from "#core/contract.ts";
+  import { maturityLabel, isGitHubSource, releasePlatforms, safeModLink } from "#web/mod-catalog.ts";
   import Icon from "./Icon.svelte";
-  import type { ModTrust } from "#core/mod/trust.ts";
+  import { isTrusted, type ModTrust } from "#core/mod/trust.ts";
+  import { trustReasonTh } from "#web/core-th.ts";
   import ModStats from "./ModStats.svelte";
 
-  let { manifest, source, tag, stars = null, downloads = null, attestations = null, trust }: {
+  let { manifest, source, tag, stars = null, downloads = null, attestations = null, trust, local = false, platforms = false }: {
     manifest: Manifest;
+    local?: boolean;
+    /** badges for the goggles models the manifest names */
+    platforms?: boolean;
     source?: ModSource;
     tag?: string;
     stars?: number | null;
@@ -24,8 +29,11 @@
 
 <div class="facts">
   <ModStats {stars} {downloads} {attestations} {trust} />
-  {#if sourceUrl}<a class="fact link" href={source && tag ? modReleaseUrl(source, tag) : sourceUrl}>{#if github}<Icon name="github" size={14} />{/if} {github ? "GitHub" : "ซอร์สโค้ด"} ↗</a>{/if}
-  {#if maturity !== "stable"}<span class="fact warn">{maturityLabel(maturity)}</span>{/if}
+  {#each platforms ? releasePlatforms(manifest) : [] as id (id)}<span class="fact"><Icon name="chip" size={14} /> {platformShortName(id)}</span>{/each}
+  {#if sourceUrl}<a class="fact link" href={source && tag ? modReleaseUrl(source, tag) : sourceUrl}>{#if github}<Icon name="github" size={14} />{/if} {github ? "GitHub" : "ซอร์สโค้ด ↗"}</a>{/if}
+  {#if local}<span class="fact" title="ติดตั้งจากไฟล์ที่มากับเว็บนี้">มากับเว็บนี้</span>{/if}
+  {#if maturity !== "stable"}<span class="fact warn"><Icon name="flag" size={14} /> {maturityLabel(maturity)}</span>{/if}
+  {#if trust && !isTrusted(trust)}<span class="fact bad" title={trustReasonTh(trust, attestations)}>ยังไม่มีการรับรอง</span>{/if}
 </div>
 
 <style>
@@ -33,6 +41,7 @@
   .fact { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px; background: var(--surface-2);
     color: var(--muted); font-size: 12px; font-weight: 600; }
   .fact.warn { background: var(--warn-soft); color: var(--warn); }
+  .fact.bad { background: var(--bad-soft); color: var(--bad); }
   .link { color: var(--accent); text-decoration: none; }
   .link:hover { text-decoration: underline; }
 </style>

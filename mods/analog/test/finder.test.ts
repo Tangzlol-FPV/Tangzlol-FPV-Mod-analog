@@ -30,7 +30,7 @@ hostC.test("when the alarm and the finder sound", () => ok(build("finder_test"))
 linuxC.test("beeps over the socket: the newest one plays, others and broken ones do not", () =>
   ok(build("beeper_test", ["-I", join(DIR, "../../../device/sdk"), "-ldl", "-lpthread"])));
 
-hostC.test("the picture's brightness, contrast and colour", () => ok(build("tone_test", ["-O2", "-Wno-unused-function", "-I", join(DIR, "../../../device/lib/ui")])));
+hostC.test("the picture's brightness, contrast and colour", () => ok(build("tone_test", ["-O2", "-Wno-unused-function", "-I", join(DIR, "../../../device/lib/ui"), "-I", join(DIR, "../../../device/sdk")])));
 
 linuxC.test("the quick bar and its pages: what is drawn again after a key is what drawing all of it gives", () => {
   const ui = join(DIR, "../../../device/lib/ui");

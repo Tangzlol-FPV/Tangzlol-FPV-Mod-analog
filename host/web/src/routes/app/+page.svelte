@@ -1,16 +1,27 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { afterNavigate } from "$app/navigation";
   import { app } from "#web/app.svelte.ts";
   import { FORK_REPO_URL, REPO_URL } from "#web/site.ts";
   const cliRepo = (FORK_REPO_URL || REPO_URL).replace(/\/+$/, "").replace(/\.git$/, "");
-  import ErrorNote from "#web/components/ErrorNote.svelte";
+  import UsbClaimNote from "#web/components/UsbClaimNote.svelte";
   import Connect from "#web/components/Connect.svelte";
+  import DeviceDialog from "#web/components/DeviceDialog.svelte";
   import FirmwareDialog from "#web/components/FirmwareDialog.svelte";
+  import RiskDialog from "#web/components/RiskDialog.svelte";
   import Icon from "#web/components/Icon.svelte";
   import Install from "#web/components/Install.svelte";
   import MarketplaceInstall from "#web/components/MarketplaceInstall.svelte";
   import Overview from "#web/components/Overview.svelte";
+  import UpdateRequired from "#web/components/UpdateRequired.svelte";
   import Working from "#web/components/Working.svelte";
+  import ErrorNote from "#web/components/ErrorNote.svelte";
+  import { WRITE_UNKNOWN } from "#web/app.svelte.ts";
+
+  onMount(() => {
+    app.appOpen = true;
+    return () => { app.appOpen = false; };
+  });
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const webusb = typeof navigator !== "undefined" && "usb" in navigator && window.isSecureContext;
@@ -40,12 +51,20 @@
 <svelte:document onpointerdowncapture={blockedPress} />
 
 <section class="wrap stack page">
+  {#if app.writeUnknown}
+    <ErrorNote title="แว่นอาจยังเขียนอยู่" text={WRITE_UNKNOWN}>
+      <div class="row"><button class="small" onclick={() => void app.checkWrite()}><Icon name="refresh" size={16} /> ตรวจสถานะ</button></div>
+      {#if app.writeCheckError}<p role="alert" style="color: var(--bad)">{app.writeCheckError}</p>{/if}
+    </ErrorNote>
+  {/if}
   <!-- the marketplace page shows it beside its buttons -->
+  <!-- the N3 needs that interface for every install and start, not only to connect (Connect shows its own) -->
+  {#if app.claimError !== null && app.screen === "overview"}<UsbClaimNote scroll />{/if}
   {#if app.error && app.screen !== "working" && app.screen !== "marketplace"}
-    <ErrorNote text={app.error} ondismiss={() => { app.error = null; }} />
+    <ErrorNote text={app.error} report ondismiss={() => (app.error = null)} />
   {/if}
 
-  {#if !webusb && !app.dev}
+  {#if !webusb && !app.g}
     <div class="stack unsupported">
       <span class="ico bad"><Icon name="unlink" size={24} /></span>
       {#if ios}
@@ -67,24 +86,26 @@
       <h2>ไม่มีเบราว์เซอร์แบบนั้น? ติดตั้งด้วย command line</h2>
       <p class="muted">การติดตั้งแบบเดียวกันทำได้ด้วยคำสั่ง <code>tg</code> จาก
         <a href={cliRepo}>source repository</a> ต้องมี
-        <a href="https://nodejs.org">Node.js</a> 24 ขึ้นไป, <a href="https://pnpm.io">pnpm</a>, git และ
+        <a href="https://nodejs.org">Node.js</a> 24 ขึ้นไป, <a href="https://pnpm.io">pnpm</a>, git, Android NDK และ
         <code>adb</code> ของ Android บนคอมพิวเตอร์:</p>
       {#if !FORK_REPO_URL}<p class="small muted">คำสั่งด้านล่างติดตั้ง tinkerglass ต้นฉบับ (ภาษาอังกฤษ ไม่มี mod ของรุ่นนี้) เพราะ source ของรุ่นนี้ยังไม่ได้เผยแพร่</p>{/if}
       <pre class="cmd">git clone {cliRepo}
 cd {cliRepo.split("/").pop()}
 pnpm install
-./tg doctor     # checks this computer's tools and the goggles
-./tg adb        # turns on ADB over USB (the goggles on, plugged in)
-./tg install    # installs tinkerglass with its default mods</pre>
-      <p class="small muted">บน Windows ใช้ <code>.\tg</code> แทน <code>./tg</code> คำสั่ง <code>tg status</code> แสดงสิ่งที่
-        ติดตั้งอยู่ และ <code>tg logs -f</code> แสดง log ของแว่นต่อเนื่อง CLI ใช้ติดตั้ง อัปเดต และลบ tinkerglass
-        เริ่มและหยุด mod และตั้งค่าตัวเลือกของ mod (<code>tg config</code>) ส่วนแอปในเบราว์เซอร์ยังเป็นวิธีที่สะดวกกว่า
+pnpm tg doctor     # checks this computer's tools and the goggles
+pnpm tg adb        # turns on ADB over USB (the goggles on, plugged in)
+pnpm tg install    # installs tinkerglass with its default mods</pre>
+      <p class="small muted">คำสั่ง <code>pnpm tg status</code> แสดงสิ่งที่
+        ติดตั้งอยู่ และ <code>pnpm tg logs -f</code> แสดง log ของแว่นต่อเนื่อง CLI ใช้ติดตั้ง อัปเดต และลบ tinkerglass
+        เริ่มและหยุด mod และตั้งค่าตัวเลือกของ mod (<code>pnpm tg config</code>) ส่วนแอปในเบราว์เซอร์ยังเป็นวิธีที่สะดวกกว่า
         ในการจัดการและตั้งค่า mod รายละเอียด: <a href="{cliRepo}/blob/HEAD/docs/dev.md">docs/dev.md</a></p>
     </div>
   {:else if app.screen === "start" || app.screen === "connecting"}
     <Connect />
   {:else if app.screen === "working"}
     <Working />
+  {:else if app.outdated}
+    <UpdateRequired />
   {:else if app.screen === "install"}
     <Install />
   {:else if app.screen === "marketplace"}
@@ -94,6 +115,8 @@ pnpm install
   {/if}
 </section>
 
+{#if app.riskQuestion}<RiskDialog />{/if}
+{#if app.deviceQuestion}<DeviceDialog />{/if}
 {#if app.fwQuestion}<FirmwareDialog />{/if}
 
 <style>

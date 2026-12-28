@@ -274,6 +274,97 @@ Up %dm
 Data %d% used
 ใช้พื้นที่ข้อมูล %d%
 
+# ---- the console's Info page (device/core/settings/settings.c, INFO)
+SYSTEM
+ระบบ
+
+TEMPERATURE AND FAN
+อุณหภูมิและพัดลม
+
+STORAGE
+พื้นที่เก็บข้อมูล
+
+Version
+รุ่น
+
+Uptime
+เปิดมาแล้ว
+
+Battery
+แบตเตอรี่
+
+Fan
+พัดลม
+
+Data
+ส่วนข้อมูล (data)
+
+Vendor
+ส่วนระบบ (vendor)
+
+Release
+รุ่นปล่อยจริง
+
+Dev build %s
+build %s
+
+Build %s
+build %s
+
+%dd %dh %dm
+%d วัน %d ชม. %d นาที
+
+%dh %dm
+%d ชม. %d นาที
+
+%dm
+%d นาที
+
+Under a minute
+ไม่ถึงหนึ่งนาที
+
+Since the goggles started
+นับจากเปิดแว่น
+
+Unknown
+ไม่ทราบ
+
+Measuring…
+กำลังวัด…
+
+%d% busy
+ทำงานอยู่ %d%
+
+Load %s, %s, %s
+โหลดเฉลี่ย %s, %s, %s
+
+%s free
+ว่าง %s
+
+%s of %s used
+ใช้ไป %s จาก %s
+
+%d sensors, %d–%d °C
+เซนเซอร์ %d จุด, %d–%d °C
+
+%d sensor, %d–%d °C
+เซนเซอร์ %d จุด, %d–%d °C
+
+%d% charged
+มีไฟ %d%
+
+charging
+กำลังชาร์จ
+
+Radio
+วิทยุ
+
+%d rpm
+%d รอบต่อนาที
+
+Set to %d%
+ตั้งไว้ %d%
+
 # ---- key hints (device/lib/ui and the apps)
 OK  open
 OK  เปิด

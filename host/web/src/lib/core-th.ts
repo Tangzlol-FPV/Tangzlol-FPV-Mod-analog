@@ -1,9 +1,10 @@
 // Tangzlol-FPV Mod: Thai for texts the web app would otherwise take in English from host/core (which the CLI and
 // its tests share, so they stay English there). Each function mirrors the core one named beside it: when the core
 // text changes, change it here too. SPDX-License-Identifier: AGPL-3.0-or-later
+import { failedStarts } from "#core/bootstart.ts";
 import { device } from "#core/contract.ts";
 import type { TgdStatus } from "#core/tgd.ts";
-import type { TrustRole } from "#core/mod/trust.ts";
+import { isTrusted, TRUST_POLICY, type ModTrust, type TrustRole } from "#core/mod/trust.ts";
 
 /** bootStartNote (core/bootstart.ts) */
 export function bootStartNoteTh() {
@@ -31,10 +32,11 @@ export function bootStartNoteTh() {
 /** bootStartPause (core/bootstart.ts) */
 export function bootStartPauseTh(s: TgdStatus | null): string | null {
   if (!s?.armed) return null;
-  if (s.attempts >= s.attempts_max)
-    return `เริ่มติดกัน ${s.attempts} ครั้งแล้วเกิดปัญหาก่อนครบ ${device.limits.health_check_s} วินาที`;
+  const failed = failedStarts(s);
+  if (failed >= s.attempts_max)
+    return `เริ่มติดกัน ${failed} ครั้งแล้วเกิดปัญหาก่อนครบ ${device.limits.health_check_s} วินาที`;
   if (s.build.installed && s.build.current !== s.build.installed) return "firmware ของแว่นเปลี่ยนไปจากตอนติดตั้ง";
-  if (s.boot_trigger === false) return "ตัวเริ่มตอนเปิดแว่นหายไป (DJI ล้าง cache)";
+  if (s.boot_trigger === false) return "ตัวเริ่มตอนเปิดแว่นหายไป (DJI ล้าง cache หรืออัปเดตแว่น)";
   return null;
 }
 
@@ -56,3 +58,30 @@ export const TRUST_LABELS_TH: Record<TrustRole, string> = {
   maintainer: "ผู้ดูแลรับรอง",
   provenance: "build โดย GitHub Actions",
 };
+
+/** trustReason (core/mod/trust.ts) */
+export function trustReasonTh(trust: ModTrust, attestations: number | null = null): string {
+  const reasons: string[] = [];
+  if (trust.org) reasons.push(`build ด้วย GitHub Actions ในองค์กร ${TRUST_POLICY.org}`);
+  if (trust.maintainer) reasons.push("ผู้ดูแล tinkerglass รับรอง");
+  if (isTrusted(trust)) return `มีการรับรอง: ${reasons.join(", ")}`;
+  const found = attestations ? `มีการรับรอง (attestation) ${attestations} รายการ แต่ไม่มีรายการใดมาจาก` : "ไม่มีการรับรอง (attestation) จาก";
+  const built = trust.provenance ? " ตัวนี้ build ด้วย GitHub Actions จาก repository ของตัวเอง" : "";
+  return `ยังไม่มีการรับรอง: ${found}องค์กร ${TRUST_POLICY.org} หรือผู้ดูแล tinkerglass${built}`;
+}
+
+/** storagePurpose (core/sysinfo.ts): what a partition of the goggles is for; "" for one it does not know */
+export function storagePurposeTh(mount: string): string {
+  const purposes: Record<string, string> = {
+    "/data": "การตั้งค่าและข้อมูลของ DJI และของ mod",
+    "/vendor": "firmware วิทยุ driver และ mod",
+    "/system": "ซอฟต์แวร์ของ DJI อ่านได้อย่างเดียวและเกือบเต็มเสมอ",
+    "/cache": "พื้นที่ชั่วคราวตอนอัปเดต firmware",
+    "/blackbox": "log การบินและ log ระบบของ DJI",
+    "/blackbox/upgrade": "ไฟล์อัปเดต firmware ที่รอลง",
+    "/cali": "ค่าปรับเทียบวิทยุ",
+    "/factory_data": "ข้อมูลจากโรงงานของแว่นเครื่องนี้",
+    "/mnt/media_rw/emulated": "วิดีโอที่อัดไว้ในตัวแว่น",
+  };
+  return purposes[mount] ?? "";
+}

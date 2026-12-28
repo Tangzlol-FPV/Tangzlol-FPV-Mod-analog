@@ -11,7 +11,6 @@
   import Listeners from "./Listeners.svelte";
   import { app } from "#web/app.svelte.ts";
   import Message from "#web/components/Message.svelte";
-  import { Role } from "#core/link.ts";
   import { startCast, type Cast } from "./cast.ts";
   import type { AccessUnit } from "./h264.ts";
   import CastHealth from "./CastHealth.svelte";
@@ -79,8 +78,8 @@
   }
 
   async function start() {
-    const usb = app.usb ?? app.dev?.usb;
-    if (!usb) return;
+    const link = app.g?.link;
+    if (!link) return;
     note = "";
     if (format === "h264" && !h264Ok) { note = H264_UNSUPPORTED; return; }
     starting = true;
@@ -90,7 +89,7 @@
     try {
       if (format === "h264" && canvas) player = newPlayer();
       const started = await startCast({
-        usb, control: app.link, role: Role.WEB_APP, client: "tinkerglass web app", health,
+        link, health,
         want: format === "h264" ? { format } : { format, scale, fps },
         onFrame: frame,
         onLog: (l) => app.log(`screencast: ${l}`),
@@ -115,7 +114,7 @@
   onDestroy(() => { destroyed = true; clearInterval(tick); pending?.abort(); void cast?.stop("page left"); player?.close(); });
 </script>
 
-{#if app.usbStock}
+{#if app.usbStock && !app.g}
 <div class="stack tight">
   <div class="note warn small">
     <strong>แว่นอยู่ในโหมด USB ของ DJI</strong>
@@ -123,11 +122,15 @@
   </div>
   <div><button class="primary" onclick={app.switchUsb} disabled={!!app.busy}>{app.busy === "กำลังสลับโหมด USB" ? "กำลังสลับ…" : "สลับ USB สำหรับโปรแกรมบน PC"}</button></div>
 </div>
+{:else if app.usbRestart && !app.g}
+<div class="note warn small">
+  <strong>ปิดแล้วเปิดแว่นใหม่หนึ่งครั้ง เพื่อใช้โหมด USB แบบใหม่</strong>
+  <span>การอัปเดตนี้เปลี่ยนการจัด USB แว่นยังใช้แบบเดิมอยู่จนกว่าจะเปิดใหม่</span>
+</div>
 {:else}
 <div class="stack tight">
   <p class="small muted">
     {#if format === "h264"}ภาพ H.264 liveview ของแว่นเอง: วิดีโอจากโดรนพร้อม OSD แบบเดียวกับที่แอปบนโทรศัพท์ได้รับ{:else}ภาพจากกล้องของโดรนเอง ไม่มี OSD หรือเมนู ส่งเป็นเฟรมดิบ (USB 2.0 ส่งได้ 720×540 ที่ประมาณ 28 fps หรือเต็ม 1440×1080 ที่ประมาณ 10 fps){/if}
-    ใช้ช่องวิดีโอของ USB จึงใช้ PC Display พร้อมกันไม่ได้
   </p>
   {#if !cast}
     <div class="row small">
@@ -152,7 +155,7 @@
         </select>
       </label>
     </div>
-    <div><button class="primary" onclick={start} disabled={starting || !(app.usb ?? app.dev?.usb)}>{starting ? "กำลังเริ่ม…" : "เริ่ม"}</button></div>
+    <div><button class="primary" onclick={start} disabled={starting || !app.g}>{starting ? "กำลังเริ่ม…" : "เริ่ม"}</button></div>
   {:else}
     <div class="row">
       <button onclick={stop}>หยุด</button>

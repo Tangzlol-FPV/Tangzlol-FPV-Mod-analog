@@ -5,19 +5,24 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { app, localModIds } from "#web/app.svelte.ts";
-  import { isAlpha, isCore, modMaturity, requiredIds, supportsFirmware, type Manifest } from "#core/mod/manifest.ts";
-  import { device } from "#core/contract.ts";
+  import { isAlpha, isCore, modMaturity, requiredIds, supportsFirmware, supportsPlatform, type Manifest } from "#core/mod/manifest.ts";
+  import { installsEnforcing } from "#core/selinux.ts";
+  import { targetPlatform } from "#core/contract.ts";
   import { IS_DEV, PREVIEW_PR, SOURCE } from "#web/site.ts";
-  import Icon, { type IconName } from "./Icon.svelte";
+  import Icon from "./Icon.svelte";
+  import { modIcon } from "#web/mod-icons.ts";
+  import InstallSpace from "./InstallSpace.svelte";
   import MarketplaceInstall from "./MarketplaceInstall.svelte";
   import { modText } from "#web/mod-th.ts";
   import ExperimentalWarning from "./ExperimentalWarning.svelte";
 
   const preview = SOURCE === "preview";
 
+  const platform = $derived(app.fw?.platform ?? targetPlatform());
   const mods = $derived(
     (app.bundle?.meta.mods ?? []).filter((m) =>
-      !isCore(m.manifest.id) && (app.devMode || PREVIEW_PR !== undefined || !isAlpha(m.manifest))),
+      !isCore(m.manifest.id) && supportsPlatform(m.manifest, platform)
+      && (app.devMode || PREVIEW_PR !== undefined || !isAlpha(m.manifest))),
   );
   let chosen = $state<string[]>(app.selection());
   /** What the chosen mods require (the install adds it whatever its box says): id → the name of a mod that needs it */
@@ -38,12 +43,13 @@
   const hidden = $derived(picked.filter((m) => !mods.some((x) => x.manifest.id === m.manifest.id)).length);
   const reinstall = $derived(!!app.status?.installed);
   const blocked = $derived(!!app.busy);
-  const icon = (m: Manifest): IconName => m.id === "pcdisplay" ? "monitor" : m.id === "background" ? "image" : m.id === "sounds" ? "bolt" : "puzzle";
+  const enforcing = $derived(installsEnforcing(app.fw));
 
   function toggle(id: string, on: boolean) {
     chosen = on ? [...new Set([...chosen, id])] : chosen.filter((x) => x !== id);
   }
-  const go = (ram: boolean) => app.install([...new Set([...chosen, ...required.keys()])], { ram });
+  const selection = $derived([...new Set([...chosen, ...required.keys()])]);
+  const go = (ram: boolean) => app.install(selection, { ram });
 </script>
 
 {#if localModIds.length || app.status?.mods?.some((mod) => mod.kind !== "core") ||
@@ -51,20 +57,13 @@
   <MarketplaceInstall />
 {:else}
 <div class="stack">
-  {#if app.legacy?.running}
-    <div class="note warn">
-      <Icon name="alert" />
-      <strong>natartos ซึ่งเป็นระบบ mod รุ่นเก่ากำลังทำงานอยู่</strong>
-      <span>ปิดแล้วเปิดแว่นใหม่ (natartos ไม่เริ่มเอง) แล้วเชื่อมต่ออีกครั้ง</span>
-    </div>
-  {:else if app.legacy?.present}
+  {#if enforcing}
     <div class="note plain">
       <Icon name="info" />
-      <strong>มี natartos{app.legacy.version ? ` ${app.legacy.version}` : ""} อยู่บนแว่น</strong>
-      <span>การติดตั้ง tinkerglass จะแทนที่ natartos ส่วนการลองก่อนจะไม่แตะ natartos</span>
+      <strong>การรองรับแว่นรุ่นนี้ยังเป็นขั้นทดลอง</strong>
+      <span>แว่นรุ่นนี้ไม่มีปุ่ม "ลอง": ติดตั้งแล้วจะอยู่จนกว่าคุณจะถอนการติดตั้ง ถ้ารุ่นใหม่เริ่มไม่ได้ รุ่นก่อนหน้าจะกลับมาเอง</span>
     </div>
   {/if}
-
   {#if !reinstall}
     <ExperimentalWarning />
   {/if}
@@ -95,15 +94,15 @@
         <li>
           <label class="mod" class:on>
             <input type="checkbox" checked={on} disabled={!!needed} onchange={(e) => toggle(x.id, e.currentTarget.checked)} />
-            <span class="mico"><Icon name={icon(x)} size={22} /></span>
+            <span class="mico"><Icon name={modIcon(x.id)} size={22} /></span>
             <span class="body">
               <span class="name"><strong>{x.name}</strong>
                 {#if x.default}<span class="pill accent">แนะนำ</span>{/if}
                 {#if modMaturity(x) !== "stable"}<span class="pill warn">{modMaturity(x).toUpperCase()}</span>{/if}</span>
               <span class="muted small">{modText(x.summary)}</span>
               {#if needed}<span class="small">{needed} ต้องใช้: ติดตั้งไปพร้อมกัน</span>{/if}
-              {#if x.schema === 3 && (!app.fw?.version || !supportsFirmware(x, device.platform, app.fw.version))}
-                <span class="small warn">ต้องใช้ platform / firmware: {Object.entries(x.platforms).map(([platform, range]) => `${platform} ${range}`).join(", ")}</span>
+              {#if x.schema === 3 && (!app.fw?.version || !supportsFirmware(x, platform, app.fw.version))}
+                <span class="small warn">ต้องใช้ platform / firmware: {Object.entries(x.platforms).map(([p, range]) => `${p} ${range}`).join(", ")}</span>
               {:else if x.schema === 2 && x.firmware && app.fw?.status === "supported" && app.fw.version && !x.firmware.includes(app.fw.version)}
                 <span class="small warn">ทดสอบแล้วเฉพาะ firmware {x.firmware.join(", ")}</span>
               {/if}
@@ -121,17 +120,15 @@
       </p>
     {/if}
 
-    <!-- natartos running: nothing can be installed until the goggles restart (see the note above) -->
-    {#if !app.legacy?.running}
+    <InstallSpace mods={selection} />
     <div class="row actions">
       <button class="primary big" onclick={() => go(false)} disabled={blocked}>
         <Icon name="download" /> {reinstall ? `ติดตั้ง ${selected} mod` : "ติดตั้ง"}
       </button>
       {#if reinstall}<button class="ghost" onclick={() => { app.screen = "overview"; void goto(resolve("/app")); }} disabled={!!app.busy}>ยกเลิก</button>{/if}
       <!-- not when installed (outside previews): a try would hide the installed mods until the next restart -->
-      {#if !reinstall || preview}<button class="big ghost" onclick={() => go(true)} disabled={blocked}>แค่ลองดู (จนกว่าจะปิดแล้วเปิดแว่นใหม่)</button>{/if}
+      {#if (!reinstall || preview) && app.backend.ram}<button class="big ghost" onclick={() => go(true)} disabled={blocked}>แค่ลองดู (จนกว่าจะปิดแล้วเปิดแว่นใหม่)</button>{/if}
     </div>
-    {/if}
     <p class="small muted">เลือกแล้ว {selected - hidden} จาก {mods.length} mod · บริการจอภาพและเมนูจะติดตั้งให้พร้อมกันเสมอ</p>
   </div>
 

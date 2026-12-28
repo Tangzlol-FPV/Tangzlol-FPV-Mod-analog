@@ -26,6 +26,11 @@
   --warn-soft: #fbf1de;
   --bad: #b8360f;
   --bad-soft: #fde9e2;
+  --update: #f28c28;
+  --update-hover: #f59b45;
+  --update-ink: #1f1100;
+  --star: #b85d00;
+  --live-dot: #3ee08a;
   --shadow: 0 1px 2px rgb(16 17 20 / 0.06), 0 6px 20px rgb(16 17 20 / 0.07);
   --shadow-lg: 0 2px 6px rgb(16 17 20 / 0.08), 0 20px 50px rgb(16 17 20 / 0.16);
   --glow: 0 6px 22px rgb(200 20 27 / 0.32);
@@ -36,10 +41,11 @@
   --f-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --r: 14px;
   --r-sm: 10px;
+  --box-pad: 20px 20px 20px 25px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     /* the goggles' own palette (tinkerglass/device/lib/ui/draw.c): deep teal-black, teal accent */
     --bg: #101114;
     --surface: #191b1f;
@@ -60,6 +66,11 @@
     --warn-soft: #33270f;
     --bad: #ff9470;
     --bad-soft: #3a1f1c;
+    --update: #f28c28;
+    --update-hover: #f59b45;
+    --update-ink: #1f1100;
+    --star: #f2a23a;
+    --live-dot: #3ee08a;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 20px rgb(0 0 0 / 0.35);
     --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 20px 50px rgb(0 0 0 / 0.55);
     --glow: 0 6px 24px rgb(255 122 125 / 0.30);
@@ -69,11 +80,42 @@
     color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #101114;
+  --surface: #191b1f;
+  --surface-2: #23262b;
+  --ink: #f1f2f4;
+  --muted: #a3a8b0;
+  --line: #2c3036;
+  --line-strong: #454b53;
+  --accent: #ff7a7d;
+  --accent-2: #ffa48f;
+  --accent-ink: #2a0507;
+  --accent-soft: #3a1a1c;
+  --accent-hover: #ffa3a5;
+  --grad: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
+  --ok: #86e08f;
+  --ok-soft: #14301f;
+  --warn: #f2b74f;
+  --warn-soft: #33270f;
+  --bad: #ff9470;
+  --bad-soft: #3a1f1c;
+  --update: #f28c28;
+  --update-hover: #f59b45;
+  --update-ink: #1f1100;
+  --star: #f2a23a;
+  --live-dot: #3ee08a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 20px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 20px 50px rgb(0 0 0 / 0.55);
+  --glow: 0 6px 24px rgb(255 122 125 / 0.30);
+  --hero-glow: rgb(255 122 125 / 0.20);
+  --hero-glow-2: rgb(255 164 143 / 0.14);
+  --grid: rgb(255 122 125 / 0.09);
+  color-scheme: dark;
+}
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-/* the scrollbar's width is always reserved: pages of different height must not shift the header */
-html { scrollbar-gutter: stable; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-ui); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: var(--accent); text-underline-offset: 2px; }
 h1, h2, h3 { line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
@@ -125,6 +167,7 @@ button svg, .btn svg { flex: none; }
   transform: translateY(-1px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 28px color-mix(in srgb, var(--accent) 45%, transparent); }
 .primary:active:not(:disabled), .btn.primary:active { transform: translateY(0); filter: brightness(0.97); }
 .big { font-size: 16px; padding: 15px 24px; min-height: 52px; border-radius: 12px; }
+.btn.small { font-size: 13.5px; }   /* a link button is as small as a small button */
 .danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
 .danger:hover:not(:disabled) { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
 .ghost { background: none; border-color: transparent; color: var(--muted); }
@@ -144,23 +187,31 @@ button svg, .btn svg { flex: none; }
 .dot.live { animation: live 2s ease-out infinite; }
 @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
 
-.note { border-radius: var(--r-sm); padding: 14px 16px; font-size: 14.5px; display: grid; gap: 4px 12px; align-items: start; border: 1px solid transparent; }
+/* one box for the status, notices and errors: tinted from the top left in its tone, with a bar of it */
+.note, .toned { --tone: var(--line-strong); position: relative; overflow: hidden; border-radius: var(--r); padding: var(--box-pad);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); box-shadow: var(--shadow);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 75%), var(--surface); }
+.note::before, .toned::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone); }
+.note { font-size: 14.5px; display: grid; gap: 4px 12px; align-items: start; }
+/* also on a card, over its own padding */
+.card.toned { padding: var(--box-pad); }
+/* buttons stand apart from the text above them */
+.note > .row { margin-top: 10px; }
 /* with a leading icon: the icon in its own column */
 .note:has(> svg:first-child) { grid-template-columns: auto 1fr; }
 .note > svg:first-child { grid-row: span 4; margin-top: 2px; }
 .note:has(> svg:first-child) > :not(svg) { grid-column: 2; }
-.note.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.note.warn { --tone: var(--warn); }
 .note.warn > svg { color: var(--warn); }
-.note.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.note.bad { --tone: var(--bad); }
 .note.bad > svg { color: var(--bad); }
-.note.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+.note.info { --tone: var(--accent); }
 .note.info > svg { color: var(--accent); }
-.note.plain { background: var(--surface-2); }
 .note.plain > svg { color: var(--muted); }
 
 label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; flex: none; }
-select, input[type="text"], input[type="password"], input[type="number"] {
+select, input[type="text"], input[type="password"], input[type="number"], input[type="search"] {
   font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
 }
 pre.log { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; overflow: auto; max-height: 420px; margin: 0; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
@@ -184,8 +235,8 @@ input[type="file"]::file-selector-button:hover { border-color: var(--accent); co
 /* phones and touch screens: every control is at least 44 px tall (the size of a fingertip),
    inputs use 16 px text (smaller makes mobile browsers zoom in on focus) */
 @media (pointer: coarse), (max-width: 600px) {
-  button, .btn, select, input[type="text"], input[type="password"], input[type="number"] { min-height: 44px; }
-  select, input[type="text"], input[type="password"], input[type="number"] { font-size: 16px; }
+  button, .btn, select, input[type="text"], input[type="password"], input[type="number"], input[type="search"] { min-height: 44px; }
+  select, input[type="text"], input[type="password"], input[type="number"], input[type="search"] { font-size: 16px; }
   .link { padding-block: 4px; min-width: 44px; min-height: 44px; }
   details > summary { min-height: 44px; padding-block: 10px; }
   label.check { min-height: 44px; padding-block: 10px; }
@@ -194,6 +245,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--accent); co
   input[type="range"] { height: 44px; }
   input[type="file"]::file-selector-button { min-height: 44px; padding-inline: 14px; }
   .card { padding: 18px; }
+  :root { --box-pad: 16px 16px 16px 21px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

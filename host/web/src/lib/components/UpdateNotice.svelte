@@ -8,7 +8,7 @@
   <div class="update" role="status">
     <p>
       <strong>{updates.stale ? "tinkerglass ถูกอัปเดตในแท็บอื่นแล้ว" : "tinkerglass รุ่นใหม่พร้อมแล้ว"}</strong>
-      {#if app.busy}โหลดหน้าใหม่เมื่อ “{app.busy}” เสร็จ{:else if updates.blocked}แท็บ tinkerglass อีกแท็บกำลังทำงานอยู่ โหลดหน้าใหม่เมื่อแท็บนั้นเสร็จ{:else if app.dev}การโหลดหน้าใหม่จะตัดการเชื่อมต่อกับแว่น ต้องเชื่อมต่ออีกครั้งหลังจากนั้น{/if}
+      {#if app.busy}โหลดหน้าใหม่เมื่อ “{app.busy}” เสร็จ{:else if updates.blocked}แท็บ tinkerglass อีกแท็บกำลังทำงานอยู่ โหลดหน้าใหม่เมื่อแท็บนั้นเสร็จ{:else if app.g}การโหลดหน้าใหม่จะตัดการเชื่อมต่อกับแว่น ต้องเชื่อมต่ออีกครั้งหลังจากนั้น{/if}
     </p>
     <div class="row">
       <button class="primary" onclick={() => updates.reload()} disabled={!!app.busy}>โหลดหน้าใหม่</button>

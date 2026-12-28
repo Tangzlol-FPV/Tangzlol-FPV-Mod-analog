@@ -5,7 +5,7 @@ import { modSource } from "../../core/src/mod/source.ts";
 import type { Bundle } from "../../core/src/bundle.ts";
 import type { InstalledMods } from "../../core/src/mod/installed.ts";
 import type { KnownMod } from "../../core/src/mod/proxy.ts";
-import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, isInstalledRelease, isLegacyMod, marketplaceSelection, modSelectionKey, modVariantKey, spdxLicenseUrl, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
+import { availableUpdates, catalogChoices, catalogReleases, compatibleManifest, compatibleReleases, filterMods, isInstalledRelease, isLegacyMod, isUntrustedItem, marketplaceSelection, needsReplacement, mergeRepositories, fitsPlatforms, onPlatforms, platformOptions, releaseForPlatform, modSelectionKey, modVariantKey, replacedOwner, repositoryOptions, sourceLabel, spdxLicenseUrl, versionOptions, type ListedMod } from "../src/lib/mod-catalog.ts";
 import { changeAction, platformAction, reviewWarnings } from "../src/lib/mod-review.ts";
 import { loadModDetails, type ModDetailsTarget } from "../src/lib/mod-details.ts";
 import { highlightJson } from "../src/lib/json-highlight.ts";
@@ -43,6 +43,19 @@ test("version options mark the latest and installed releases and append the loca
   assert.deepEqual(versionOptions([newest, installedRelease, old], (release) => isInstalledRelease({ ...newest, ...release }, installed), { manifest: manifest("alpha", "3.0.0") }).map((o) => o.label),
     ["v2.0.0 (ล่าสุด)", "v1.5.0 (ติดตั้งอยู่)", "v1.0.0", "v3.0.0 (มากับเว็บนี้)"]);
   assert.deepEqual(versionOptions([newest], () => false).map((o) => o.label), ["v2.0.0 (ล่าสุด)"]);
+  const on = (mod: KnownMod, sha: string, platforms: Record<string, string>): KnownMod =>
+    ({ ...mod, sha256: sha.repeat(64), manifest: { ...mod.manifest, platforms } as KnownMod["manifest"] });
+  assert.deepEqual(versionOptions([on(newest, "a", { zv902: "1.0.1600" }), on(newest, "d", { zv300: "1.0.900" })], () => false).map((o) => o.label),
+    ["v2.0.0 (ล่าสุด) · DJI Goggles 3", "v2.0.0 · DJI Goggles N3"], "two archives of one release are told apart by the goggles");
+  const builds = [on(newest, "a", { zv902: "1.0.1600" }), on(newest, "d", { zv300: "1.0.900" }), on(old, "c", { zv902: "1.0.1600" })];
+  assert.deepEqual(platformOptions(builds).map((o) => o.value), ["zv902", "zv300"]);
+  assert.deepEqual(versionOptions(builds, () => false, undefined, "zv300").map((o) => o.label), ["v2.0.0 (ล่าสุด)"]);
+  assert.equal(releaseForPlatform(builds, "zv300", "v1.0.0")?.sha256, builds[1].sha256, "no build of the tag: the newest");
+  assert.equal(releaseForPlatform(builds, "zv902", "v1.0.0")?.sha256, builds[2].sha256, "the same tag");
+  const other = { ...builds[0], id: "beta" };
+  assert.deepEqual(onPlatforms([...builds, other], ["zv300"]), [builds[1], other],
+    "a mod's other builds go; a mod with none that fits stays listed, to be hidden");
+  assert.equal(fitsPlatforms(other.manifest, ["zv300"]), false);
   const origin: ListedMod = { kind: "remote", mod: newest, local: { id: "alpha", directory: "alpha" } };
   assert.equal(filterMods([origin], "", "local", "all", "name").length, 1);
   assert.equal(filterMods([origin], "", "remote", "all", "name").length, 1);
@@ -84,7 +97,7 @@ test("catalog sorts proxy downloads and stars independently, including zero and 
       { provenance: true, org: false, maintainer: true }][i] } } : item);
   const ids = (trust: "all" | "provenance" | "org" | "maintainer") =>
     filterMods(withTrust, "", "all", "all", "name", "all", trust).map((item) => item.mod.id);
-  assert.deepEqual(ids("all"), ["alpha", "beta", "gamma"]);
+  assert.deepEqual(ids("all"), ["alpha", "gamma", "beta"], "untrusted mods come after the rest");
   assert.deepEqual(ids("provenance"), ["alpha", "gamma"]);
   assert.deepEqual(ids("org"), ["alpha"]);
   assert.deepEqual(ids("maintainer"), ["gamma"]);
@@ -146,6 +159,11 @@ test("installed versions stay selected, can be removed, and untrusted variants s
   assert.equal(isLegacyMod(installed[0]), false);
   assert.deepEqual(marketplaceSelection(newer, false, legacy, [], []), { requests: [newer], removed: [] }, "selecting a legacy mod's release migrates it");
   assert.deepEqual(marketplaceSelection(newer, true, legacy, [newer], []), { requests: [], removed: ["alpha"] }, "unselecting it removes the legacy mod");
+  const incompatible = [{ id: "alpha", version: "0.9.0", release: null,
+    incompatible: { reason: "/build/bins/alpha/use/0", source: source.url } }] as InstalledMods["mods"];
+  assert.equal(isLegacyMod(incompatible[0]), false);
+  assert.equal(needsReplacement(incompatible[0]), true);
+  assert.deepEqual(marketplaceSelection(newer, true, incompatible, [newer], []), { requests: [], removed: ["alpha"] }, "unselecting an incompatible mod's release removes it");
   const localInstalled = [{
     id: "alpha", version: "0.9.0", release: null,
     local: { sha256: "f".repeat(64), meta: { schema: 1, sdk: "1.0.0", manifest: m, files: [] } },
@@ -155,6 +173,30 @@ test("installed versions stay selected, can be removed, and untrusted variants s
   assert.equal(catalogChoices([untrusted], installed, false, "zv902", "1.0.1600").length, 0);
   assert.equal(catalogChoices([untrusted], installed, true, "zv902", "1.0.1600").length, 1);
   assert.equal(catalogChoices([{ ...old, yanked: "unsafe" }], installed, false, "zv902", "2.0.0").length, 1);
+  const alphaRelease = { ...newer, manifest: manifest("alpha", "1.1.0", { maturity: "alpha" }), trusted: true };
+  assert.equal(catalogChoices([alphaRelease], [], false, "zv902", "1.0.1600").length, 1);
+  assert.equal(catalogChoices([alphaRelease], [], false, "zv902", "1.0.1600", false, undefined, false).length, 0);
+  assert.equal(catalogChoices([{ ...alphaRelease, ...old, manifest: alphaRelease.manifest }], installed, false, "zv902", "1.0.1600", false, undefined, false).length, 1, "an installed alpha release stays listed");
+});
+
+test("without Developer mode, a mod installed as alpha still gets its alpha updates", () => {
+  const source = modSource("https://github.com/tinkerglass-org/example");
+  const release = (version: string, maturity: string, repo = source) => {
+    const item = manifest("alpha", version, { maturity });
+    return { source: repo, id: "alpha", name: "Alpha", summary: item.summary, tag: `v${version}`, version, manifest: item,
+      sha256: version[0].repeat(64), downloads: 0, stars: null, attestations: 1, trusted: true };
+  };
+  const installedAs = (maturity: string): InstalledMods["mods"][number] => ({ id: "alpha", version: "1.0.0", release: {
+    identity: { schema: 1, source: source.url, tag: "v1.0.0", sha256: "1".repeat(64), releaseId: 1, assetId: 2 },
+    manifest: manifest("alpha", "1.0.0", { maturity }), files: [],
+  } });
+  const update = release("2.0.0", "alpha");
+  const elsewhere = release("3.0.0", "alpha", modSource("https://github.com/other/example"));
+  const listed = (installed: InstalledMods["mods"][number]) =>
+    catalogChoices([update, elsewhere], [installed], false, "zv902", "1.0.1600", false, undefined, false);
+  assert.deepEqual(listed(installedAs("alpha")), [update], "only from the installed repository");
+  assert.deepEqual(availableUpdates(installedAs("alpha"), listed(installedAs("alpha"))), [update]);
+  assert.deepEqual(listed(installedAs("stable")), [], "a stable install is not offered an alpha");
 });
 
 test("available updates use the newest compatible non-yanked release from the installed source", () => {
@@ -322,4 +364,53 @@ test("a mod update to an older version is shown as a downgrade", () => {
   assert.equal(changeAction(change("1.1.0", "1.2.0")), "update");
   assert.equal(changeAction(change("1.1.0", "1.1.0")), "update");
   assert.equal(changeAction({ id: "alpha", action: "keep", from: side("1.2.0"), to: side("1.1.0") }), "keep");
+});
+
+test("a card names its repository's owner unless it is the organization's", () => {
+  const listed = (url: string) => ({ source: modSource(url), id: "analog" });
+  assert.equal(sourceLabel(listed("https://github.com/tinkerglass-org/tinkerglass-mod-analog")), null);
+  assert.equal(sourceLabel(listed("https://github.com/someone/tinkerglass-mod-analog")), "someone");
+});
+
+test("forks of a mod share one card showing the selected, else the organization's, repository", () => {
+  const listed = (url: string, id = "analog") => ({ source: modSource(url), id });
+  const org = listed("https://github.com/tinkerglass-org/tinkerglass-mod-analog");
+  const fork = listed("https://github.com/someone/tinkerglass-mod-analog");
+  const second = listed("https://github.com/another/analog");
+  const other = listed("https://github.com/someone/tinkerglass-mod-sounds", "sounds");
+  const mods = [fork, other, second, org];
+  assert.deepEqual(mergeRepositories(mods, () => undefined), [org, other], "the first listed position, the organization's release");
+  assert.deepEqual(mergeRepositories([fork, second], () => undefined), [fork], "no organization: the first listed");
+  assert.deepEqual(mergeRepositories(mods, () => fork.source.url), [fork, other], "a preferred repository wins");
+  assert.deepEqual(mergeRepositories(mods, () => "https://github.com/gone/analog"), [org, other], "unless it no longer lists the mod");
+  assert.deepEqual(repositoryOptions(mods, "analog").map((option) => option.label),
+    ["tinkerglass-org/tinkerglass-mod-analog", "another/analog", "someone/tinkerglass-mod-analog"]);
+  assert.deepEqual(repositoryOptions(mods, "sounds").map((option) => option.value), [other.source.url]);
+});
+
+test("a release with the ID of a mod installed from another repository says what it replaces", () => {
+  const source = modSource("https://github.com/someone/tinkerglass-mod-analog");
+  const installed = (url: string) => [{ id: "analog", version: "0.4.1",
+    release: { identity: { source: url, tag: "v0.4.1", sha256: "a".repeat(64) } } }] as never;
+  assert.equal(replacedOwner({ source, id: "analog" }, installed("https://github.com/tinkerglass-org/tinkerglass-mod-analog")), "tinkerglass-org");
+  assert.equal(replacedOwner({ source, id: "analog" }, installed(source.url)), null, "an update of the same mod replaces nothing else");
+  assert.equal(replacedOwner({ source, id: "other" }, installed("https://github.com/tinkerglass-org/tinkerglass-mod-analog")), null);
+  assert.equal(replacedOwner({ source, id: "analog" }, [{ id: "analog", version: "0.4.1" }] as never), null, "a legacy or local install has its own note");
+});
+
+test("untrusted marketplace releases are listed after the rest whatever the sort", () => {
+  const remote = (id: string, owner: string, downloads: number, org: boolean): ListedMod => {
+    const item = manifest(id, "1.0.0");
+    return { kind: "remote", mod: { source: modSource(`https://github.com/${owner}/${id}`), tag: "v1.0.0", sha256: "a".repeat(64), id,
+      name: id, version: item.version, summary: item.summary, manifest: item, stars: null, downloads, attestations: 1,
+      trust: { provenance: true, org, maintainer: false } } };
+  };
+  const mods = [remote("alpha", "someone", 900, false), remote("beta", "tinkerglass-org", 5, true),
+    { kind: "local", mod: { id: "gamma", directory: "gamma", manifest: manifest("gamma", "1.0.0") } } as ListedMod,
+    remote("delta", "tinkerglass-org", 50, true)];
+  assert.deepEqual(filterMods(mods, "", "all", "all", "name").map((item) => item.mod.id), ["beta", "delta", "gamma", "alpha"]);
+  assert.deepEqual(filterMods(mods, "", "all", "all", "downloads").map((item) => item.mod.id), ["delta", "beta", "gamma", "alpha"]);
+  assert.deepEqual(mods.map(isUntrustedItem), [true, false, false, false], "a local checkout is the user's own, not untrusted");
+  assert.deepEqual(filterMods(mods, "", "all", "all", "name", "all", "all", () => false).map((item) => item.mod.id),
+    ["alpha", "beta", "delta", "gamma"], "a card showing its local checkout is not grouped as untrusted");
 });

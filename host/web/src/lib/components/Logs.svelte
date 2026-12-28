@@ -1,14 +1,16 @@
 <script lang="ts">
+  import { tick } from "svelte";
+  import { resolve } from "$app/paths";
   import { app } from "#web/app.svelte.ts";
   import { devPath } from "#core/contract.ts";
-  import { collectReport } from "#core/report.ts";
+  import ReportButtons from "./ReportButtons.svelte";
+  import Icon from "./Icon.svelte";
 
   let source = $state<"tinkerglass" | "bridge" | "pc">("tinkerglass");
   let comp = $state("all");
   let level = $state<"all" | "warn">("all");
   let follow = $state(false);
   let text = $state("");
-  let copied = $state(false);
 
   async function load() {
     if (source === "pc") { text = app.lines.join("\n"); return; }
@@ -29,55 +31,63 @@
   const comps = $derived([...new Set(lines.map((l) => l.match(/^\S+ [DIWE] ([^[\s]+)\[/)?.[1]).filter(Boolean))] as string[]);
   const shown = $derived(source === "pc" ? lines : lines.filter((l) =>
     (comp === "all" || l.includes(` ${comp}[`)) && (level === "all" || / [WE] /.test(l.slice(24, 28)))));
+  const severity = (l: string) => (source === "pc" ? undefined : / ([WE]) /.exec(l.slice(24, 28))?.[1]);
 
-  /** Every log, whole and unfiltered (not just what this page shows), as JSON. The bridge's
-   *  logs and the state files need a root shell: ADB for this one step. */
-  async function report(): Promise<string> {
-    const r = await app.adb((dev) => collectReport(dev, {
-      client: `web ${app.bundle?.meta.version ?? "?"} (${app.bundle?.meta.git ?? "?"})`,
-      firmware: app.fw?.version ?? null, status: app.status, host: app.hostLog,
-    }));
-    return JSON.stringify(r, null, 2);
-  }
-  async function copy() {
-    try { await navigator.clipboard.writeText(await report()); copied = true; setTimeout(() => (copied = false), 2000); }
-    catch { app.error = "คัดลอกไม่สำเร็จ ใช้ปุ่มดาวน์โหลดรายงานแทน"; }
-  }
-  async function download() {
-    try {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([await report()], { type: "application/json" }));
-      a.download = `tinkerglass-report-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    } catch (e) { app.error = `สร้างรายงานไม่สำเร็จ: ${e instanceof Error ? e.message : e}`; }
+  // the newest line is the last one: stay there unless the user scrolled up to read
+  let view = $state<HTMLPreElement>();
+  let pinned = true;
+  const scrolled = () => { pinned = !!view && view.scrollHeight - view.scrollTop - view.clientHeight < 24; };
+  const toEnd = () => { if (view && pinned) view.scrollTop = view.scrollHeight; };
+  $effect(() => { void shown; toEnd(); });
+  // unchanged text runs no effect: scroll here too
+  async function reload() {
+    pinned = true;
+    await load().catch(() => {});
+    await tick();
+    toEnd();
   }
 </script>
 
 <div class="card">
-  <div class="row">
-    <select id="log-source" bind:value={source} aria-label="Log">
-      <option value="tinkerglass">log ของ tinkerglass</option>
-      <option value="bridge">bridge ของ PC Display</option>
-      <option value="pc">คอมพิวเตอร์เครื่องนี้</option>
-    </select>
-    {#if source === "tinkerglass"}
-      <select id="log-comp" bind:value={comp} aria-label="ส่วนประกอบ">
-        <option value="all">ทุกส่วนประกอบ</option>
-        {#each comps as c (c)}<option>{c}</option>{/each}
+  <div class="row between toolbar">
+    <div class="row">
+      <select id="log-source" bind:value={source} aria-label="Log">
+        <option value="tinkerglass">log ของ tinkerglass</option>
+        <option value="bridge">bridge ของ PC Display</option>
+        <option value="pc">คอมพิวเตอร์เครื่องนี้</option>
       </select>
-      <select id="log-level" bind:value={level} aria-label="ระดับ">
-        <option value="all">ทุกระดับ</option>
-        <option value="warn">คำเตือนและข้อผิดพลาด</option>
-      </select>
-    {/if}
-    <label class="check small"><input type="checkbox" id="log-follow" bind:checked={follow} disabled={source === "pc"} /> ติดตามต่อเนื่อง</label>
-    <button onclick={load}>โหลดใหม่</button>
+      {#if source === "tinkerglass"}
+        <select id="log-comp" bind:value={comp} aria-label="ส่วนประกอบ">
+          <option value="all">ทุกส่วนประกอบ</option>
+          {#each comps as c (c)}<option>{c}</option>{/each}
+        </select>
+        <select id="log-level" bind:value={level} aria-label="ระดับ">
+          <option value="all">ทุกระดับ</option>
+          <option value="warn">คำเตือนและข้อผิดพลาด</option>
+        </select>
+      {/if}
+    </div>
+    <div class="row">
+      <label class="check small follow"><input type="checkbox" id="log-follow" bind:checked={follow} disabled={source === "pc"} /> ติดตามต่อเนื่อง</label>
+      <button class="small" onclick={() => void reload()}><Icon name="refresh" size={16} /> โหลดใหม่</button>
+    </div>
   </div>
-  <pre class="log">{shown.join("\n") || "(ว่างเปล่า)"}</pre>
-  <div class="row">
-    <button onclick={copy}>{copied ? "คัดลอกแล้ว" : "คัดลอกรายงาน"}</button>
-    <button onclick={download}>ดาวน์โหลดรายงาน</button>
-    <span class="small muted">รายงานมีสถานะ log ของแว่น และ log ของคอมพิวเตอร์เครื่องนี้แบบครบถ้วน (ทุกส่วนประกอบและทุกระดับ ไม่ใช่แค่ที่แสดงตรงนี้) ไม่มีหมายเลขประจำเครื่อง (serial number)</span>
+  <pre class="log view" bind:this={view} onscroll={scrolled}>{#each shown as line, i (i)}<span class={severity(line)}>{line + "\n"}</span>{:else}<span class="muted">(ว่างเปล่า)</span>{/each}</pre>
+  <div class="row between">
+    <ReportButtons />
+    <a class="btn small" href={resolve("/app/diagnostics")}><Icon name="stethoscope" size={16} /> ตรวจหาปัญหา</a>
   </div>
+  <p class="small muted note-text">รายงานมีสถานะ log ของแว่น และ log ของคอมพิวเตอร์เครื่องนี้แบบครบถ้วน (ทุกส่วนประกอบและทุกระดับ ไม่ใช่แค่ที่แสดงตรงนี้) ไม่มีหมายเลขประจำเครื่อง (serial number)</p>
 </div>
+
+<style>
+  .toolbar { gap: 12px; }
+  .toolbar select, .toolbar button { min-height: 38px; }
+  .toolbar select { padding-block: 6px; }
+  .follow { align-items: center; }
+  /* a fixed height: the buttons below do not move when the log or its filters change */
+  .view { height: clamp(260px, 55vh, 640px); max-height: none; }
+  .view .W { color: var(--warn); }
+  .view .E { color: var(--bad); }
+  .note-text { margin: 0; }
+</style>

@@ -20,6 +20,7 @@
   import ModCatalog from "./ModCatalog.svelte";
   import ErrorNote from "./ErrorNote.svelte";
   import ExperimentalWarning from "./ExperimentalWarning.svelte";
+  import InstallSpace from "./InstallSpace.svelte";
   import ModReview from "./ModReview.svelte";
   import UsbClaimNote from "./UsbClaimNote.svelte";
 
@@ -155,14 +156,12 @@
     busy = true;
     error = "";
     preview = null;
+    const requested = selectedMods, removals = remove, chosenFiles = files, installed = snapshot, local = selectedLocal;
     try {
-      preview = await app.previewMarketplace(
-        selectedMods,
-        remove,
-        files,
-        snapshot,
-        selectedLocal,
-      );
+      const ready = await app.previewMarketplace(requested, removals, chosenFiles, installed, local);
+      // a selection that changed while it ran makes this plan stale
+      if (requested !== selectedMods || removals !== remove || chosenFiles !== files || installed !== snapshot || local !== selectedLocal) return;
+      preview = ready;
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     } finally {
@@ -193,16 +192,7 @@
       </p>
     </div>
     {#if !app.status?.installed}<ExperimentalWarning />{/if}
-    {#if app.legacy?.running}
-      <p class="note warn" role="alert">
-        natartos กำลังทำงานอยู่ ปิดแล้วเปิดแว่นใหม่ก่อนติดตั้ง
-      </p>
-    {:else if app.legacy?.present}
-      <p class="note plain">
-        การติดตั้งถาวรจะแทนที่ natartos ส่วนการติดตั้งชั่วคราวจะไม่แตะ natartos
-      </p>
-    {/if}
-    <p class="note info">
+    <p class="note warn">
       mod ทำงานด้วยสิทธิ์ระดับเครื่องของแว่น ตรวจดู repository หรือไฟล์ ZIP แต่ละตัวก่อน
       ติดตั้ง การตั้งค่าและข้อมูลยังอยู่ครบ
     </p>
@@ -215,6 +205,13 @@
     <p class="small muted">
       กดที่ชื่อ mod เพื่อดูรายละเอียดและ manifest
     </p>
+    {#if installed.some((mod) => mod.incompatible)}
+      <p class="note warn">
+        {installed.filter((mod) => mod.incompatible).map((mod) => `${mod.id} ${mod.version}`).join(", ")}
+        ทำมาสำหรับ tinkerglass รุ่นอื่น จึงเก็บไว้บนแว่นไม่ได้ ระบบเลือกรุ่นปัจจุบันของแต่ละตัวให้แล้ว
+        ตัวที่ไม่มีรุ่นให้เลือกจะถูกเอาออก
+      </p>
+    {/if}
     {#if OWN_MODS && installed.some((mod) => !mod.local && locals.some((item) => item.id === mod.id))}
       <p class="note info">
         mod บางตัวบนแว่นไม่ได้ติดตั้งจากเว็บนี้ ตัวที่ติ๊กอยู่จะถูกแทนด้วยรุ่นที่มากับเว็บนี้
@@ -341,6 +338,7 @@
       {#if app.claimError !== null}<UsbClaimNote scroll />{/if}
       {#if app.error}<ErrorNote
           text={app.error}
+          report
           ondismiss={() => {
             app.error = null;
           }}
@@ -363,6 +361,7 @@
         downgrade={!!preview.downgrade}
         endsTry={!!preview.snapshot?.ram}
       />
+      {#if !preview.localBuild}<InstallSpace plan={preview.prepared.plan} />{/if}
       <div class="row">
         {#if !preview.localBuild || OWN_MODS}<button
             class:primary={!preview.downgrade}
@@ -370,8 +369,7 @@
             onclick={() => apply(false)}
             disabled={busy ||
               adding ||
-              !!app.busy ||
-              !!app.legacy?.running}
+              !!app.busy}
           >
             {preview.downgrade
               ? "ถอยกลับรุ่นเก่าแบบถาวร"
@@ -379,16 +377,15 @@
                 ? "เลิกลองแล้วติดตั้งตามรายการนี้"
                 : "ติดตั้งตามรายการนี้"}
           </button>{/if}
-        <button
+        {#if app.backend.ram}<button
           onclick={() => apply(true)}
           disabled={busy ||
             adding ||
             !!app.busy ||
-            !!app.legacy?.running ||
             !fitsRamInstall(preview.prepared.plan)}
         >
           ลองจนกว่าจะปิดแว่น
-        </button>
+        </button>{/if}
         <button
           class="ghost"
           onclick={() => {
@@ -406,6 +403,7 @@
       {#if app.claimError !== null}<UsbClaimNote scroll />{/if}
       {#if app.error}<ErrorNote
           text={app.error}
+          report
           ondismiss={() => {
             app.error = null;
           }}

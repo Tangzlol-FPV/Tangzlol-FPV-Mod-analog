@@ -30,7 +30,7 @@
 <section class="hero">
   <div class="wrap hero-in">
     <div class="copy">
-      <span class="eyebrow">สำหรับ DJI Goggles 3 · firmware {firmware.latest} · รุ่นทดสอบ</span>
+      <span class="eyebrow">สำหรับ DJI Goggles 3 · firmware {firmware.platforms.zv902.latest} · รุ่นทดสอบ</span>
       <h1>Mod ภาษาไทยสำหรับแว่นของคุณ <span class="grad-text">ติดตั้งจากเบราว์เซอร์</span></h1>
       <p class="lede">
         เสียบแว่นเข้าคอมพิวเตอร์ กดลองหรือติดตั้ง แล้วจะมีรายการใหม่ในเมนูของแว่น ไม่ต้องดาวน์โหลดโปรแกรม
@@ -221,7 +221,7 @@
   <div class="card need">
     <h3>สิ่งที่ต้องมี</h3>
     <ul>
-      <li>DJI Goggles 3 ที่เป็น firmware {firmware.latest} (อัปเดตด้วย DJI Fly ก่อน)</li>
+      <li>DJI Goggles 3 ที่เป็น firmware {firmware.platforms.zv902.latest} (อย่าเพิ่งอัปเดตเป็น 01.00.1700)</li>
       <li>Chrome หรือ Edge บนคอมพิวเตอร์ หรือ Chrome บน Android และสาย USB-C ส่วน iPhone และ iPad เชื่อมต่อไม่ได้ (iOS ไม่มี WebUSB)</li>
       <li>บน Windows: ลง driver WinUSB ให้ <b>BULK Interface (Interface 4)</b> ของแว่นหนึ่งครั้ง (ใช้ <a href="https://zadig.akeo.ie">Zadig</a>) และอย่าเปิด DJI Assistant 2 ค้างไว้</li>
     </ul>

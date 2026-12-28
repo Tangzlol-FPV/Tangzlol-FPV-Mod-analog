@@ -2,14 +2,18 @@
   // One look for every error: a red note with the message, optional actions, scrolled into view
   // when it shows up below the fold.
   import type { Snippet } from "svelte";
+  import { resolve } from "$app/paths";
   import Icon from "./Icon.svelte";
   import Message from "./Message.svelte";
+  import ReportButtons from "./ReportButtons.svelte";
 
-  let { text, title = "เกิดข้อผิดพลาด", onretry, ondismiss, scroll = false, children }: {
+  let { text, title = "เกิดข้อผิดพลาด", onretry, ondismiss, report = false, scroll = false, children }: {
     text: string;
     title?: string;
     onretry?: () => void;
     ondismiss?: () => void;
+    /** offer the support report and the diagnostics: for what went wrong with the goggles */
+    report?: boolean;
     scroll?: boolean;
     children?: Snippet;
   } = $props();
@@ -22,10 +26,16 @@
   <strong>{title}</strong>
   <Message {text} />
   {@render children?.()}
-  {#if onretry || ondismiss}
-    <div class="row">
-      {#if onretry}<button onclick={onretry}><Icon name="refresh" size={16} /> ลองอีกครั้ง</button>{/if}
-      {#if ondismiss}<button class="link" onclick={ondismiss}>ปิดข้อความ</button>{/if}
+  {#if onretry || ondismiss || report}
+    <div class="row between">
+      <div class="row">
+        {#if onretry}<button class="small" onclick={onretry}><Icon name="refresh" size={16} /> ลองอีกครั้ง</button>{/if}
+        {#if report}
+          <ReportButtons />
+          <a class="btn small" href={resolve("/app/diagnostics")}><Icon name="stethoscope" size={16} /> ตรวจหาปัญหา</a>
+        {/if}
+      </div>
+      {#if ondismiss}<button class="small" onclick={ondismiss}><Icon name="close" size={16} /> ปิดข้อความ</button>{/if}
     </div>
   {/if}
 </div>

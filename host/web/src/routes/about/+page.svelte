@@ -8,7 +8,7 @@
   <h1>เกี่ยวกับ</h1>
   <p>
     <strong>{FORK_NAME}</strong> (รุ่น {VERSION}) เป็นรุ่นที่ <a href={FORK_SITE_URL}>Tangzlol_FPV</a> ดัดแปลงจาก
-    <a href={SITE_URL}>tinkerglass</a> ซึ่งเป็นแพลตฟอร์ม mod สำหรับ DJI Goggles 3: ติดตั้งโมดูลเล็ก ๆ ไว้ข้างซอฟต์แวร์เดิมของแว่น
+    <a href={SITE_URL}>tinkerglass</a> ซึ่งเป็นแพลตฟอร์ม mod สำหรับ DJI Goggles 3 (Goggles N3 ยังเป็นขั้นทดลอง และเว็บนี้ยังไม่มีให้): ติดตั้งโมดูลเล็ก ๆ ไว้ข้างซอฟต์แวร์เดิมของแว่น
     สั่งให้ทำงาน และคืนแว่นกลับสู่สภาพเดิมได้เมื่อต้องการ
   </p>
   <p class="small muted">รุ่นนี้ไม่ได้ทำหรือรับรองโดยผู้ดูแล tinkerglass ปัญหาของรุ่นนี้โปรดแจ้ง Tangzlol_FPV</p>

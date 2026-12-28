@@ -1,12 +1,13 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
   import VerifiedBadge from "./VerifiedBadge.svelte";
-  import { isTrusted, trustReason, type ModTrust } from "#core/mod/trust.ts";
+  import { isTrusted, type ModTrust } from "#core/mod/trust.ts";
+  import { trustReasonTh } from "#web/core-th.ts";
   let { stars = null, downloads = null, attestations = null, trust }: {
     stars?: number | null; downloads?: number | null; attestations?: number | null; trust?: ModTrust;
   } = $props();
   const trusted = $derived(!!trust && isTrusted(trust));
-  const reason = $derived(trust ? trustReason(trust, attestations) : "การรับรอง (attestation) ของการ build (ไม่ได้ตรวจสอบที่นี่)");
+  const reason = $derived(trust ? trustReasonTh(trust, attestations) : "การรับรอง (attestation) ของการ build (ไม่ได้ตรวจสอบที่นี่)");
 </script>
 
 {#if stars !== null}
@@ -30,5 +31,5 @@
     background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; }
   .trust { display: inline-flex; color: var(--muted); }
   .trust.ok { color: var(--ok); }
-  .star { display: inline-flex; color: #df7a14; }
+  .star { display: inline-flex; color: var(--star); }
 </style>

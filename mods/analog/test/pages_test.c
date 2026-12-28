@@ -108,7 +108,7 @@ static void adjuster(void)
     CHECK(left == 0);
 }
 
-/* As popup_present (device/lib/ui/ui.c) finds them: the first and the last row that differ */
+/* A popup of which only the rows that differ are handed on (tg_popup.h) is the same as one written whole */
 static void rows(void)
 {
     enum { W = 90, H = 40 };
@@ -122,7 +122,8 @@ static void rows(void)
             while (r0 < H && !memcmp(now[r0], was[r0], sizeof now[0])) r0++;
             while (r1 > r0 && !memcmp(now[r1 - 1], was[r1 - 1], sizeof now[0])) r1--;
         }
-        const int p = tg_popup_write_card(x, now[0], W, 0), q = r0 == r1 ? 0 : tg_popup_write_rows(y, now[0], W, 0, r0, r1);
+        const tg_popup_rect area = { 0, r0, W, r1 };
+        const int p = tg_popup_write_card(x, now[0], W, 0), q = r0 == r1 ? 0 : tg_popup_write_areas(y, now[0], W, 0, &area, 1);
         CHECK(p == q && !memcmp(x, y, sizeof *x + W * H * 4));
         memcpy(was, now, sizeof now);
     }

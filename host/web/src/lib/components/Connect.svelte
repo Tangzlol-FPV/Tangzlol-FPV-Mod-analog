@@ -2,6 +2,7 @@
   // Start: connect the goggles. One button; the stages show while it works, and a second
   // click is asked for only when the browser needs a fresh permission for the ADB device.
   import { app, type ConnectStage } from "#web/app.svelte.ts";
+  import { resolve } from "$app/paths";
   import Icon from "./Icon.svelte";
   import UsbClaimNote from "./UsbClaimNote.svelte";
 
@@ -31,7 +32,15 @@
       <Icon name="unlink" />
       <strong>ตัดการเชื่อมต่อแล้ว</strong>
       <span>หน้านี้ปล่อยการเชื่อมต่อ USB แล้วเท่านั้น ไม่มีอะไรบนแว่นเปลี่ยน: mod การเริ่มเองตอนเปิดแว่น และการตั้งค่าทั้งหมดยังเหมือนเดิม
-        โปรแกรมอื่น (adb, ./tg, eyepiece-pc) ใช้การเชื่อมต่อได้แล้ว เชื่อมต่อใหม่ได้ทุกเมื่อ</span>
+        โปรแกรมอื่น (adb, tg, eyepiece-pc) ใช้การเชื่อมต่อได้แล้ว เชื่อมต่อใหม่ได้ทุกเมื่อ</span>
+    </div>
+  {/if}
+
+  {#if app.noneChosen && !connecting}
+    <div class="note info" role="status">
+      <Icon name="info" />
+      <strong>ยังไม่ได้เลือกแว่น</strong>
+      <span>ไม่เห็นแว่นในรายการ? ดูว่าเปิดแว่นแล้วและเสียบด้วยสายข้อมูล USB ที่ใช้ได้ (ดูด้านล่าง) แล้วลองอีกครั้ง</span>
     </div>
   {/if}
 
@@ -86,6 +95,20 @@
           </details>
         </div>
       {/if}
+      <details open={app.noneChosen}>
+        <summary>สาย USB: แบบ USB-A ไป USB-C ใช้ได้แน่นอนที่สุด</summary>
+        <p class="small">ช่อง USB-C เป็นได้ทั้งสองฝั่ง ถ้าใช้สาย USB-C ไป USB-C แว่นอาจกลายเป็นฝั่งหลัก
+          และ{mobile ? "มือถือ" : "คอมพิวเตอร์"}เครื่องนี้กลายเป็นอุปกรณ์แทน แว่นจึงไม่ขึ้นในรายการ สายข้อมูล USB-A ไป USB-C
+          (ไม่ใช่สายชาร์จอย่างเดียว) ไม่เจอปัญหานี้ เพราะฝั่ง USB-A เป็นฝั่งหลักเสมอ</p>
+        {#if mobile}
+          <p class="small">เสียบหัว USB-A เข้ามือถือผ่านตัวแปลง USB-C (OTG) ที่มีช่อง USB-A</p>
+        {:else}
+          <p class="small">คอมพิวเตอร์มีแต่ช่อง USB-C? ใช้ตัวแปลง USB-C ที่มีช่อง USB-A แล้วเสียบหัว USB-A ของสายเข้าไป</p>
+          <p class="small">มีแต่สาย USB-C ไป USB-C? เปิด <b>OTG Wired Connection</b> บนแว่นที่
+            Settings → About แล้วปิดกลับก่อนบิน</p>
+        {/if}
+        <p class="small">ช่องของ Goggles 3 เป็น USB 2.0 สายที่เร็วกว่า (USB 3 ตั้งแต่ 5 Gbit/s) จึงไม่ช่วยให้เร็วขึ้น</p>
+      </details>
       {#if !mobile && app.claimError === null}
         <details>
           <summary>Windows: ไม่เห็นแว่นในรายการ หรือ ADB ของแว่นไม่ตอบ</summary>
@@ -110,6 +133,8 @@ sudo udevadm control --reload</pre>
         <p class="small">เปิดการเข้าถึงสำหรับนักพัฒนาผ่าน USB (ADB) ของแว่น แบบเดียวกับที่เครื่องมือของ DJI ทำ แล้วอ่านว่ามีอะไรติดตั้งอยู่
           ไม่มีอะไรบนแว่นเปลี่ยนจนกว่าคุณจะกดลองหรือติดตั้ง ปิดแล้วเปิดแว่นใหม่ การเข้าถึงนี้จะปิดไปเอง</p>
       </details>
+      <p class="small muted">เชื่อมต่อไม่ได้ หรืออยากเก็บ log และดูว่ามี mod อื่นอยู่ไหม?
+        <a href={resolve("/app/diagnostics")}>เปิดหน้าตรวจหาปัญหา</a></p>
     </div>
   {/if}
 
