@@ -97,8 +97,11 @@ faster menus, the RC Motion 3 as a pointer, an Info page with temperatures, colo
 installer that talks to running mods over USB without ADB. What each of these is, is in their
 [CHANGELOG.md](CHANGELOG.md).
 
-The other mods, such as Themes (by stv0g), PC Display, Screen Cast, Background, OSD Fonts and Sounds,
-are also theirs, at the versions released by then.
+The other mods, such as Themes (by stv0g), Quality of Life (by yi5), PC Display, Screen Cast, Background,
+OSD Fonts and Sounds, are also theirs, at the versions released by then.
+
+Quality of Life has an FCC mode for DJI drones. It is set to Auto, which leaves things as they are. FCC transmit
+power is higher than many countries allow: turn it on only where your local radio rules permit it.
 
 If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 
@@ -245,6 +248,8 @@ This fork stands on other people's work. Thank you to:
 - **[kalabayevaltair](https://github.com/kalabayevaltair):** Live Spectrum
 - **[dmitrii-galantsev](https://github.com/dmitrii-galantsev):** Network, and the method our date fix is ported from
   ([tinkerglass-mod-clock](https://github.com/dmitrii-galantsev/tinkerglass-mod-clock))
+- **[yi5](https://github.com/0x796935):** Quality of Life, with [FLORIANSV35](https://github.com/FLORIANSV35) (its FCC mode),
+  [stv0g](https://github.com/stv0g) and [zoladkow](https://github.com/zoladkow)
 - **[stv0g](https://github.com/stv0g):** Themes. **[rodrigoniebla-cyber](https://github.com/rodrigoniebla-cyber):** Screen Cast.
   **Zuim** and **grom-labs:** Background and the other mods on the site
 - **toolya — https://toolya.dev** and **[natartos](https://github.com/grom-labs/natartos)** by grom-labs, which tinkerglass is based on

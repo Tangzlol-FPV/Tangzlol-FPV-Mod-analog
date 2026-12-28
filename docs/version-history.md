@@ -46,6 +46,9 @@ new work of theirs, it says so. The history of tinkerglass itself is in [CHANGEL
   talks to running mods without ADB, checks for mods of other programs and says how much space an install takes.
 - **The other mods at their newest versions,** and Themes by stv0g as a new one. Network now starts on 2.4 GHz,
   and a 5 GHz choice from before goes back to it once.
+- **Quality of Life 0.2.0** by yi5 and contributors, also new here, for flying DJI drones: hides DJI's nagging messages and parts
+  of its OSD, one switch each. It is not ticked by default. Its FCC mode is set to Auto, which leaves things as they are;
+  FCC power is only for places whose radio rules allow it. We have not tried this mod on goggles ourselves.
 - The analog reception is that of 0.3.9, still on the original's v0.7.0.
 
 **Tested:** four searches for a drone on the ground, all on 28 December by one pilot, who walked up to it every time. In the
@@ -200,7 +203,7 @@ contributors. Full credits are in the [README](../README.md#credits) and in the
 
 ประวัติงานของม็อดนี้ตั้งแต่วันแรก ใหม่สุดอยู่บน ทุกรุ่นที่ปล่อยยังเป็นรุ่นทดสอบ และทดสอบด้วยแว่นชุดเดียวกับกล้อง NTSC เท่านั้น
 
-- **0.3.10** (28 ธ.ค. 2026, ปล่อยแล้ว): กรอบเล็งบอกทิศสำหรับหาโดรนตก ตัวหาโดรนเป็นม็อดของตัวเอง และฐานใหม่จาก tinkerglass ถึง 27 ธ.ค. พร้อมม็อดรุ่นใหม่
+- **0.3.10** (28 ธ.ค. 2026, ปล่อยแล้ว): กรอบเล็งบอกทิศสำหรับหาโดรนตก ตัวหาโดรนเป็นม็อดของตัวเอง และฐานใหม่จาก tinkerglass ถึง 27 ธ.ค. พร้อมม็อดรุ่นใหม่ กับม็อดใหม่ Themes และ Quality of Life
 - **0.3.10-b1 ถึง b6** (27 ถึง 28 ธ.ค., รุ่นทดสอบ): ทำกรอบเล็งทีละขั้น ตัวที่ลองในที่โล่งและบินคือ b4
 - **0.3.9** (24 ธ.ค. 2026, ปล่อยแล้ว, บินแล้ว): เสียงเตือนสัญญาณ โหมดหาโดรนตก ปรับภาพ และแก้ปุ่มเมนูไม่ตอบสนองหลังเปิดแว่น
 - **0.3.9-b1 ถึง b5** (22 ถึง 23 ธ.ค., รุ่นทดสอบ): ทำทีละส่วนจนเป็น 0.3.9 ตัวที่บินคือ b5
