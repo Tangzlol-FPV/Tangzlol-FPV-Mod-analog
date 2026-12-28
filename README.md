@@ -100,10 +100,11 @@ installer that talks to running mods over USB without ADB. What each of these is
 The other mods, such as Themes (by stv0g), Quality of Life (by yi5), PC Display, Screen Cast, Background,
 OSD Fonts and Sounds, are also theirs, at the versions released by then.
 
-Quality of Life has an FCC mode for DJI drones. It is set to Auto, which leaves things as they are. FCC transmit
-power is higher than many countries allow: turn it on only where your local radio rules permit it. The settings on
-the goggles do not show this warning. The mod goes by the words of DJI's messages and by the names of the OSD's
-parts, so it can hide more than you want: switch on one thing at a time, and look on the ground at what goes.
+Quality of Life has an FCC mode for DJI drones. It is set to Auto, which leaves things as they are, or goes by the
+marker file `ham_cfg_support` if you once put one there yourself. FCC transmit power is higher than many countries
+allow: turn it on only where your local radio rules permit it. The settings on the goggles do not show this warning.
+The mod goes by the words of DJI's messages (English and German) and by the names of the OSD's parts, so it can hide
+an important warning by mistake: switch on only what you need.
 
 If you want the original, go to [tinkerglass.org](https://tinkerglass.org).
 
