@@ -28,8 +28,8 @@ test("lang/en.json: an English line for every Thai line of every source it names
   for (const file of sources) {
     const missing: string[] = [];
     overlay(readFileSync(new URL(file, repo), "utf8"), table[file], missing);
-    // the mods' own panels (Panel.svelte) are built into the bundle, not the site: they stay Thai
-    if (/^mods\/[^/]+\/web\/Panel\.svelte$/.test(file) && !table[file]) continue;
+    // the mods' own panels (Panel.svelte, with Thai of its own in th.ts) are built into the bundle, not the site: they stay Thai
+    if (/^mods\/[^/]+\/web\/(Panel\.svelte|th\.ts)$/.test(file) && !table[file]) continue;
     assert.deepEqual(missing.map((l) => l.trim()), [], `${file}: no English for these lines`);
   }
 });
